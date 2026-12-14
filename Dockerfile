@@ -14,7 +14,7 @@ ARG APP_REVISION
 ARG APP_BUILT_AT
 
 # --- Étape 1 : construire le client (a besoin des dépendances de développement)
-FROM node:22.23-alpine AS build
+FROM node:22.24-alpine AS build
 ARG APP_VERSION
 ARG APP_REVISION
 ARG APP_BUILT_AT
@@ -30,7 +30,7 @@ RUN npm run build
 # --- Étape 2 : dépendances de production du serveur seulement. Celles du client
 # (qrcode, passkeys, polices) sont déjà dans le code compilé de l'étape 1 : elles sont
 # de production pour l'audit et les licences, mais n'ont rien à faire dans l'image.
-FROM node:22.23-alpine AS deps
+FROM node:22.24-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY packages/server/package.json packages/server/
@@ -38,7 +38,7 @@ COPY packages/client/package.json packages/client/
 RUN npm ci --omit=dev --ignore-scripts --workspace @altiplume/server
 
 # --- Étape 3 : image finale
-FROM node:22.23-alpine AS runtime
+FROM node:22.24-alpine AS runtime
 ARG APP_VERSION
 ARG APP_REVISION
 ARG APP_BUILT_AT
