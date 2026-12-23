@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { retirerPiedDePage } from './pr-pied-de-page.mjs';
 
@@ -52,5 +53,13 @@ describe('retirerPiedDePage', () => {
   it('accepte une description absente', () => {
     expect(retirerPiedDePage(null)).toBe('');
     expect(retirerPiedDePage(undefined)).toBe('');
+  });
+});
+
+describe('les workflows', () => {
+  it("n'utilisent pas pull_request_target, que GitHub bloque depuis le 2 décembre 2026", () => {
+    const dossier = new URL('../.github/workflows/', import.meta.url);
+    const fautifs = readdirSync(dossier).filter((f) => /^\s*pull_request_target\s*:/m.test(readFileSync(new URL(f, dossier), 'utf8')));
+    expect(fautifs).toEqual([]);
   });
 });

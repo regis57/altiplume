@@ -5,11 +5,14 @@ name: Description des PR
 # ce contrôle la retire à l'ouverture de chaque PR, et sait nettoyer toutes les
 # anciennes d'un clic (Actions → Description des PR → Run workflow).
 #
-# Sécurité : `pull_request_target` lit le workflow et le script sur `main`, jamais
-# dans la PR. Rien du code de la PR n'est extrait ni exécuté ; la description n'est
-# lue que par le script, comme une donnée (jamais interpolée dans une commande).
+# Sécurité : le script est pris sur `main`, jamais dans la PR ; la description n'est
+# lue que par lui, comme une donnée (jamais interpolée dans une commande). L'événement
+# est `pull_request` : depuis le 2 décembre 2026, GitHub bloque `pull_request_target`
+# par défaut dans les dépôts publics, et ce contrôle ne démarrait plus. Conséquence :
+# une PR venue d'une copie du dépôt (fork) n'a pas le droit d'écrire, elle est donc
+# laissée de côté ; « Run workflow » la nettoie.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, edited]
   workflow_dispatch:
     inputs:
@@ -30,15 +33,18 @@ env:
 jobs:
   une-pr:
     name: description de la PR
-    if: github.event_name == 'pull_request_target' && github.actor != 'dependabot[bot]'
+    if: >-
+      github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
+      && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-26.04
     permissions:
       contents: read
       pull-requests: write
     steps:
-      # Sans `ref` : la branche de base (main), jamais le code de la PR.
+      # `ref` : la branche de base (main), jamais le code de la PR.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
