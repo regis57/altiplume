@@ -1,10 +1,19 @@
-name: Bug
+name: Signaler un bug
 description: Quelque chose ne fonctionne pas comme prévu
-labels: ["bug", "triage"]
+labels: ["bug", "triage", "contact"]
 body:
   - type: markdown
     attributes:
       value: |
+        ## D'abord, les réponses en deux minutes
+
+        - **[Comment on joue](https://altiplume.com/aide)** : les règles, les vols, les pilotes, et les « petites questions » en bas de page.
+        - **[Version et essai](https://altiplume.com/version)** : le jeu est en essai ; cette page dit ce que cela veut dire.
+
+        Pas de compte GitHub, ou rien à rendre public ? **[Écrivez à l'aérodrome](https://altiplume.com/contact)** : le message part directement chez l'auteur.
+
+        Toujours bloqué ? Remplissez ce formulaire. Altiplume est un projet de temps libre : aucun délai n'est promis, mais chaque message est lu. You can write in English.
+
         Pour une faille de sécurité, n'utilisez pas ce formulaire : passez par le
         signalement privé (onglet Security).
   - type: textarea
@@ -37,10 +46,17 @@ body:
       placeholder: iPhone 13, Safari 18 — ou Firefox 142 sous Windows 11
     validations:
       required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version du jeu
+      description: L'étiquette en haut à droite de chaque page, par exemple « essai v0.3.0 ».
+    validations:
+      required: true
   - type: checkboxes
     id: privacy
     attributes:
       label: Avant d'envoyer
       options:
-        - label: Ma description ne contient ni mot de passe, ni jeton, ni donnée personnelle
+        - label: Cette page est publique. Ma description ne contient ni mot de passe, ni jeton, ni donnée personnelle
           required: true

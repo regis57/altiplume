@@ -85,6 +85,24 @@ et aucun autre document du dépôt ne le fait.
 - `main` = production. Après chaque fusion, c'est l'auteur qui redéploie le NAS ;
   `https://altiplume.com/v1/version` dit ce qui tourne.
 
+## Les issues ouvertes par des personnes (26 décembre 2026)
+
+- « New issue » propose d'abord l'aide (`/aide`, la page de contact du site, les
+  discussions), puis deux formulaires, *Signaler un bug* et *Proposition*. Les deux
+  posent l'étiquette `contact` : elle seule dit qu'une personne a écrit, et c'est elle
+  qui se compte. Une issue ouverte par un automate ne la porte pas.
+- Un message reçu par la page de contact ou par courriel n'est enregistré nulle part.
+  Quand l'auteur en transmet un, on ouvre une issue `contact` qui le résume **sans nom,
+  sans adresse, sans rien de personnel**.
+- À la clôture d'une issue `contact` : **une** étiquette de cause et, quand il y en a
+  une, la PR qui supprime la cause (`Fixes #N`). `cause-docs` : la réponse manquait,
+  était fausse ou introuvable (corriger `/aide` ou le texte du jeu). `cause-bug` : le jeu
+  avait tort (le corriger, avec sa contre-épreuve). `cause-outside` : un navigateur, un
+  système ou un service extérieur a changé. `cause-setup` : l'appareil ou le réseau de la
+  personne (un message plus clair, si cela peut éviter le suivant).
+- Une issue est publique : ce qui y serait personnel (adresse, capture brute) est retiré,
+  et on le dit à la personne.
+
 ## Le NAS (Synology DS218+, DSM 7, Container Manager)
 
 - Le déploiement se fait **sans ligne de commande**, par `docs/DEPLOIEMENT.md`.

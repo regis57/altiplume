@@ -1,8 +1,15 @@
+# La page que l'on voit en cliquant « New issue » : l'aide d'abord, puis les deux formulaires.
 blank_issues_enabled: false
 contact_links:
-  - name: Signaler une faille de sécurité
-    url: https://github.com/regis57/altiplume/security/advisories/new
-    about: N'ouvrez jamais d'issue publique pour une vulnérabilité. Utilisez le signalement privé.
+  - name: Comment on joue (à lire d'abord)
+    url: https://altiplume.com/aide
+    about: Les règles en une minute, les vols, les pilotes et les « petites questions ». La plupart des réponses y sont.
+  - name: Écrire à l'aérodrome, sans compte GitHub
+    url: https://altiplume.com/contact
+    about: Une question, un bug, une idée. Le message part directement chez l'auteur ; rien n'est public.
   - name: Poser une question ou proposer une idée de jeu
     url: https://github.com/regis57/altiplume/discussions
     about: Pour tout ce qui n'est ni un bug ni une tâche précise.
+  - name: Signaler une faille de sécurité
+    url: https://github.com/regis57/altiplume/security/advisories/new
+    about: N'ouvrez jamais d'issue publique pour une vulnérabilité. Utilisez le signalement privé.

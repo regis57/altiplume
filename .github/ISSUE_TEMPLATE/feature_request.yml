@@ -1,6 +1,6 @@
 name: Proposition
 description: Une idée de fonctionnalité ou d'amélioration
-labels: ["enhancement", "triage"]
+labels: ["enhancement", "triage", "contact"]
 body:
   - type: markdown
     attributes:
