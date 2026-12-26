@@ -223,9 +223,9 @@ export const CONTRACTS: readonly ContractCard[] = [
   contract('c-courroie', 'les-scieries', 'parts', 2, 190, 8, 41, 2,
     { fr: 'La courroie de la grande roue', en: "The big wheel's belt" },
     { fr: "La courroie de la scierie du bas a cédé, et la roue tourne dans le vide. Deux caisses de pièces, et trois scieurs assis sur les planches à vous attendre.", en: "The lower mill's drive belt has snapped, and the wheel is turning for nothing. Two crates of parts, and three sawyers sitting on the planks, waiting for you." }),
-  contract('c-scieurs', 'les-scieries', 'letters', 2, 203, 36, 24, 1,
+  contract('c-scieurs', 'les-scieries', 'letters', 1, 203, 36, 24, 1,
     { fr: 'Le courrier des scieurs', en: "The sawyers' mail" },
-    { fr: "Deux sacs pour la vallée des scieries. On les lit à voix haute pendant la pause, assis sur les grumes, pour ceux à qui personne n'écrit.", en: 'Two bags for the sawmill valley. They are read aloud at the break, sitting on the logs, for those nobody writes to.' }),
+    { fr: "Un sac pour la vallée des scieries. On le lit à voix haute pendant la pause, assis sur les grumes, pour ceux à qui personne n'écrit.", en: 'One bag for the sawmill valley. It is read aloud at the break, sitting on the logs, for those nobody writes to.' }),
   // Sonnefeuille
   contract('c-simples', 'sonnefeuille', 'seeds', 2, 213, 48, 24, 1,
     { fr: 'Les graines du jardin des simples', en: 'Seeds for the herb garden' },
@@ -247,6 +247,49 @@ export const CONTRACTS: readonly ContractCard[] = [
   contract('c-creux', 'le-hetre-roi', 'loveletters', 1, 290, 12, 70, 3,
     { fr: "Une lettre pour le creux de l'arbre", en: 'A letter for the hollow tree' },
     { fr: "Une lettre à glisser dans le creux du Hêtre-Roi, là où le facteur des bois relevait le courrier le jeudi. Quelqu'un passera la prendre. Personne ne dit qui.", en: 'A letter to slip into the hollow of the King Beech, where the forest postman used to collect on Thursdays. Someone will come by for it. Nobody says who.' }),
+  // ---- Hauts-Plateaux d'Ocre : ne se tirent qu'une fois la route ouverte ----
+  // Le Pied-du-Col
+  contract('c-muletiers', 'pied-du-col', 'letters', 2, 188, 36, 24, 1,
+    { fr: 'Le courrier des muletiers', en: "The muleteers' mail" },
+    { fr: "Deux sacs de lettres pour ceux qui montent et ceux qui redescendent. Au Pied-du-Col, on trie le courrier par lacet : ceux du douzième sont toujours servis en dernier.", en: "Two bags of letters for those going up and those coming down. At Passfoot they sort the mail by hairpin: the people on the twelfth are always last." }),
+  contract('c-sage-femme', 'pied-du-col', 'urgent', 1, 213, 4, 55, 2,
+    { fr: 'Un mot pour la sage-femme', en: 'Word for the midwife' },
+    { fr: "La sage-femme du Pied-du-Col doit monter ce soir, et il lui faut savoir dans quel hameau. Un pli, quatre heures, et quelqu'un là-haut qui compte les minutes.", en: "The Passfoot midwife has to go up tonight, and she needs to know which hamlet. One letter, four hours, and somebody up there counting the minutes." }),
+  // Roussière
+  contract('c-ocre-volets', 'roussiere', 'ochre', 2, 219, 48, 26, 1,
+    { fr: "L'échange des ocres", en: 'The ochre exchange' },
+    { fr: "Deux sacs d'ocre rendus par le marchand de couleurs : il voulait du jaune, on lui a livré du rouge. Roussière fera l'échange sans discuter. Lui, il a une façade à peindre avant la noce de sa fille.", en: "Two bags of ochre sent back by the paint merchant: he wanted yellow and was sent red. Ruddlestone will swap it without a word. He has a front to paint before his daughter's wedding." }),
+  contract('c-poulie', 'roussiere', 'parts', 1, 235, 10, 58, 2,
+    { fr: 'La poulie de la falaise', en: 'The pulley on the cliff' },
+    { fr: "Le monte-charge de la falaise rouge a perdu sa poulie. Une pièce de Haut-Ferrand, un seul sac, et quatre carriers coincés au troisième étage avec leur casse-croûte.", en: "The hoist on the red cliff has lost its pulley. One part from Ferncrest, a single bag, and four quarrymen stuck on the third level with their sandwiches." }),
+  // L'Auberge du Col
+  contract('c-lampe-auberge', 'auberge-du-col', 'parcels', 1, 243, 24, 33, 1,
+    { fr: "De l'huile pour la lampe", en: 'Oil for the lamp' },
+    { fr: "La lampe de l'auberge ne s'éteint jamais : on la voit du troisième lacet. Un colis d'huile et de mèches, et la mère d'Ilias vous dira que ce n'était pas pressé. C'était pressé.", en: "The lamp at the inn never goes out: you can see it from the third hairpin. A parcel of oil and wicks, and Ilias's mother will tell you there was no hurry. There was." }),
+  contract('c-registre', 'auberge-du-col', 'letters', 1, 269, 12, 63, 2,
+    { fr: 'La chambre de quelqu\'un', en: "Somebody's room" },
+    { fr: "Quelqu'un a dormi à l'auberge il y a vingt ans, et écrit pour demander si la chambre au-dessus du vide existe encore. Il joint une photo, et l'argent de deux nuits.", en: "Someone slept at the inn twenty years ago, and is writing to ask whether the room above the drop is still there. There's a photograph in the envelope, and the money for two nights." }),
+  // Le Champ-des-Vents
+  contract('c-axe-moulin', 'champ-des-vents', 'parts', 2, 275, 24, 40, 1,
+    { fr: "L'axe du septième", en: 'The seventh mill\'s shaft' },
+    { fr: "Le septième moulin tourne de travers depuis l'orage. Un axe neuf en deux morceaux, un par sac. Les meuniers disent que les dix autres le font exprès, d'aller plus vite.", en: "The seventh mill has been turning crooked since the storm. A new shaft in two pieces, one to a bag. The millers say the other ten are going faster on purpose." }),
+  contract('c-ble-court', 'champ-des-vents', 'seeds', 1, 299, 18, 68, 2,
+    { fr: 'Le blé court', en: 'Short-stalk wheat' },
+    { fr: "Un sac de semence d'un blé qui ne se couche pas sous le vent. Il vient de la Combe, où il ne sert à rien : là-bas, le vent s'arrête à la porte.", en: "A bag of seed for a wheat that won't lie down in the wind. It comes from Dewcombe, where it's no use to anyone: down there, the wind stops at the door." }),
+  // La Haute-Bergerie
+  contract('c-remede-brebis', 'haute-bergerie', 'medicine', 1, 305, 8, 75, 2,
+    { fr: 'Le remède des brebis', en: 'Physic for the flock' },
+    { fr: "Une boîte de remède contre la fièvre des troupeaux, avant que ça passe d'un enclos à l'autre. Le berger a déjà séparé les malades. Il dort avec elles.", en: "A box of physic for sheep fever, before it gets from one pen to the next. The shepherd has already moved the sick ones apart. He's sleeping in with them." }),
+  contract('c-lettres-berger', 'haute-bergerie', 'letters', 1, 331, 48, 40, 1,
+    { fr: 'Les lettres de la fille du berger', en: "The shepherd's daughter writes" },
+    { fr: "Elle est partie apprendre la musique à Pont-de-Brume, et elle écrit chaque semaine. Sept lettres d'un coup, dans un sac trop grand : la route était fermée.", en: "She went down to Mistbridge to learn music, and she writes every week. Seven letters at once, in a bag too big for them: the road was closed." }),
+  // La Table-aux-Étoiles
+  contract('c-miroir', 'table-aux-etoiles', 'fragile', 1, 345, 24, 78, 2,
+    { fr: 'Un miroir pour la coupole', en: 'A mirror for the dome' },
+    { fr: "Un miroir grand comme une assiette, poli pendant deux ans par un verrier qui n'en a pas dormi. Il voyage dans la laine. S'il arrive entier, il y aura une étoile de plus.", en: "A mirror the size of a dinner plate, two years in the polishing, by a glassmaker who lost sleep over it. It travels packed in wool. If it gets there whole, there'll be one more star." }),
+  contract('c-carnets-nuit', 'table-aux-etoiles', 'letters', 1, 371, 36, 45, 1,
+    { fr: 'Les carnets de nuit', en: 'The night notebooks' },
+    { fr: "Des carnets neufs, à couverture noire, pour les trois astronomes. Ils y notent ce qu'ils voient ; sur la dernière page, ils notent aussi l'heure de votre passage.", en: "New notebooks with black covers, for the three astronomers. They write down what they see; on the last page, they also write down what time you went over." }),
   // ---- Le fret lourd : deux avions pour un courrier ----
   heavy('c-pressoir', 'les-tilleuls', 'parcels', 3, 188, 48, 38, 2,
     { fr: 'Le pressoir des Tilleuls', en: 'The Lindenhollow press' },
@@ -265,6 +308,9 @@ export const CONTRACTS: readonly ContractCard[] = [
     { fr: 'La cloche de Sainte-Lueur', en: 'The Glimmerkirk bell' },
     { fr: "Elle est coulée. Frère Anselme l'a fait sonner une fois dans le verger, une seule, pour savoir. Six sacs de bronze sous une bâche, et une chapelle sur l'eau qui n'a jamais eu de cloche. Il faut deux hydravions, et les enfants le savent déjà.", en: "It is cast. Brother Anselm rang it once in the orchard, just once, to be sure. Six bags of bronze under a tarpaulin, and a chapel on the water that has never had a bell. It takes two seaplanes, and the children already know." },
     { stamp: 's-cloche', requires: 's-fonderie' }),
+  heavy('c-poele', 'haute-bergerie', 'parcels', 2, 700, 72, 95, 2,
+    { fr: 'Le poêle de la bergerie', en: 'A stove for the sheepfold' },
+    { fr: "Un poêle de fonte en deux morceaux, pour que les agneaux naissent au chaud. Deux sacs sur une corniche où un Milan, d'ordinaire, n'en pose qu'un.", en: "A cast-iron stove in two pieces, so that the lambs can be born in the warm. Two bags for a ledge where a Kite, as a rule, sets down only one." }),
   // ---- Les saisons : deux contrats chacune, qui ne se tirent qu'en leur temps ----
   // Printemps
   seasonal('printemps', 'c-greffons', 'les-tilleuls', 'seeds', 1, 59, 24, 15, 2,
@@ -481,6 +527,24 @@ export const EVENTS: readonly EventCard[] = [
       { id: 'go', label: { fr: 'Partir quand même', en: 'Go anyway' }, outcome: { fr: "Il crachera, il hésitera, il prendra. Il faudra regarder les bougies de près.", en: 'It will spit, hesitate, catch. The plugs will need a close look.' }, effects: { wear: 8 } },
     ],
   },
+  {
+    kind: 'event', id: 'e-poussiere-rouge', weight: 1, region: 'ocre',
+    title: { fr: 'La poussière rouge', en: 'Red dust' },
+    text: { fr: "L'avion est rentré des plateaux orange jusqu'au poste de pilotage. Il y a de l'ocre dans les filtres, dans les gants, et dans le sucrier du café.", en: "The plane came back from the plateaux orange all the way into the cockpit. There's ochre in the filters, in the gloves, and in the café sugar bowl." },
+    choices: [
+      { id: 'clean', label: { fr: 'Faire laver les filtres (14 F)', en: 'Have the filters washed (14 F)' }, outcome: { fr: "Quatorze francs de savon noir et deux seaux d'eau. L'eau de rinçage a repeint le bas de la porte.", en: 'Fourteen francs of soft soap and two buckets of water. The rinsing water has repainted the bottom of the door.' }, effects: { francs: -14 } },
+      { id: 'go', label: { fr: 'Souffler dessus et partir', en: 'Blow on them and go' }, outcome: { fr: "Un nuage rouge, trois éternuements. L'avion volera ; il grincera un peu.", en: 'A red cloud, three sneezes. The plane will fly; it will grate a little.' }, effects: { wear: 9 } },
+    ],
+  },
+  {
+    kind: 'event', id: 'e-mules', weight: 2, region: 'ocre',
+    title: { fr: 'Les mules du col', en: 'Mules from the pass' },
+    text: { fr: "Un train de mules descendu des plateaux s'est arrêté au bout de la piste. L'herbe y est meilleure que là-haut, et la première a décidé que c'était l'étape.", en: "A mule train down from the plateaux has stopped at the end of the strip. The grass is better than up there, and the lead mule has decided this is where they camp." },
+    choices: [
+      { id: 'wait', label: { fr: 'Les laisser brouter (2 h)', en: 'Let them graze (2 h)' }, outcome: { fr: "Deux heures d'herbe et de nouvelles du col. Le muletier laisse un fromage sur la barrière, sans rien dire.", en: 'Two hours of grass and news from the pass. The muleteer leaves a cheese on the gate and says nothing about it.' }, effects: { waitHours: 2, morale: 1 } },
+      { id: 'oats', label: { fr: "Acheter de l'avoine (10 F)", en: 'Buy some oats (10 F)' }, outcome: { fr: "On pose le seau à l'autre bout du pré. La première mule réfléchit, puis elle y va, et les onze autres avec.", en: 'The bucket goes down at the far end of the field. The lead mule thinks it over, then goes, and the other eleven go with her.' }, effects: { francs: -10 } },
+    ],
+  },
 ];
 
 export const OPPORTUNITIES: readonly OpportunityCard[] = [
@@ -570,6 +634,25 @@ export const OPPORTUNITIES: readonly OpportunityCard[] = [
     kind: 'opportunity', id: 'o-pilote-foret', weight: 2, region: 'cuivre',
     title: { fr: 'Une lettre de candidature', en: 'A letter of application' },
     text: { fr: "Avec le courrier est arrivée une lettre de candidature : un pilote cherche une compagnie et assure savoir voler partout, jour et nuit.", en: 'Among the mail came a letter of application: a pilot is looking for a company and promises to fly anywhere, day or night.' },
+    offer: { type: 'pilot', pilot: 'rotating' },
+  },
+  // ---- Hauts-Plateaux d'Ocre ----
+  {
+    kind: 'opportunity', id: 'o-milan', weight: 2, region: 'ocre',
+    title: { fr: 'Le Milan des meuniers', en: "The millers' Kite" },
+    text: { fr: "Les meuniers du Champ-des-Vents ont un planeur de trop : ils en ont construit deux, et il n'y a qu'un vent. Pas de moteur, pas d'essence, de longues ailes de toile. Ils le cèdent à qui saura attendre avec lui.", en: "The Windlow millers have one glider too many: they built two, and there's only one wind. No engine, no fuel, long canvas wings. They'll let it go to someone who knows how to wait with it." },
+    offer: { type: 'plane', model: 'milan', price: 2450 },
+  },
+  {
+    kind: 'opportunity', id: 'o-carte-des-vents', weight: 3, region: 'ocre',
+    title: { fr: 'La carte des vents', en: 'The map of the winds' },
+    text: { fr: "Une meunière vous donne un rouleau de papier huilé : chaque vent du plateau, son nom, son heure et son caractère. Il y en a un qui s'appelle comme elle. Un cachet pour l'album.", en: 'A miller hands you a roll of oiled paper: every wind on the plateau, its name, its hour and its temper. One of them is named after her. A stamp for the album.' },
+    offer: { type: 'map', stamps: 1 },
+  },
+  {
+    kind: 'opportunity', id: 'o-pilote-plateaux', weight: 2, region: 'ocre',
+    title: { fr: "Quelqu'un sur la route", en: 'Someone on the road' },
+    text: { fr: "Un voyageur s'est arrêté au bout du chemin et regarde un avion se poser, jusqu'au bout. Puis il pousse la barrière et demande à qui s'adresser pour voler ici.", en: 'A traveller has stopped at the end of the lane and is watching a plane land, all the way down. Then comes the gate, and a question: who does one talk to about flying here?' },
     offer: { type: 'pilot', pilot: 'rotating' },
   },
 ];

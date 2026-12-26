@@ -65,7 +65,7 @@ describe('la Côte de Saline — la route', () => {
     // Une route ne s'ouvre qu'une fois.
     r = await t.open();
     expect(r.statusCode).toBe(409);
-    expect((await t.json('POST', '/v1/company/regions/ocre/open', {}, t.cookie)).statusCode).toBe(404);
+    expect((await t.json('POST', '/v1/company/regions/lune/open', {}, t.cookie)).statusCode).toBe(404);
     await t.app.close();
   });
 

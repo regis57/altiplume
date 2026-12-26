@@ -15,11 +15,13 @@
  * Fonctions pures, avec les règles et l'ordre des refus du serveur.
  */
 
-/** Du plus court au plus long ; l'eau à part. Le même ordre que le serveur. */
-const RUNWAY_ORDER: Readonly<Record<string, number>> = { clearing: 0, short: 1, medium: 2, long: 3, water: 4 };
+import { lands, RUNWAY_ORDER } from './piste.ts';
+
+/** L'air rare des plateaux : le même facteur que le serveur (`THIN_AIR_FACTOR`). */
+const THIN_AIR_FACTOR = 1.25;
 
 export interface EnvoiWorld {
-  readonly planes: readonly { readonly id: string; readonly capacity: number; readonly speed: number; readonly range: number; readonly upkeep: number; readonly runway: string }[];
+  readonly planes: readonly { readonly id: string; readonly capacity: number; readonly speed: number; readonly range: number; readonly upkeep: number; readonly runway: string; readonly engineless?: boolean }[];
   readonly pilots: readonly { readonly id: string; readonly traits: readonly string[]; readonly wage: number }[];
   /** Les facteurs d'un trait qui se voient avant le départ : portée, vitesse, entretien. */
   readonly traits: readonly { readonly id: string; readonly range?: number; readonly speed?: number; readonly fuel?: number }[];
@@ -35,10 +37,10 @@ export interface EnvoiCompany {
   readonly season: { readonly id: string };
 }
 
-export interface Stop { readonly distance: number; readonly runway: string }
+export interface Stop { readonly distance: number; readonly runway: string; readonly hazard?: string }
 
 /** Les refus du serveur qui tiennent à l'avion et à l'escale, dans son ordre. */
-export type CrewProblem = 'needs_seaplane' | 'needs_water' | 'needs_clearing_plane' | 'runway_too_short' | 'out_of_range' | 'home_runway_too_short';
+export type CrewProblem = 'needs_seaplane' | 'needs_water' | 'needs_clearing_plane' | 'needs_glider' | 'runway_too_short' | 'out_of_range' | 'home_runway_too_short';
 
 type Plane = EnvoiWorld['planes'][number];
 
@@ -92,13 +94,11 @@ export function bestFreeReach(world: EnvoiWorld, c: EnvoiCompany, now: number): 
 export function crewProblem(world: EnvoiWorld, c: EnvoiCompany, planeId: string, reach: number, stop: Stop): CrewProblem | null {
   const model = planeOf(world, c, planeId);
   if (!model) return null;
-  const lands = model.runway === 'water' || stop.runway === 'water'
-    ? model.runway === stop.runway
-    : (RUNWAY_ORDER[model.runway] ?? 9) <= (RUNWAY_ORDER[stop.runway] ?? -1);
-  if (!lands) {
+  if (!lands(model, stop)) {
     if (stop.runway === 'water') return 'needs_seaplane';
     if (model.runway === 'water') return 'needs_water';
     if (stop.runway === 'clearing') return 'needs_clearing_plane';
+    if (stop.runway === 'ledge') return 'needs_glider';
     return 'runway_too_short';
   }
   if (stop.distance > model.range * reach) return 'out_of_range';
@@ -127,7 +127,7 @@ export function ablePlanes(world: EnvoiWorld, c: EnvoiCompany, stop: Stop, reach
 /**
  * Ce qu'un équipage coûtera et mettra pour l'aller : le calcul de `checkCrew`.
  * Le salaire, plus l'entretien × « Économe » ÷ le hangar ; la durée, à la vitesse
- * × « Tête brûlée », rallongée par la saison.
+ * × « Tête brûlée », rallongée par la saison, et par l'air rare pour un moteur.
  */
 export function crewEstimate(world: EnvoiWorld, c: EnvoiCompany, planeId: string, pilotId: string, stop: Stop): { durationMs: number; cost: number; capacity: number } | null {
   const model = planeOf(world, c, planeId);
@@ -137,5 +137,6 @@ export function crewEstimate(world: EnvoiWorld, c: EnvoiCompany, planeId: string
   const cost = Math.round(tpl.wage + (model.upkeep * traitFactor(world, tpl.traits, 'fuel')) / maintenance);
   const slower = world.seasons.find((s) => s.id === c.season.id)?.effects.duration ?? 1;
   const baseMs = Math.round((stop.distance / (model.speed * traitFactor(world, tpl.traits, 'speed'))) * 3_600_000);
-  return { durationMs: Math.round(baseMs * slower), cost, capacity: model.capacity };
+  const thinAir = stop.hazard === 'altitude' && !model.engineless ? THIN_AIR_FACTOR : 1;
+  return { durationMs: Math.round(baseMs * slower * thinAir), cost, capacity: model.capacity };
 }

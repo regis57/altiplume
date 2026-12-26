@@ -62,4 +62,13 @@ export const PLANES: readonly PlaneModel[] = [
     },
     range: 12, capacity: 2, speed: 13, reliability: 0.93, runway: 'clearing', price: 3675, upkeep: 9, starter: false,
   },
+  {
+    id: 'milan', archetype: 'glider',
+    name: { fr: 'Milan V-0', en: 'Kite V-0' },
+    description: {
+      fr: "Le planeur postal des hauts-plateaux : de longues ailes de toile, pas de moteur, donc pas d'essence ni de panne. Il décolle au treuil, se pose sur une corniche, et l'air rare ne le gêne pas. Mais il ne porte qu'un sac, et quand le vent tombe, il faut aller le chercher plus loin.",
+      en: "The mail glider of the high plateaux: long canvas wings and no engine, so no fuel and nothing to break down. It goes up on a winch, sets down on a ledge, and thin air doesn't trouble it. But it carries a single bag, and when the wind drops, you have to go and find it somewhere else.",
+    },
+    range: 15, capacity: 1, speed: 11, reliability: 0.88, runway: 'ledge', price: 2900, upkeep: 2, starter: false, engineless: true,
+  },
 ];

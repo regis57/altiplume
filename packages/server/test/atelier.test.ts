@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { sessionCookie, testApp } from './helpers.ts';
 import { MIGRATIONS } from '../src/db/migrations.ts';
 import { canCarry, companyFleet, incidentRisk } from '../src/game/sim.ts';
-import { equip, PARTS, partPrice } from '../src/world/pieces.ts';
+import { equip, PARTS, partFits, partPrice } from '../src/world/pieces.ts';
 import { findCard, findDestination, findPilot, findPlane, localizeWorld, WORLD } from '../src/world/index.ts';
 import type { ContractCard } from '../src/world/types.ts';
 
@@ -46,7 +46,7 @@ describe("les pièces de l'atelier", () => {
 
   it("coûtent une part du prix de l'avion, et le catalogue dit le prix que la caisse paie", () => {
     const world = localizeWorld('fr');
-    for (const m of WORLD.planes) for (const p of PARTS) expect(world.planes.find((x) => x.id === m.id)!.parts[p.id]).toBe(partPrice(m, p));
+    for (const m of WORLD.planes) for (const p of PARTS) expect(world.planes.find((x) => x.id === m.id)!.parts[p.id]).toBe(partFits(m, p) ? partPrice(m, p) : undefined);
     expect(PARTS.map((p) => partPrice(GRIVE, p))).toEqual([270, 450, 630, 180]);
     expect(PARTS.map((p) => partPrice(findPlane('goeland')!, p))).toEqual([1170, 1950, 2730, 780]);
   });

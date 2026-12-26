@@ -19,7 +19,7 @@ import { DEFAULT_TIMEZONE, isNight } from '../sim/heure.ts';
 import { seasonOf, type Season } from '../sim/saison.ts';
 import { deriveSeed, makeRng, type Rng } from '../sim/rng.ts';
 import { cardRegion, findCard, findDestination, findPilot, findPlane, findRegion, findTrait, flightDurationMs, REGION_PAGE, regionDestinations, WORLD } from '../world/index.ts';
-import { equip, findPart, partPrice, PARTS, type EquippedPlane } from '../world/pieces.ts';
+import { equip, findPart, partFits, partPrice, PARTS, type EquippedPlane } from '../world/pieces.ts';
 import { EVENING_AFFINITY } from '../world/soirees.ts';
 import type { Card, ContractCard, Destination, Evening, PilotTemplate, PlaneModel, RegionId, Runway, SeasonDef, TraitId, ZoneLevel } from '../world/types.ts';
 
@@ -71,12 +71,21 @@ export interface FlightRow {
   convoy: string | null;
 }
 
-/** Une clairière est plus courte qu'une piste courte : seul le Pic s'y pose, et lui se pose partout sur la terre. */
-const RUNWAY_ORDER: Record<Runway, number> = { clearing: 0, short: 1, medium: 2, long: 3, water: 4 };
+/**
+ * Une clairière est plus courte qu'une piste courte : seul le Pic s'y pose. Une corniche l'est
+ * encore plus : seul le planeur s'y pose. Et tous deux se posent sur toutes les pistes.
+ */
+const RUNWAY_ORDER: Record<Runway, number> = { ledge: -1, clearing: 0, short: 1, medium: 2, long: 3, water: 4 };
+/** L'air rare des plateaux : un moteur s'y essouffle, et le vol dure un quart de plus. */
+const THIN_AIR_FACTOR = 1.25;
 
-/** Un hydravion se pose sur l'eau et seulement sur l'eau ; les autres, sur une piste assez longue. */
+/**
+ * Un hydravion se pose sur l'eau et seulement sur l'eau ; les autres, sur une piste assez
+ * longue. Les longues ailes d'un planeur n'entrent pas entre les arbres d'une clairière.
+ */
 export function canLand(plane: PlaneModel, destination: Destination): boolean {
   if (plane.runway === 'water' || destination.runway === 'water') return plane.runway === destination.runway;
+  if (plane.runway === 'ledge' && destination.runway === 'clearing') return false;
   return RUNWAY_ORDER[plane.runway] <= RUNWAY_ORDER[destination.runway];
 }
 
@@ -450,6 +459,7 @@ export function settle(db: Database, company: Company, playerId: string, now: nu
       if (dest?.hazard === 'night' && isNight(arrivedAt, companyTimezone(db, company.id))) stamps.push('s-nuit');
       if (dest?.runway === 'water') stamps.push('s-hydravion');
       if (dest?.runway === 'clearing') stamps.push('s-clairiere');
+      if (dest?.runway === 'ledge') stamps.push('s-corniche');
       if (f.convoy === f.id) stamps.push('s-convoi');
       // La première livraison de chaque saison ; les quatre font une année.
       stamps.push(`s-${seasonOf(arrivedAt).season}`);
@@ -519,7 +529,7 @@ export function settle(db: Database, company: Company, playerId: string, now: nu
 
 export type DispatchError =
   | 'card_unknown' | 'card_not_contract' | 'plane_unknown' | 'pilot_unknown' | 'plane_busy' | 'pilot_busy' | 'pilot_tired'
-  | 'plane_too_small' | 'runway_too_short' | 'home_runway_too_short' | 'needs_seaplane' | 'needs_water' | 'needs_clearing_plane' | 'out_of_range' | 'not_enough_francs' | 'event_pending' | 'region_locked'
+  | 'plane_too_small' | 'runway_too_short' | 'home_runway_too_short' | 'needs_seaplane' | 'needs_water' | 'needs_clearing_plane' | 'needs_glider' | 'out_of_range' | 'not_enough_francs' | 'event_pending' | 'region_locked'
   | 'convoy_not_needed' | 'convoy_same';
 
 /** Un équipage : un avion, un pilote, ce qu'ils coûtent et ce qu'ils mettent pour l'aller. */
@@ -576,6 +586,7 @@ function checkCrew(
     if (destination.runway === 'water') return { ok: false, error: 'needs_seaplane' };
     if (model.runway === 'water') return { ok: false, error: 'needs_water' };
     if (destination.runway === 'clearing') return { ok: false, error: 'needs_clearing_plane' };
+    if (destination.runway === 'ledge') return { ok: false, error: 'needs_glider' };
     return { ok: false, error: 'runway_too_short' };
   }
   if (destination.distance > model.range * traitFactor(template, 'range')) return { ok: false, error: 'out_of_range' };
@@ -587,8 +598,9 @@ function checkCrew(
     if (RUNWAY_ORDER[model.runway] > RUNWAY_ORDER[home]) return { ok: false, error: 'home_runway_too_short' };
   }
   const cost = Math.round(template.wage + (model.upkeep * traitFactor(template, 'fuel')) / maintenance);
-  // L'hiver, la neige et le froid rallongent les vols.
-  const durationMs = Math.round(flightDurationMs(destination, model, traitFactor(template, 'speed')) * seasonEffect(now, 'duration'));
+  // L'hiver, la neige et le froid rallongent les vols ; l'air rare des plateaux, ceux des avions à moteur.
+  const thinAir = destination.hazard === 'altitude' && !model.engineless ? THIN_AIR_FACTOR : 1;
+  const durationMs = Math.round(flightDurationMs(destination, model, traitFactor(template, 'speed')) * seasonEffect(now, 'duration') * thinAir);
   return { ok: true, crew: { plane, model, pilot, template, durationMs, cost } };
 }
 
@@ -652,7 +664,8 @@ export function planDispatch(
  * Elle part de la fiabilité de l'avion (au trait du pilote près, et entamée par
  * l'usure), puis se multiplie : la nuit aux lanternes la double (÷ 4 pour un pilote
  * Nocturne) ; le moral la fait varier de × 0,75 (20) à × 1,25 (0) ; l'humidité des
- * sous-bois de la Forêt de Cuivre la multiplie par 1,5.
+ * sous-bois de la Forêt de Cuivre la multiplie par 1,5, sauf pour un planeur : pas de
+ * moteur, pas de bougies à mouiller.
  */
 export function incidentRisk(plan: Pick<DispatchPlan, 'destination' | 'model' | 'plane' | 'pilot' | 'template' | 'tower'> & { timezone?: string; durationMs?: number }, now: number): number {
   // La nuit se juge à l'arrivée, comme la page « Vol de nuit » de l'album : c'est
@@ -661,7 +674,7 @@ export function incidentRisk(plan: Pick<DispatchPlan, 'destination' | 'model' | 
   // La nuit : × 2, ÷ 4 pour un pilote Nocturne, et × 0,7 encore avec le feu de la tour.
   const nightFactor = nightFlight ? 2 * traitFactor(plan.template, 'nightRisk') * (plan.tower?.night ?? 1) : 1;
   const moraleFactor = 1 + (10 - plan.pilot.morale) / 40;
-  const canopyFactor = plan.destination.hazard === 'canopy' ? 1.5 : 1;
+  const canopyFactor = plan.destination.hazard === 'canopy' && !plan.model.engineless ? 1.5 : 1;
   const baseReliability = Math.min(1, plan.model.reliability * traitFactor(plan.template, 'reliability') * (1 - plan.plane.wear / 400));
   return Math.min(1, (1 - baseReliability) * nightFactor * moraleFactor * canopyFactor * (plan.model.incidents ?? 1));
 }
@@ -990,6 +1003,8 @@ export function fitPart(db: Database, company: Company, planeId: string, partId:
   return transaction(db, () => {
     const at = inWorkshop(db, company, planeId, now);
     if (!at.ok) return at;
+    // Pas de moteur réalésé sur un planeur : l'écran ne le propose pas.
+    if (!partFits(findPlane(at.row.model)!, part)) return { ok: false as const, error: 'part_unknown' as const };
     if (!at.parts.includes(part.id)) return { ok: false as const, error: 'workshop_needed' as const };
     if (fittedParts(db, planeId).includes(part.id)) return { ok: false as const, error: 'part_fitted' as const };
     const cost = partPrice(findPlane(at.row.model)!, part);

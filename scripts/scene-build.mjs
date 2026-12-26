@@ -324,6 +324,14 @@ eeffffffffffffffvvfff.p..
 ..rrr...........rrr......
 ..rrr...........rrr......
 `;
+// Le Milan : un planeur. Des ailes plus longues que lui, une verrière, un patin, pas d'hélice.
+const GLIDER = `
+.e..aaaaaaaaaaaaaaaaaaaaaaaaa
+.ee........h......h..........
+.eeffffffffffffffffvvvff.....
+.......ffffffffffffffffff....
+............ssssssss.........
+`;
 // Le Goéland : une coque au lieu des flotteurs, deux moteurs sur l'aile.
 const GULL = `
 .......aaaaaaaaaaaaaaaaaaaaaa.....
@@ -343,7 +351,7 @@ const SEAPLANE = `
 ...ssssssss..sssssssss....
 `;
 const PLANE_LEGEND = { a: 'aile', b: 'hauban', h: 'hauban', f: 'fuselage', F: 'tole', e: 'empennage', p: 'helice', r: 'roue', v: 'verriere', m: 'moteur', c: 'coque', s: 'flotteur' };
-const LAND_MODELS = { grive: BIPLANE, martinet: MONOPLANE, heron: TRIMOTOR, pic: HIGHWING };
+const LAND_MODELS = { grive: BIPLANE, martinet: MONOPLANE, heron: TRIMOTOR, pic: HIGHWING, milan: GLIDER };
 const WATER_MODELS = { sterne: SEAPLANE, goeland: GULL };
 // Une place de parking : tous les modèles y sont dessinés, un seul se montre (data-modele).
 // « bottom » est la ligne des roues (ou de la ligne de flottaison) : chaque dessin y pose les siennes.
@@ -829,7 +837,43 @@ const vCuivre = vignette('cuivre',
   + [[-4, 24], [7, 21], [19, 25], [31, 22], [43, 26], [106, 25], [118, 21], [131, 24], [144, 22], [154, 26]].map(([x, y]) => crown(x, y)).join('')
   + [[60, 44], [66, 41], [71, 46], [89, 43], [97, 45], [102, 40], [84, 47], [63, 47]].map(([x, y]) => rect(x, y, 1, 1, 'v-feuille')).join('')
   + sprite(72, 33, { a: 'v-aile', h: 'v-hauban', f: 'v-fuselage', e: 'v-empennage', p: 'v-helice', r: 'v-roue' }, 'aaaaaaaaaaaaaa..\n...h......h.....\n...h......h.....\n.pfffffffffffe..\n..ffffffffff.ee.\n...r.......r....'));
-const vignettes = vBrume + vSaline + vArchipel + vCuivre;
+// Hauts-Plateaux d'Ocre : une falaise rouge à bandes jaunes, un village taillé dedans, une
+// auberge sur sa corniche, trois moulins sur le plateau, et un planeur dans le ciel violet.
+const MILL = [
+  'a.......a',
+  '.a.....a.',
+  '..a...a..',
+  '...a.a...',
+  '...tat...',
+  '..tatat..',
+  '..a.m.a..',
+  '.a.mmm.a.',
+  'a..mmm..a',
+  '...mfm...',
+  '...mmm...',
+  '..mmmmm..',
+  '..mmmmm..',
+].join('\n');
+const mill = (x, y) => sprite(x, y, { a: 'v-aile-moulin', t: 'v-toit-moulin', m: 'v-moulin', f: 'v-fenetre' }, MILL);
+const step = (x, y, w, h) => rect(x, y, w, h, 'v-falaise') + rect(x, y, w, 1, 'v-falaise-haut');
+const vOcre = vignette('ocre',
+  rect(0, 0, VW, 26, 'v-ciel-ocre') + rect(0, 14, VW, 12, 'v-soir-ocre') + rect(0, 20, VW, 10, 'v-lueur-ocre') + rect(0, 30, VW, 18, 'v-mesa')
+  + [[0, 24, 26], [30, 22, 20], [54, 25, 30], [92, 23, 16], [112, 25, 48]].map(([x, y, w]) => rect(x, y, w, 30 - y, 'v-mesa')).join('')
+  // La falaise de gauche, en marches, et ses bandes d'ocre jaune.
+  + step(0, 10, 34, 38) + step(34, 17, 9, 31) + step(43, 27, 8, 21) + step(51, 35, 7, 13)
+  + [[0, 16, 34], [0, 25, 43], [0, 33, 51], [0, 41, 58]].map(([x, y, w]) => rect(x, y, w, 2, 'v-ocre-jaune')).join('')
+  + [[6, 19], [12, 19], [20, 19], [27, 20], [4, 28], [14, 28], [23, 28], [35, 28], [10, 36], [30, 36], [42, 36]].map(([x, y]) => rect(x, y, 2, 3, 'v-porte')).join('')
+  + [[12, 19], [23, 28], [42, 36]].map(([x, y]) => rect(x, y, 2, 2, 'v-fenetre')).join('')
+  // L'auberge, au bord du vide, sa lampe allumée.
+  + sprite(20, 3, { t: 'v-toit-moulin', m: 'v-moulin', f: 'v-fenetre' }, '.tttttttt.\ntttttttttt\n.mmmmmmmm.\n.mfmmmmfm.\n.mmmmmmmm.\n.mmmmmmmm.\n.mmmmmmmm.')
+  // Le plateau de droite, et ses moulins.
+  + rect(58, 38, VW - 58, 10, 'v-plateau') + rect(58, 38, VW - 58, 1, 'v-falaise-haut')
+  + rect(92, 33, VW - 92, 15, 'v-plateau') + rect(92, 33, VW - 92, 1, 'v-falaise-haut')
+  + mill(98, 20) + mill(118, 20) + mill(140, 20)
+  + [[64, 42], [78, 44], [88, 41], [104, 40], [116, 44], [131, 39], [150, 42]].map(([x, y]) => rect(x, y, 3, 1, 'v-ocre-jaune')).join('')
+  // Le Milan : de longues ailes, pas d'hélice.
+  + sprite(60, 7, { a: 'v-aile', f: 'v-planeur', e: 'v-empennage' }, 'aaaaaaaaaaaaaaaaaaaaaa..\n.........fff.........e..\n........fffffffffffffee.\n.........ffff...........'));
+const vignettes = vBrume + vSaline + vArchipel + vCuivre + vOcre;
 
 const html = readFileSync(page, 'utf8');
 const start = html.indexOf('<!-- scene:start -->'); const end = html.indexOf('<!-- scene:end -->');

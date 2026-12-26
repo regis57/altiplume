@@ -20,7 +20,7 @@
  * ou se libère en cédant un avion (26 décembre).
  */
 
-const RUNWAY_ORDER: Readonly<Record<string, number>> = { clearing: 0, short: 1, medium: 2, long: 3, water: 4 };
+import { RUNWAY_ORDER } from './piste.ts';
 
 export interface OfferWorld {
   readonly planes: readonly { readonly id: string; readonly runway: string }[];

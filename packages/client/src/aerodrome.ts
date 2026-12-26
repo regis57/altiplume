@@ -24,8 +24,8 @@ type SetMessage = (id: string, keys: string | string[], kind?: 'ok' | 'error') =
 interface WorldView {
   home: { name: string; address: string; description: string };
   regions: { id: string; name: string; tagline: string; description: string; page: string; route?: { requires: string; cost: number } }[];
-  destinations: { id: string; region: string; name: string; distance: number; runway: string }[];
-  planes: { id: string; name: string; description: string; capacity: number; speed: number; range: number; upkeep: number; runway: string; price: number; parts: Record<string, number> }[];
+  destinations: { id: string; region: string; name: string; distance: number; runway: string; hazard: string }[];
+  planes: { id: string; name: string; description: string; capacity: number; speed: number; range: number; upkeep: number; runway: string; price: number; engineless?: boolean; parts: Record<string, number> }[];
   /** Les pièces de l'atelier ; leur prix est avec chaque avion. */
   parts: { id: string; name: string; description: string; range?: number }[];
   seasons: { id: string; name: string; tagline: string; effects: { duration?: number; reward?: number } }[];
@@ -340,8 +340,8 @@ function render(api: Api, setMessage: SetMessage, world: WorldView, c: CompanyVi
       // Les escales que la flotte ne peut pas livrer : pourquoi, ce qu'il y faut au moins
       // cher, chaque prix (la carte d'occasion, chaque chantier) et le total à réunir.
       for (const b of next.blockers) {
-        const why = { range: 'goal.tooFar', water: 'goal.onWater', clearing: 'goal.inClearing', strip: 'goal.shortStrip' }[b.need];
-        const plane = { range: 'goal.planeRange', water: 'goal.planeWater', clearing: 'goal.planeClearing', strip: 'goal.planeStrip' }[b.need];
+        const why = { range: 'goal.tooFar', water: 'goal.onWater', clearing: 'goal.inClearing', ledge: 'goal.onLedge', strip: 'goal.shortStrip' }[b.need];
+        const plane = { range: 'goal.planeRange', water: 'goal.planeWater', clearing: 'goal.planeClearing', ledge: 'goal.planeLedge', strip: 'goal.planeStrip' }[b.need];
         // Les chantiers d'abord : la carte d'un avion ne vient qu'une fois sa place libre.
         const needs = [
           ...b.works.map((w) => t({ hangar: 'goal.workHangar', pontoon: 'goal.workPontoon', runway: 'goal.workRunway', workshop: 'goal.workWorkshop', cede: 'goal.workCede' }[w.work]).replace('{cost}', formatNumber(w.cost))),
@@ -482,6 +482,7 @@ function render(api: Api, setMessage: SetMessage, world: WorldView, c: CompanyVi
       const stops = world.destinations.filter((d) => d.region === r.id);
       const water = stops.filter((d) => d.runway === 'water').length;
       const clearings = stops.filter((d) => d.runway === 'clearing').length;
+      const ledges = stops.filter((d) => d.runway === 'ledge').length;
       const open = c.regions.includes(r.id);
       const li = el('li', open ? 'route ouverte' : 'route');
       // La vignette de la région, dessinée par scripts/scene-build.mjs.
@@ -490,7 +491,7 @@ function render(api: Api, setMessage: SetMessage, world: WorldView, c: CompanyVi
       li.append(el('h3', undefined, r.name));
       li.append(el('p', 'tagline', r.tagline));
       li.append(el('p', undefined, r.description));
-      li.append(el('p', 'aide', `${stops.length} ${t('game.stops')}${water ? ` · ${water} ${t('game.onWater')}` : ''}${clearings ? ` · ${clearings} ${t('game.inClearing')}` : ''}`));
+      li.append(el('p', 'aide', `${stops.length} ${t('game.stops')}${water ? ` · ${water} ${t('game.onWater')}` : ''}${clearings ? ` · ${clearings} ${t('game.inClearing')}` : ''}${ledges ? ` · ${ledges} ${t('game.onLedge')}` : ''}`));
       if (!r.route) {
         li.append(el('p', 'aide', t('game.routeHome')));
       } else if (open) {
@@ -595,7 +596,7 @@ async function refresh(api: Api, setMessage: SetMessage, world: WorldView, carri
  */
 const CREW_ERRORS = new Set([
   'plane_too_small', 'runway_too_short', 'home_runway_too_short',
-  'needs_seaplane', 'needs_water', 'needs_clearing_plane', 'out_of_range',
+  'needs_seaplane', 'needs_water', 'needs_clearing_plane', 'needs_glider', 'out_of_range',
   'convoy_not_needed', 'convoy_same',
 ]);
 
@@ -687,6 +688,9 @@ const openWorkshops = new Set<string>();
 function renderWorkshop(api: Api, setMessage: SetMessage, world: WorldView, c: CompanyView, owned: OwnedPlane, host: HTMLElement): void {
   const available = workshopParts(world, c);
   if (available.length === 0) return;
+  // Celles qui se montent sur cet avion : un planeur n'a ni cylindres ni réservoir.
+  const prices = world.planes.find((p) => p.id === owned.model)?.parts ?? {};
+  const parts = world.parts.filter((p) => prices[p.id] !== undefined);
   const busy = owned.busyUntil !== null;
   const button = (label: string, cost: number, path: string, done: string, body: Record<string, unknown>) => {
     const b = el('button', 'bouton secondaire', `${label} · ${formatNumber(cost)} F`); b.type = 'button';
@@ -700,10 +704,9 @@ function renderWorkshop(api: Api, setMessage: SetMessage, world: WorldView, c: C
   const details = el('details', 'pieces');
   details.open = openWorkshops.has(owned.id);
   details.addEventListener('toggle', () => { if (details.open) openWorkshops.add(owned.id); else openWorkshops.delete(owned.id); });
-  details.append(el('summary', undefined, t(plural(owned.parts.length, 'shop.titleOne', 'shop.title')).replace('{n}', String(owned.parts.length)).replace('{all}', String(world.parts.length))));
+  details.append(el('summary', undefined, t(plural(owned.parts.length, 'shop.titleOne', 'shop.title')).replace('{n}', String(owned.parts.length)).replace('{all}', String(parts.length))));
   const list = el('ul');
-  const prices = world.planes.find((p) => p.id === owned.model)?.parts ?? {};
-  for (const part of world.parts) {
+  for (const part of parts) {
     const li = el('li');
     li.append(el('h4', undefined, part.name), el('p', undefined, part.description));
     if (owned.parts.includes(part.id)) li.append(el('p', 'aide', `✓ ${t('shop.fitted')}`));

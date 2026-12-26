@@ -1,22 +1,24 @@
 /**
  * Les pièces de l'atelier : ce qui améliore un avion, pour de bon.
  *
- * Chaque avion peut recevoir les quatre, une fois chacune, au sol. Le prix suit celui
+ * Chaque avion peut recevoir les quatre, une fois chacune, au sol ; le planeur, qui n'a pas
+ * de moteur, n'en reçoit que deux. Le prix suit celui
  * de l'avion : un moteur pour le Goéland coûte plus qu'un moteur pour la Grive, et il
  * rapporte plus. La part de chaque pièce suit ce qu'elle rapporte, mesuré par la
- * simulation (Conception, § 4.5) : la soute, beaucoup ; le moteur et les instruments, peu. Les effets se lisent partout au même endroit, `equip` : l'avion équipé
- * est un modèle comme un autre, avec ses chiffres à lui.
+ * simulation (Conception, § 4.5) : la soute, beaucoup ; le moteur et les instruments, peu.
+ * Les effets se lisent partout au même endroit, `equip` : l'avion équipé est un modèle
+ * comme un autre, avec ses chiffres à lui.
  */
 import type { PartDef, PartId, PlaneModel } from './types.ts';
 
 export const PARTS: readonly PartDef[] = [
   {
-    id: 'moteur', share: 0.15, speed: 1.1,
+    id: 'moteur', engine: true, share: 0.15, speed: 1.1,
     name: { fr: 'Un moteur réalésé', en: 'A rebored engine' },
     description: { fr: 'Des cylindres élargis, des soupapes neuves, un bruit plus rond. Un dixième de vitesse en plus.', en: 'Wider cylinders, new valves, a rounder sound. A tenth more speed.' },
   },
   {
-    id: 'reservoir', share: 0.25, range: 1.2,
+    id: 'reservoir', engine: true, share: 0.25, range: 1.2,
     name: { fr: "Un réservoir d'aile", en: 'A wing tank' },
     description: { fr: "Un second réservoir, logé dans l'aile, et un robinet à portée de main. Un cinquième de portée en plus.", en: 'A second tank tucked into the wing, with a tap within reach. A fifth more range.' },
   },
@@ -31,6 +33,11 @@ export const PARTS: readonly PartDef[] = [
     description: { fr: "Un horizon, un compas neuf, un thermomètre d'huile. Un quart d'incidents en moins, et la brume et le vent de mer retardent deux fois moins souvent.", en: 'An artificial horizon, a new compass, an oil thermometer. A quarter fewer incidents, and fog and sea wind cause delays half as often.' },
   },
 ];
+
+/** Un planeur n'a pas de cylindres à élargir, ni de carburant à emporter. */
+export function partFits(model: PlaneModel, part: PartDef): boolean {
+  return !(model.engineless && part.engine);
+}
 
 /** Ce que coûte une pièce sur ce modèle : une part de son prix de catalogue, à dix francs près. */
 export function partPrice(model: PlaneModel, part: PartDef): number {

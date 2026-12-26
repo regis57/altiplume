@@ -94,7 +94,7 @@ describe('le monde — intégrité', () => {
     expect(WORLD.cards.filter((c) => c.kind === 'contract' && !c.season && c.id !== 'c-treuil' && saline(c))).toHaveLength(15);
     expect(WORLD.cards.filter((c) => c.kind === 'event' && saline(c))).toHaveLength(2);
     expect(WORLD.cards.filter((c) => c.kind === 'opportunity' && saline(c))).toHaveLength(2); // la Sterne et la carte marine ; le Goéland est à l'Archipel depuis le 18/10
-    expect(WORLD.regions.map((r) => r.id)).toEqual(['brume', 'saline', 'archipel', 'cuivre']);
+    expect(WORLD.regions.map((r) => r.id)).toEqual(['brume', 'saline', 'archipel', 'cuivre', 'ocre']);
     expect(WORLD.regions[1]!.route).toEqual({ requires: 's-vallee', cost: 10 });
     expect(WORLD.region.route).toBeUndefined();
     // Chaque escale a sa page, la Côte a la sienne, et la route aussi.
@@ -149,9 +149,8 @@ describe('le monde — intégrité', () => {
     const land = escales.filter((d) => d.runway !== 'clearing');
     expect(land.filter((d) => d.distance <= grive.range).map((d) => d.id)).toEqual(['les-charbonnieres', 'villechaudron']);
     expect(land.filter((d) => d.distance <= grive.range * 1.2).map((d) => d.id)).toEqual(['les-charbonnieres', 'villechaudron', 'les-scieries']);
-    // Dix pilotes : cinq femmes, cinq hommes. Gaspard et Rosalie arrivent les derniers.
-    expect(WORLD.pilots).toHaveLength(10);
-    expect(WORLD.pilots.slice(-2).map((p) => [p.id, p.gender])).toEqual([['gaspard', 'm'], ['rosalie', 'f']]);
+    // Les deux de la forêt suivent les huit d'avant ; ceux des plateaux arrivent après eux.
+    expect(WORLD.pilots.slice(8).map((p) => [p.id, p.gender])).toEqual([['gaspard', 'm'], ['rosalie', 'f'], ['nour', 'f'], ['basile', 'm']]);
   });
 
   it('tisse les histoires entre elles : la forêt répond à ce qui existe déjà', () => {
@@ -207,8 +206,8 @@ describe('le monde — intégrité', () => {
     expect(bronze.kind === 'contract' && bronze.heavy && bronze.requires === 's-sonnefeuille' && bronze.stamp === 's-fonderie').toBe(true);
     expect(cloche.kind === 'contract' && cloche.heavy && cloche.requires === 's-fonderie' && cloche.stamp === 's-cloche' && cloche.destination === 'sainte-lueur').toBe(true);
     for (const id of ['s-convoi', 's-fonderie', 's-cloche']) expect(WORLD.stamps.some((s) => s.id === id), id).toBe(true);
-    // Cinq nouveaux, et deux anciens qui l'étaient sans le savoir : la farine et le sel.
-    expect(WORLD.cards.filter((c) => c.kind === 'contract' && c.heavy).map((c) => c.id).sort()).toEqual(['c-bronze', 'c-chaudiere', 'c-cloche', 'c-farine', 'c-pressoir', 'c-sel-gris', 'c-treuil']);
+    // Cinq nouveaux, deux anciens qui l'étaient sans le savoir (la farine et le sel), et le poêle des plateaux.
+    expect(WORLD.cards.filter((c) => c.kind === 'contract' && c.heavy).map((c) => c.id).sort()).toEqual(['c-bronze', 'c-chaudiere', 'c-cloche', 'c-farine', 'c-poele', 'c-pressoir', 'c-sel-gris', 'c-treuil']);
   });
 
   it('ne référence que des destinations, avions et pilotes existants', () => {
@@ -290,7 +289,8 @@ describe('le monde — intégrité', () => {
     expect(pay('c-cloche')).toEqual([1750, 200]); // 1 400 + 160
     expect(pay('c-ligne-reguliere')).toEqual([25, 0]);
     // Et le barème entier : qu'un seul des 72 garde l'ancien tarif, et les totaux le disent.
-    const tirables = WORLD.cards.flatMap((c) => (c.kind === 'contract' && !c.standing ? [c] : []));
+    // (Les Plateaux sont venus après, avec leurs prix à eux.)
+    const tirables = WORLD.cards.flatMap((c) => (c.kind === 'contract' && !c.standing && cardRegion(c) !== 'ocre' ? [c] : []));
     expect(tirables).toHaveLength(72);
     expect(tirables.reduce((s, c) => s + c.reward, 0)).toBe(17740); // 14 185 avant
     expect(tirables.reduce((s, c) => s + c.bonus, 0)).toBe(2805); // 2 235 avant
@@ -316,9 +316,9 @@ describe('le monde — intégrité', () => {
     const w = localizeWorld('fr');
     const view = {
       regions: w.regions.map((r) => ({ id: r.id, page: r.page, ...(r.route ? { route: r.route } : {}) })),
-      destinations: w.destinations.map((d) => ({ id: d.id, region: d.region, distance: d.distance, runway: d.runway })),
+      destinations: w.destinations.map((d) => ({ id: d.id, region: d.region, distance: d.distance, runway: d.runway, hazard: d.hazard })),
       // Sans le prix de catalogue : personne ne le paie. Un avion s'achète par sa carte (ci-dessous).
-      planes: w.planes.map((p) => ({ id: p.id, range: p.range, runway: p.runway, capacity: p.capacity, speed: p.speed, upkeep: p.upkeep, parts: p.parts })),
+      planes: w.planes.map((p) => ({ id: p.id, range: p.range, runway: p.runway, capacity: p.capacity, speed: p.speed, upkeep: p.upkeep, parts: p.parts, ...(p.engineless ? { engineless: true } : {}) })),
       // Le réservoir de l'atelier : le cap compte la portée qu'il donne.
       parts: w.parts.map((p) => ({ id: p.id, ...(p.range !== undefined ? { range: p.range } : {}) })),
       pilots: w.pilots.map((p) => ({ id: p.id, traits: p.traits, wage: p.wage })),

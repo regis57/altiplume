@@ -135,9 +135,11 @@ export const SCENARIOS = {
   'grive-pic-sterne': figee('flotte figée : une Grive, un Pic et une Sterne, trois pilotes', ['grive', 'pic', 'sterne'], 3, { hangar: 2, ponton: 2 }),
   'archipel-goeland': figee('flotte figée : Grive, Pic, Sterne et Goéland, quatre pilotes, la Côte livrée et l\'Archipel ouvert',
     ['grive', 'pic', 'sterne', 'goeland'], 4, { hangar: 2, ponton: 3 }, ['saline-livree', 'archipel']),
+  'plateaux-milan': figee('flotte figée : Grive, Pic et Milan, trois pilotes, la Forêt livrée et les Hauts-Plateaux ouverts',
+    ['grive', 'pic', 'milan'], 3, { hangar: 3 }, ['foret-livree', 'ocre']),
 };
 
-const RUNWAY_ORDER = { clearing: 0, short: 1, medium: 2, long: 3, water: 4 };
+const RUNWAY_ORDER = { ledge: -1, clearing: 0, short: 1, medium: 2, long: 3, water: 4 };
 const zoneDef = (zone, level) => WORLD.zones.find((z) => z.id === zone).levels.find((l) => l.level === level);
 const zoneCost = (zone, level) => zoneDef(zone, level)?.cost ?? Infinity;
 const STANDING = WORLD.cards.filter((c) => c.kind === 'contract' && c.standing).map((c) => c.id);
@@ -166,11 +168,12 @@ function setUp(db, id, scen, t0, pieces = []) {
     db.prepare('INSERT INTO company_pilots (id, company_id, pilot, hired_at) VALUES (?, ?, ?, ?)').run(`pilote-${p.id}`, id, p.id, t0);
   }
   for (const [zone, level] of Object.entries(scen.zones ?? {})) db.prepare('UPDATE company_zones SET level = ? WHERE company_id = ? AND zone = ?').run(level, id, zone);
-  const regions = ['saline', 'cuivre', ...((scen.routes ?? []).includes('archipel') ? ['archipel'] : [])];
+  const regions = ['saline', 'cuivre', ...['archipel', 'ocre'].filter((r) => (scen.routes ?? []).includes(r))];
   for (const r of regions) db.prepare('INSERT OR IGNORE INTO company_regions (company_id, region, opened_at) VALUES (?, ?, ?)').run(id, r, t0);
   const pages = [...ROUTES_DE_BASE, ...regionDestinations('brume').map((d) => `s-${d.id}`), ...(scen.pages ?? [])];
   if ((scen.routes ?? []).includes('saline-livree')) pages.push(...regionDestinations('saline').map((d) => `s-${d.id}`), 's-cote', 's-hydravion');
-  if ((scen.routes ?? []).includes('archipel')) pages.push('s-route-archipel');
+  if ((scen.routes ?? []).includes('foret-livree')) pages.push(...regionDestinations('cuivre').map((d) => `s-${d.id}`), 's-foret', 's-clairiere');
+  for (const r of ['archipel', 'ocre']) if ((scen.routes ?? []).includes(r)) pages.push(`s-route-${r}`);
   for (const s of pages) awardStamp(db, id, s, t0);
   db.prepare('UPDATE companies SET francs = ?, stamps = COALESCE(?, stamps), flights_count = ? WHERE id = ?')
     .run(scen.francs ?? WORLD.start.francs, scen.cachets ?? null, scen.moralAffinite?.[1] ?? 0, id);
