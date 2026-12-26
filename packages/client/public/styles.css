@@ -692,7 +692,7 @@ input[aria-invalid='true'] { border-color: var(--erreur); }
 .scene .place .modele { display: none; }
 .scene .place[data-modele='grive'] .modele-grive, .scene .place[data-modele='martinet'] .modele-martinet,
 .scene .place[data-modele='heron'] .modele-heron, .scene .place[data-modele='pic'] .modele-pic,
-.scene .place[data-modele='milan'] .modele-milan, .scene .place[data-modele='sterne'] .modele-sterne,
+.scene .place[data-modele='milan'] .modele-milan, .scene .place[data-modele='bernache'] .modele-bernache, .scene .place[data-modele='sterne'] .modele-sterne,
 .scene .place[data-modele='goeland'] .modele-goeland { display: inline; }
 .scene .avion .verriere { fill: #a9c8de; } .scene .avion .moteur { fill: #3a3a38; } .scene .avion .tole { fill: #c3c8cc; }
 .scene .avion .flotteur { fill: #4fb3b0; } .scene .avion .coque { fill: #e9ecef; }
@@ -700,6 +700,7 @@ input[aria-invalid='true'] { border-color: var(--erreur); }
 .scene .modele-heron .fuselage { fill: #9aa0a4; } .scene .modele-heron .aile { fill: #b6bcc0; } .scene .modele-heron .empennage { fill: #2f4f7a; } .scene .modele-heron .helice { fill: #2a2f33; }
 .scene .modele-pic .fuselage { fill: #2f4f7a; } .scene .modele-pic .aile { fill: #e6c67a; } .scene .modele-pic .empennage { fill: #b23a2f; }
 .scene .modele-milan .fuselage { fill: #e9e2cf; } .scene .modele-milan .aile { fill: #f6f1e7; } .scene .modele-milan .empennage { fill: #b8622e; } .scene .modele-milan .flotteur { fill: #6b5236; }
+.scene .modele-bernache .fuselage { fill: #857a6b; } .scene .modele-bernache .aile { fill: #a89d8b; } .scene .modele-bernache .empennage, .scene .modele-bernache .collier { fill: #f4efe2; } .scene .modele-bernache .cou { fill: #22272c; } .scene .modele-bernache .helice { fill: #2a2f33; }
 .scene .modele-sterne .empennage { fill: #4fb3b0; }
 .scene .modele-goeland .fuselage { fill: #2a2f33; } .scene .modele-goeland .empennage { fill: #4fb3b0; } .scene .modele-goeland .helice { fill: #2a2f33; }
 @media (prefers-reduced-motion: reduce) { .scene .helice-debout, .scene .helice-couchee, .scene .hangar .fumee, [data-moment='nuit'] .scene .feu, [data-moment='crepuscule'] .scene .feu { animation: none; } }
@@ -974,6 +975,12 @@ input[aria-invalid='true'] { border-color: var(--erreur); }
 .vignette .v-moulin { fill: #efe3cb; } .vignette .v-toit-moulin { fill: #6b4a3a; } .vignette .v-aile-moulin { fill: #4a3a34; } .vignette .v-planeur { fill: #f1ece0; }
 [data-moment='nuit'] .vignette .v-ciel-ocre { fill: #231f33; } [data-moment='nuit'] .vignette .v-soir-ocre { fill: #2e2638; } [data-moment='nuit'] .vignette .v-lueur-ocre { fill: #43303c; } [data-moment='nuit'] .vignette .v-mesa { fill: #3a2a34; }
 [data-moment='nuit'] .vignette .v-falaise { fill: #55291c; } [data-moment='nuit'] .vignette .v-falaise-haut { fill: #7a4a34; } [data-moment='nuit'] .vignette .v-ocre-jaune { fill: #7d5c30; } [data-moment='nuit'] .vignette .v-porte { fill: #2a1510; } [data-moment='nuit'] .vignette .v-plateau { fill: #5a3424; }
+.vignette .v-ciel-verre { fill: #cfe3e2; } .vignette .v-lueur-verre { fill: #f6ead0; } .vignette .v-verre { fill: #dfe9dd; } .vignette .v-verre-proche { fill: #bcd6d2; } .vignette .v-soleil { fill: #fffaf0; } .vignette .v-dune { fill: #d8bf8a; }
+.vignette .v-halle { fill: #8a6a4e; } .vignette .v-verriere { fill: #4b5558; } .vignette .v-cheminee { fill: #6b4a38; } .vignette .v-four { fill: #f08a3c; } .vignette .v-fumee-verre { fill: #b9b3a6; } .vignette .v-faisceau { fill: #fff3c4; opacity: 0.45; } .vignette .v-eclat { fill: #ffffff; } .vignette .v-echo { opacity: 0.38; }
+.vignette .v-aile-bernache { fill: #a89d8b; } .vignette .v-corps-bernache { fill: #857a6b; } .vignette .v-cou-bernache { fill: #22272c; } .vignette .v-collier-bernache { fill: #f4efe2; }
+[data-moment='nuit'] .vignette .v-ciel-verre { fill: #141c30; } [data-moment='nuit'] .vignette .v-lueur-verre { fill: #1f2a42; } [data-moment='nuit'] .vignette .v-verre { fill: #18233a; } [data-moment='nuit'] .vignette .v-verre-proche { fill: #121a2d; } [data-moment='nuit'] .vignette .v-soleil { fill: #d9dfe8; } [data-moment='nuit'] .vignette .v-faisceau { opacity: 0.3; } [data-moment='nuit'] .vignette .v-dune { fill: #3a3a44; }
+[data-moment='nuit'] .vignette .v-halle { fill: #3b3034; } [data-moment='nuit'] .vignette .v-verriere { fill: #29313c; } [data-moment='nuit'] .vignette .v-cheminee { fill: #33272a; } [data-moment='nuit'] .vignette .v-four { fill: #ffa24d; } [data-moment='nuit'] .vignette .v-fumee-verre { fill: #353d4e; } [data-moment='nuit'] .vignette .v-eclat { fill: #6f84a6; }
+[data-moment='nuit'] .vignette .v-aile-bernache { fill: #5d5a58; } [data-moment='nuit'] .vignette .v-corps-bernache { fill: #4a4644; } [data-moment='nuit'] .vignette .v-cou-bernache { fill: #0c0f14; } [data-moment='nuit'] .vignette .v-collier-bernache { fill: #b9b7b0; }
 [data-moment='nuit'] .vignette .v-moulin { fill: #8f8778; } [data-moment='nuit'] .vignette .v-toit-moulin { fill: #3a2a24; } [data-moment='nuit'] .vignette .v-aile-moulin { fill: #241d1b; } [data-moment='nuit'] .vignette .v-planeur { fill: #b9b2a8; }
 
 /* ---- La scène vivante ---- */

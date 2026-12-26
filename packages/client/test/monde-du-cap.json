@@ -35,6 +35,14 @@
         "requires": "s-foret",
         "cost": 18
       }
+    },
+    {
+      "id": "verre",
+      "page": "s-verre",
+      "route": {
+        "requires": "s-ocre",
+        "cost": 20
+      }
     }
   ],
   "destinations": [
@@ -247,6 +255,48 @@
       "distance": 14.5,
       "runway": "ledge",
       "hazard": "night"
+    },
+    {
+      "id": "derniere-fontaine",
+      "region": "verre",
+      "distance": 14.8,
+      "runway": "long",
+      "hazard": "none"
+    },
+    {
+      "id": "la-soufflerie",
+      "region": "verre",
+      "distance": 15.6,
+      "runway": "long",
+      "hazard": "dry"
+    },
+    {
+      "id": "grand-miroir",
+      "region": "verre",
+      "distance": 17.4,
+      "runway": "long",
+      "hazard": "dry"
+    },
+    {
+      "id": "les-ecritoires",
+      "region": "verre",
+      "distance": 18.6,
+      "runway": "long",
+      "hazard": "dry"
+    },
+    {
+      "id": "puits-qui-chante",
+      "region": "verre",
+      "distance": 20.4,
+      "runway": "long",
+      "hazard": "dry"
+    },
+    {
+      "id": "phare-des-sables",
+      "region": "verre",
+      "distance": 22.6,
+      "runway": "long",
+      "hazard": "night"
     }
   ],
   "planes": [
@@ -346,6 +396,20 @@
         "instruments": 290
       },
       "engineless": true
+    },
+    {
+      "id": "bernache",
+      "range": 32,
+      "runway": "long",
+      "capacity": 4,
+      "speed": 18,
+      "upkeep": 20,
+      "parts": {
+        "moteur": 1470,
+        "reservoir": 2450,
+        "soute": 3430,
+        "instruments": 980
+      }
     }
   ],
   "parts": [
@@ -459,6 +523,38 @@
         "homeheart"
       ],
       "wage": 8
+    },
+    {
+      "id": "zelie",
+      "traits": [
+        "goldenhands",
+        "thrifty"
+      ],
+      "wage": 10
+    },
+    {
+      "id": "idriss",
+      "traits": [
+        "daredevil",
+        "longhaul"
+      ],
+      "wage": 10
+    },
+    {
+      "id": "colombe",
+      "traits": [
+        "thrifty",
+        "luckycharm"
+      ],
+      "wage": 9
+    },
+    {
+      "id": "corentin",
+      "traits": [
+        "nightowl",
+        "weathersense"
+      ],
+      "wage": 11
     }
   ],
   "traits": [
@@ -689,6 +785,16 @@
         "price": 2450
       },
       "region": "ocre"
+    },
+    {
+      "id": "o-bernache",
+      "kind": "opportunity",
+      "offer": {
+        "type": "plane",
+        "model": "bernache",
+        "price": 8300
+      },
+      "region": "verre"
     }
   ],
   "stamps": [
@@ -837,6 +943,30 @@
       "id": "s-corniche"
     },
     {
+      "id": "s-route-verre"
+    },
+    {
+      "id": "s-derniere-fontaine"
+    },
+    {
+      "id": "s-la-soufflerie"
+    },
+    {
+      "id": "s-grand-miroir"
+    },
+    {
+      "id": "s-les-ecritoires"
+    },
+    {
+      "id": "s-puits-qui-chante"
+    },
+    {
+      "id": "s-phare-des-sables"
+    },
+    {
+      "id": "s-long-cours"
+    },
+    {
       "id": "s-printemps"
     },
     {
@@ -865,6 +995,9 @@
     },
     {
       "id": "s-ocre"
+    },
+    {
+      "id": "s-verre"
     }
   ],
   "seasons": [

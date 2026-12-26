@@ -99,8 +99,8 @@ function view(db: Database, state: CompanyState, now: number, news: News[] = [])
     // Chaque avion avec ses pièces, et ses chiffres à lui : la page n'a rien à recalculer.
     planes: state.planes.map((p) => {
       const parts = fittedParts(db, p.id);
-      const { speed, range, capacity } = equip(findPlane(p.model)!, parts);
-      return { id: p.id, model: p.model, wear: p.wear, busyUntil: busyPlanes.get(p.id) ?? null, parts, speed, range, capacity, resale: letGo.has(p.id) ? resaleValue(findPlane(p.model)!, parts) : null };
+      const { speed, range, capacity, tank } = equip(findPlane(p.model)!, parts);
+      return { id: p.id, model: p.model, wear: p.wear, busyUntil: busyPlanes.get(p.id) ?? null, parts, speed, range, capacity, ...(tank ? { tank } : {}), resale: letGo.has(p.id) ? resaleValue(findPlane(p.model)!, parts) : null };
     }),
     pilots: state.pilots.map((p) => {
       const minutes = currentFatigue({ fatigue: p.fatigue, fatigue_at: p.fatigueAt }, now);

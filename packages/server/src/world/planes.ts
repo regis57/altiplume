@@ -71,4 +71,13 @@ export const PLANES: readonly PlaneModel[] = [
     },
     range: 15, capacity: 1, speed: 11, reliability: 0.88, runway: 'ledge', price: 2900, upkeep: 2, starter: false, engineless: true,
   },
+  {
+    id: 'bernache', archetype: 'longhauler',
+    name: { fr: 'Bernache B-6', en: 'Brent B-6' },
+    description: {
+      fr: "Le long-courrier : deux moteurs, un grand cou noir, une cabine chauffée, et de l'essence pour aller là où les cartes s'arrêtent. Il lui faut une grande piste, un pilote patient et des sandwichs. Il n'est pas le plus solide ; il est celui qui revient de plus loin.",
+      en: "The long-hauler: two engines, a long black neck, a heated cabin, and fuel enough to go where the maps leave off. It wants a long runway, a patient pilot, and sandwiches. It isn't the sturdiest; it's the one that comes back from farthest away.",
+    },
+    range: 32, capacity: 4, speed: 18, reliability: 0.88, runway: 'long', price: 9800, upkeep: 20, starter: false,
+  },
 ];

@@ -31,7 +31,7 @@ export interface EnvoiWorld {
 
 export interface EnvoiCompany {
   /** Un avion équipé à l'atelier a ses chiffres à lui ; sans eux, ceux de son modèle. */
-  readonly planes: readonly { readonly id: string; readonly model: string; readonly busyUntil: number | null; readonly speed?: number; readonly range?: number; readonly capacity?: number }[];
+  readonly planes: readonly { readonly id: string; readonly model: string; readonly busyUntil: number | null; readonly speed?: number; readonly range?: number; readonly capacity?: number; readonly tank?: boolean }[];
   readonly pilots: readonly { readonly id: string; readonly pilot: string; readonly busyUntil: number | null; readonly restedAt: number | null }[];
   readonly zones: Readonly<Record<string, number>>;
   readonly season: { readonly id: string };
@@ -42,19 +42,32 @@ export interface Stop { readonly distance: number; readonly runway: string; read
 /** Les refus du serveur qui tiennent à l'avion et à l'escale, dans son ordre. */
 export type CrewProblem = 'needs_seaplane' | 'needs_water' | 'needs_clearing_plane' | 'needs_glider' | 'runway_too_short' | 'out_of_range' | 'home_runway_too_short';
 
-type Plane = EnvoiWorld['planes'][number];
+type Plane = EnvoiWorld['planes'][number] & { readonly tank?: boolean };
 
 /** L'avion tel qu'il vole : son modèle, avec les chiffres de ses pièces (le serveur les donne). */
 export function planeOf(world: EnvoiWorld, c: EnvoiCompany, planeId: string): Plane | undefined {
   const owned = c.planes.find((p) => p.id === planeId);
   const model = world.planes.find((m) => m.id === owned?.model);
-  return owned && model ? { ...model, speed: owned.speed ?? model.speed, range: owned.range ?? model.range, capacity: owned.capacity ?? model.capacity } : undefined;
+  return owned && model ? { ...model, speed: owned.speed ?? model.speed, range: owned.range ?? model.range, capacity: owned.capacity ?? model.capacity, ...(owned.tank ? { tank: true } : {}) } : undefined;
+}
+
+/** Pas de pompe là-bas, un moteur, et pas de réservoir d'aile : il faut loger le bidon du retour. */
+export function carriesCan(plane: Plane, stop: Stop): boolean {
+  return stop.hazard === 'dry' && !plane.tank && !plane.engineless;
+}
+
+/** Les sacs qu'un avion porte jusqu'à une escale : `bagsTo` du serveur. */
+export function bagsTo(plane: Plane, stop: Stop): number {
+  return Math.max(0, plane.capacity - (carriesCan(plane, stop) ? 1 : 0));
 }
 
 /** Un seul avion de la compagnie suffit-il pour ces sacs, jusque-là ? On ne regarde pas s'il est libre. */
 export function carriesAlone(world: EnvoiWorld, c: EnvoiCompany, bags: number, stop: Stop): boolean {
   const reach = c.pilots.reduce((best, p) => Math.max(best, pilotReach(world, c, p.id)), 1);
-  return c.planes.some((p) => (planeOf(world, c, p.id)?.capacity ?? 0) >= bags && crewProblem(world, c, p.id, reach, stop) === null);
+  return c.planes.some((p) => {
+    const plane = planeOf(world, c, p.id);
+    return plane !== undefined && bagsTo(plane, stop) >= bags && crewProblem(world, c, p.id, reach, stop) === null;
+  });
 }
 
 function templateOf(world: EnvoiWorld, c: EnvoiCompany, pilotId: string) {
@@ -138,5 +151,5 @@ export function crewEstimate(world: EnvoiWorld, c: EnvoiCompany, planeId: string
   const slower = world.seasons.find((s) => s.id === c.season.id)?.effects.duration ?? 1;
   const baseMs = Math.round((stop.distance / (model.speed * traitFactor(world, tpl.traits, 'speed'))) * 3_600_000);
   const thinAir = stop.hazard === 'altitude' && !model.engineless ? THIN_AIR_FACTOR : 1;
-  return { durationMs: Math.round(baseMs * slower * thinAir), cost, capacity: model.capacity };
+  return { durationMs: Math.round(baseMs * slower * thinAir), cost, capacity: bagsTo(model, stop) };
 }

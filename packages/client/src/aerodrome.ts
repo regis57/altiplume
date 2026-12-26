@@ -8,7 +8,7 @@
 import { formatDate, formatNumber, getLocale, placeAfter, plural, t, translatePage } from './i18n.ts';
 import { convoyState } from './convoi.ts';
 import { nextCap, roomFirst } from './cap.ts';
-import { ablePlanes, bestFreeReach, carriesAlone, crewEstimate, crewProblem, isResting, pickPlane, pilotFree, pilotReach, planeOf } from './envoi.ts';
+import { ablePlanes, bagsTo, bestFreeReach, carriesAlone, carriesCan, crewEstimate, crewProblem, isResting, pickPlane, pilotFree, pilotReach, planeOf } from './envoi.ts';
 import { foundingRefusal } from './fondation.ts';
 import { awaitedPilot, canAfford, planeOffer, secondPlaneHint, type AwaitedPilot } from './offre.ts';
 import { formatRemaining, waitsOf } from './time.ts';
@@ -57,7 +57,7 @@ type News =
 interface CompanyView {
   name: string; francs: number; stamps: number; foundedAt: number; now: number;
   /** Vitesse, portée et sacs de cet avion-là, pièces comprises. */
-  planes: { id: string; model: string; wear: number; busyUntil: number | null; parts: string[]; speed: number; range: number; capacity: number; resale: number | null }[];
+  planes: { id: string; model: string; wear: number; busyUntil: number | null; parts: string[]; speed: number; range: number; capacity: number; tank?: boolean; resale: number | null }[];
   pilots: { id: string; pilot: string; affinity: number; morale: number; fatigue: number; scenesSeen: number; restedAt: number | null; busyUntil: number | null }[];
   zones: Record<string, number>;
   regions: string[];
@@ -978,7 +978,10 @@ function dispatchForm(api: Api, setMessage: SetMessage, world: WorldView, c: Com
   const bags = card.bags ?? 1;
   const form = el('form', 'expedition');
   form.noValidate = true;
-  const modelOf = (planeId: string) => planeOf(world, c, planeId);
+  /** Les sacs que cet avion porterait jusque-là, le bidon du retour déduit. */
+  const bagsOf = (planeId: string) => { const m = planeOf(world, c, planeId); return m ? bagsTo(m, dest) : null; };
+  /** Dit pourquoi un avion porte un sac de moins ici ; vide quand il n'y a pas de bidon à loger. */
+  const canNote = (...planeIds: string[]) => (planeIds.some((id) => { const m = planeOf(world, c, id); return m !== undefined && carriesCan(m, dest); }) ? t('card.returnCan') : '');
   // L'heure du décollage, à l'horloge du serveur (pas celle du téléphone) : tout de suite,
   // ou à la réouverture de la piste. C'est à cette heure-là que se compte le repos.
   const takeOff = () => Math.max(Date.now() + clockOffset, c.runwayClosedUntil ?? 0);
@@ -991,8 +994,8 @@ function dispatchForm(api: Api, setMessage: SetMessage, world: WorldView, c: Com
     select.replaceChildren();
     for (const p of c.planes) {
       if (p.id === exclude) continue;
-      const m = modelOf(p.id);
-      const o = el('option', undefined, `${world.planes.find((x) => x.id === p.model)?.name ?? p.model} · ${m?.capacity ?? 0} ${t((m?.capacity ?? 0) === 1 ? 'game.bag' : 'game.bags')}${p.busyUntil ? ` — ${t(waiting.has(p.id) ? 'card.ready' : 'card.busy')}` : ''}`);
+      const room = bagsOf(p.id) ?? 0;
+      const o = el('option', undefined, `${world.planes.find((x) => x.id === p.model)?.name ?? p.model} · ${room} ${t(room === 1 ? 'game.bag' : 'game.bags')}${p.busyUntil ? ` — ${t(waiting.has(p.id) ? 'card.ready' : 'card.busy')}` : ''}`);
       o.value = p.id; o.disabled = p.busyUntil !== null;
       select.append(o);
     }
@@ -1053,7 +1056,7 @@ function dispatchForm(api: Api, setMessage: SetMessage, world: WorldView, c: Com
    * pour un contrat sur l'eau, ni une escorte vers l'île.
    */
   const state = () => convoyState({
-    capacity: planeSelect.value && leadProblem() === null ? modelOf(planeSelect.value)?.capacity ?? null : null,
+    capacity: planeSelect.value && leadProblem() === null ? bagsOf(planeSelect.value) : null,
     bags,
     freePlanes: ablePlanes(world, c, dest, bestFreeReach(world, c, takeOff())),
     freePilots: c.pilots.filter((p) => pilotFree(p, takeOff())).length,
@@ -1071,7 +1074,11 @@ function dispatchForm(api: Api, setMessage: SetMessage, world: WorldView, c: Com
     go.disabled = nothing !== null;
     // Personne de libre, et un avion de plus que de pilotes : on dit d'où viendra le suivant.
     const awaited = nothing === 'card.noPilot' ? awaitedPilot(world, c) : null;
-    if (nothing) { estimate.textContent = awaited ? `${t(nothing)} ${pilotComing(awaited)}` : t(nothing); return; }
+    if (nothing) {
+      const why = nothing === 'card.convoyNone' ? canNote(planeSelect.value) : '';
+      estimate.textContent = awaited ? `${t(nothing)} ${pilotComing(awaited)}` : `${t(nothing)}${why ? ` ${why}` : ''}`;
+      return;
+    }
     // Le calcul du serveur, traits des pilotes compris (envoi.ts).
     const lead = crewEstimate(world, c, planeSelect.value, pilotSelect.value, dest);
     const second = wing ? crewEstimate(world, c, wingPlane.value, wingPilot.value, dest) : null;
@@ -1085,7 +1092,8 @@ function dispatchForm(api: Api, setMessage: SetMessage, world: WorldView, c: Com
     const carried = lead.capacity + (second?.capacity ?? 0);
     const short = carried < bags ? ` · ${t('card.convoyShort').replace('{a}', String(carried)).replace('{b}', String(bags))}` : '';
     const later = c.runwayClosedUntil && takeOff() === c.runwayClosedUntil ? ` · ${t('card.takesOffAt').replace('{time}', clockTime(c.runwayClosedUntil))}` : '';
-    estimate.textContent = `${wing ? `${t('flight.convoy')} · ` : ''}≈ ${formatRemaining(durationMs, getLocale())} ${t('card.oneWay')} · ${money}${short}${later}`;
+    const can = wing ? canNote(planeSelect.value, wingPlane.value) : canNote(planeSelect.value);
+    estimate.textContent = `${wing ? `${t('flight.convoy')} · ` : ''}≈ ${formatRemaining(durationMs, getLocale())} ${t('card.oneWay')} · ${money}${short}${later}${can ? `. ${can}` : ''}`;
   };
   for (const s of [planeSelect, pilotSelect, wingPlane, wingPilot]) s.addEventListener('change', update);
 

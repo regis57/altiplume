@@ -572,4 +572,197 @@ export const PILOTS: readonly PilotTemplate[] = [
       ],
     },
   },
+  // ---- Le Désert de Verre (décembre 2026) ----
+  {
+    id: 'zelie', gender: 'f', age: 38,
+    name: { fr: 'Zélie Marchetti', en: 'Zélie Marchetti' },
+    origin: { fr: 'La Soufflerie', en: 'Kilnsand' },
+    traits: ['goldenhands', 'thrifty'],
+    portrait: { fr: "Les cheveux noués dans un torchon propre, des joues qui se creusent quand elle réfléchit, et sur les avant-bras de petites marques rondes, comme des confettis.", en: 'Hair tied up in a clean tea towel, cheeks that hollow when she is thinking, and small round marks along her forearms, like confetti.' },
+    greeting: { fr: "J'ai soufflé du verre pendant quinze ans. Maintenant, j'aimerais bien voir où il va.", en: "I blew glass for fifteen years. Now I'd quite like to see where it goes." },
+    wage: 10, starter: false,
+    story: {
+      title: { fr: 'La bulle', en: 'The Bubble' },
+      scenes: [
+        {
+          affinity: 3,
+          title: { fr: 'Le four du lundi', en: 'The Monday furnace' },
+          lines: [
+            { who: 'narrator', text: { fr: "Zélie fait le tour du hangar. Devant chaque vitre, elle s'arrête, tape du bout de l'ongle, et écoute.", en: 'Zélie is going round the hangar. At every windowpane she stops, taps it with a fingernail, and listens.' } },
+            { who: 'you', text: { fr: "Il y en a une de fêlée ?", en: 'Is one of them cracked?' } },
+            { who: 'pilot', text: { fr: "Non, elles sont saines. Celles-ci sont de chez nous. Celle-là, c'est le four trois, un lundi.", en: "No, they're sound. These are ours. That one there is furnace three, on a Monday." } },
+            { who: 'you', text: { fr: "Vous entendez que c'était un lundi ?", en: 'You can hear that it was a Monday?' } },
+            { who: 'pilot', text: { fr: "Le lundi, on souffle trop fort. On a encore des choses à dire du dimanche.", en: "On Mondays people blow too hard. They've still got things to say about Sunday." } },
+          ],
+        },
+        {
+          affinity: 7,
+          title: { fr: 'En bas, à gauche', en: 'Bottom left' },
+          lines: [
+            { who: 'narrator', text: { fr: "La lampe du hangar est vieille ; son verre a un défaut, une bulle grosse comme une lentille. Zélie la regarde comme on regarde une photo d'école.", en: "The hangar lamp is an old one, and there's a flaw in its glass, a bubble the size of a lentil. Zélie is looking at it the way you look at a school photograph." } },
+            { who: 'pilot', text: { fr: "C'est moi, ça. Pour les vitres des lanternes, on nous demandait du verre sans rien dedans. Moi, j'en laissais une. Toujours en bas, à gauche.", en: "That's one of mine. For lantern panes they wanted glass with nothing in it. I used to leave one. Always bottom left." } },
+            { who: 'you', text: { fr: "Personne n'a rien dit ?", en: 'And nobody said anything?' } },
+            { who: 'pilot', text: { fr: "Le maître passait les vitres à la lumière. Il voyait très bien. Il les posait sur la pile, et il disait : « Marchetti, on refroidit trop vite, chez vous. »", en: "The master held every pane up to the light. He saw it perfectly well. He'd put it on the pile and say, “Marchetti, you're cooling them too fast.”" } },
+            { who: 'pilot', text: { fr: "Quatre mille vitres, à peu près. Elles sont parties dans la paille, éteintes. Je n'en ai jamais vu une allumée.", en: "Four thousand panes, more or less. They went off packed in straw, unlit. I've never seen one with a light behind it." } },
+          ],
+        },
+        {
+          affinity: 12,
+          title: { fr: 'La petite tache', en: 'The little spot' },
+          lines: [
+            { who: 'narrator', text: { fr: "Vous l'avez emmenée dans les îles pour la poste du soir. Sur le ponton, les lanternes s'allument une par une. Zélie n'a pas encore posé son sac.", en: "You've taken her out to the Isles for the evening post. Along the landing stage the lanterns are being lit, one by one. Zélie hasn't put her bag down yet." } },
+            { who: 'narrator', text: { fr: "Sur le mur de la poste, en bas, à gauche, il y a une tache de lumière, ronde, pas plus grande qu'une pièce. Quand le vent pousse la lanterne, elle se promène.", en: "On the post office wall, bottom left, there is a spot of light, round, no bigger than a coin. When the wind nudges the lantern, it goes for a walk." } },
+            { who: 'narrator', text: { fr: "Une petite fille en chemise de nuit vient poser le doigt dessus, dit quelque chose tout bas, et repart se coucher.", en: 'A small girl in a nightdress comes and puts her finger on it, whispers something, and goes back to bed.' } },
+            { who: 'you', text: { fr: "Vous ne lui dites pas que c'est vous ?", en: "Aren't you going to tell her it was you?" } },
+            { who: 'pilot', text: { fr: "Non. Elle a sûrement une bien meilleure explication.", en: "No. I'm sure she has a much better explanation." } },
+            { who: 'narrator', text: { fr: "Au retour, avant de démarrer, elle tape de l'ongle sur la vitre du poste de pilotage, et elle écoute. « Un jeudi », dit-elle. « Un très bon jeudi. »", en: 'Before starting the engine for home, she taps the cockpit window with a fingernail, and listens. “A Thursday,” she says. “A very good Thursday.”' } },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    id: 'idriss', gender: 'm', age: 24,
+    name: { fr: 'Idriss Ouari', en: 'Idriss Ouari' },
+    origin: { fr: 'Le Grand-Miroir', en: 'Mirrormere' },
+    traits: ['daredevil', 'longhaul'],
+    portrait: { fr: "Grand, pieds nus dans des bottes trop larges, des lunettes fumées qu'il oublie sur son front, et une façon de regarder par terre qui n'a rien de timide.", en: 'Tall, barefoot inside boots a size too big, smoked glasses forgotten on his forehead, and a way of looking at the ground that has nothing shy about it.' },
+    greeting: { fr: "Je vole un peu bas, on vous le dira. Ce n'est pas pour faire le malin. C'est pour la compagnie.", en: "I fly a bit low, they'll tell you. It's not showing off. It's for the company." },
+    wage: 10, starter: false,
+    story: {
+      title: { fr: "L'avion d'en bas", en: 'The Plane Below' },
+      scenes: [
+        {
+          affinity: 3,
+          title: { fr: "L'autre", en: 'The other one' },
+          lines: [
+            { who: 'narrator', text: { fr: "Idriss est rentré par la rivière, si bas que les canards se sont assis. Prosper n'a rien dit, très fort.", en: 'Idriss came home along the river, so low that the ducks sat down. Prosper said nothing, very loudly.' } },
+            { who: 'you', text: { fr: "Vous étiez à quelle hauteur ?", en: 'How high were you?' } },
+            { who: 'pilot', text: { fr: "Je ne sais pas. Je regardais l'autre.", en: "I don't know. I was looking at the other one." } },
+            { who: 'you', text: { fr: "Quel autre ?", en: 'What other one?' } },
+            { who: 'pilot', text: { fr: "Celui d'en bas. Au Grand-Miroir, il y en a toujours un. Il fait tout comme vous, à l'envers, et il arrive toujours en même temps. Ici, il ne vient que les jours sans vent. C'est un peu vide, sinon.", en: "The one below. At Mirrormere there always is one. He does everything you do, upside down, and he always gets there when you do. Here he only comes when there's no wind. It's a bit empty otherwise." } },
+          ],
+        },
+        {
+          affinity: 7,
+          title: { fr: 'Pieds nus', en: 'Barefoot' },
+          lines: [
+            { who: 'narrator', text: { fr: "Il balaie le hangar avant le lever du jour, sans qu'on le lui ait demandé, à grands gestes réguliers. Ses bottes sont restées à la porte.", en: "He is sweeping the hangar before daybreak, though nobody asked, in long even strokes. His boots are standing by the door." } },
+            { who: 'pilot', text: { fr: "Chez nous, on est douze. On part en ligne, dans le noir, et on pousse le sable d'un bord à l'autre. Pieds nus, pour ne pas rayer. J'ai commencé à six ans, entre ma mère et un monsieur qui chantait.", en: "There are twelve of us back home. You set off in a line, in the dark, and push the sand from one side to the other. Barefoot, so as not to scratch. I started at six, between my mother and a man who sang." } },
+            { who: 'pilot', text: { fr: "Mon premier avion, je l'ai vu dans le verre. Entre mes pieds. Je n'ai pas levé la tête : j'ai cru qu'il volait en dessous.", en: "The first plane I ever saw, I saw in the glass. Between my feet. I didn't look up. I thought it was flying underneath." } },
+            { who: 'you', text: { fr: "Et votre mère ?", en: 'And your mother?' } },
+            { who: 'pilot', text: { fr: "Elle a dit : « Balaie, il va se poser sur toi. »", en: 'She said, “Sweep, or it\'ll land on you.”' } },
+          ],
+        },
+        {
+          affinity: 12,
+          title: { fr: 'Quarante ans de verre', en: 'Forty years of glass' },
+          lines: [
+            { who: 'narrator', text: { fr: "Sa mère a rendu son balai. Quarante ans, et les genoux. Idriss a demandé l'avion pour l'après-midi, et il a volé haut, pour une fois.", en: "His mother has handed in her broom. Forty years, and her knees. Idriss asked for the plane for the afternoon, and for once he flew high." } },
+            { who: 'pilot', text: { fr: "Elle n'était jamais montée. Elle tenait son sac sur ses genoux, avec les deux mains. J'ai mis le soleil dans le dos, pour qu'elle voie tout d'un coup.", en: "She'd never been up. She had her bag on her lap and both hands on it. I put the sun behind us, so she'd see it all at once." } },
+            { who: 'you', text: { fr: "Qu'est-ce qu'elle a dit ?", en: 'What did she say?' } },
+            { who: 'pilot', text: { fr: "Rien, longtemps. Trois lieues de ciel par terre, et nous au milieu, tout petits. Je me suis dit : ça y est, elle voit ce qu'elle a fait.", en: "Nothing, for a long time. Three leagues of sky on the ground, and us in the middle of it, tiny. I thought: there, now she can see what she's done." } },
+            { who: 'pilot', text: { fr: "Et puis elle a tendu le doigt vers un coin, tout au fond. « Là », elle a dit. « Ils ont oublié un bout. »", en: 'And then she pointed to a corner, right over at the far end. “There,” she said. “They\'ve missed a bit.”' } },
+            { who: 'narrator', text: { fr: "Il rit encore en rangeant ses lunettes. Il les a mises, ce soir, et il fait presque nuit.", en: "He is still laughing as he puts his glasses away. He has been wearing them this evening, and it's nearly dark." } },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    id: 'colombe', gender: 'f', age: 61,
+    name: { fr: 'Colombe Aubrac', en: 'Colombe Aubrac' },
+    origin: { fr: 'Les Tilleuls', en: 'Lindenhollow' },
+    traits: ['thrifty', 'luckycharm'],
+    portrait: { fr: "Un chignon blanc sous le casque, un crayon rouge derrière l'oreille, et un regard qui fait rentrer les chemises dans les pantalons.", en: 'A white bun under the helmet, a red pencil behind one ear, and a look that makes people tuck their shirts in.' },
+    greeting: { fr: "Trente-quatre ans d'école aux Tilleuls. J'ai appris à voler l'année d'après. J'apporte mes crayons.", en: "Thirty-four years at Lindenhollow school. I learned to fly the year after. I bring my own pencils." },
+    wage: 9, starter: false,
+    story: {
+      title: { fr: 'La leçon de géographie', en: 'The Geography Lesson' },
+      scenes: [
+        {
+          affinity: 3,
+          title: { fr: 'Le crayon rouge', en: 'The red pencil' },
+          lines: [
+            { who: 'narrator', text: { fr: "Le carnet de vol est ouvert sur la table. Il y a du rouge dans les marges, depuis la première page.", en: 'The logbook is open on the table. There is red in the margins, all the way back to page one.' } },
+            { who: 'pilot', text: { fr: "« Atterri », deux t, deux r. Votre Prosper en oublie un sur deux, et jamais le même.", en: "“Taxiing” has two i's. Your Prosper leaves one out, and never the same one." } },
+            { who: 'you', text: { fr: "Il pose très bien l'avion, vous savez.", en: 'He does it very well, you know.' } },
+            { who: 'pilot', text: { fr: "Je n'en doute pas. Deux roues, deux ailes, deux t, deux r. Dites-le-lui comme ça, il retiendra.", en: "I don't doubt it. Two wheels, two wings, two i's. Put it to him that way and he'll remember." } },
+            { who: 'narrator', text: { fr: "Dans la marge du premier vol de Prosper, sous les corrections, elle a écrit aussi, plus petit : « Très bien raconté. »", en: 'In the margin beside Prosper\'s first flight, under the corrections, she has also written, smaller: “Very well told.”' } },
+          ],
+        },
+        {
+          affinity: 7,
+          title: { fr: 'Une question', en: 'A question' },
+          lines: [
+            { who: 'narrator', text: { fr: "Vous volez depuis une heure. Colombe récite à mi-voix ce qui passe dessous, comme une table de multiplication : le col, la rivière, la forêt.", en: "You've been flying for an hour. Under her breath, Colombe is reciting whatever goes by below, like a times table: the pass, the river, the wood." } },
+            { who: 'pilot', text: { fr: "J'avais une grande carte au mur, et une baguette. Le Désert de Verre, le Grand Blanc, les îles. Tous les ans, au mois de novembre.", en: "I had a big map on the wall, and a pointer. The Glass Flats, the Great White, the Isles. Every year, in November." } },
+            { who: 'pilot', text: { fr: "Un jour, un petit a levé la main. Lucien, les oreilles décollées. « Et vous, madame, vous y êtes allée ? » J'ai dit : « Bien sûr. »", en: "One day a little boy put his hand up. Lucien, with the ears. “And have you been there, miss?” I said, “Of course.”" } },
+            { who: 'you', text: { fr: "Et vous y étiez allée ?", en: 'And had you?' } },
+            { who: 'pilot', text: { fr: "Je n'avais jamais dépassé Pont-de-Brume. C'est le seul mensonge que j'aie dit en classe. Il m'a duré vingt-deux ans.", en: "I had never been past Mistbridge. It's the only lie I ever told in class. It lasted me twenty-two years." } },
+          ],
+        },
+        {
+          affinity: 12,
+          title: { fr: 'Au tableau', en: 'Up at the board' },
+          lines: [
+            { who: 'narrator', text: { fr: "Colombe est retournée à l'école des Tilleuls, un jeudi de novembre, en combinaison de vol. On lui avait demandé de parler du courrier. Elle a demandé la carte.", en: 'Colombe went back to Lindenhollow school, one Thursday in November, in her flying suit. They had asked her to talk about the mail. She asked for the map.' } },
+            { who: 'pilot', text: { fr: "La baguette n'avait pas bougé. Le parquet grince toujours devant le Grand Blanc. J'ai commencé par les îles.", en: "The pointer was where I left it. The floorboard still creaks in front of the Great White. I started with the Isles." } },
+            { who: 'you', text: { fr: "Et quelqu'un a levé la main ?", en: 'And did somebody put their hand up?' } },
+            { who: 'pilot', text: { fr: "Une petite, au deuxième rang. Des oreilles que j'ai reconnues tout de suite. « Et vous, madame, vous y êtes allée ? »", en: "A little girl, second row. I knew those ears at once. “And have you been there, miss?”" } },
+            { who: 'narrator', text: { fr: "Elle retire son casque, le pose sur ses genoux, et en fait tomber un peu de sable, qu'elle ramasse soigneusement dans le creux de sa main.", en: 'She takes off her helmet, rests it on her knees, and a little sand falls out of it, which she gathers carefully into the palm of her hand.' } },
+            { who: 'pilot', text: { fr: "J'ai dit : « Bien sûr. » C'est curieux. Au mot près, c'était la même réponse.", en: 'I said, “Of course.” It\'s a curious thing. Word for word, it was the same answer.' } },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    id: 'corentin', gender: 'm', age: 47,
+    name: { fr: 'Corentin Le Bihan', en: 'Corentin Le Bihan' },
+    origin: { fr: 'Phare de Brisant', en: 'Breaker Light' },
+    traits: ['nightowl', 'weathersense'],
+    portrait: { fr: "Une barbe courte et grise, un caban boutonné jusqu'en haut, et des yeux pâles qui se posent un peu plus loin que les vôtres, là où devrait être l'horizon.", en: 'A short grey beard, a pea coat buttoned to the top, and pale eyes that settle a little way beyond yours, where the horizon ought to be.' },
+    greeting: { fr: "Dix-neuf ans de phare. Je ne dors plus la nuit. Autant que ça serve à quelqu'un.", en: "Nineteen years in a lighthouse. I've lost the knack of sleeping at night. Might as well be useful to somebody." },
+    wage: 11, starter: false,
+    story: {
+      title: { fr: 'Le phare sans la mer', en: 'A Lighthouse Without a Sea' },
+      scenes: [
+        {
+          affinity: 3,
+          title: { fr: 'Trois éclats', en: 'Three flashes' },
+          lines: [
+            { who: 'narrator', text: { fr: "Il est deux heures du matin. Corentin est debout au bout de la piste, face à l'ouest, et ses lèvres bougent.", en: "It's two in the morning. Corentin is standing at the end of the strip, facing west, and his lips are moving." } },
+            { who: 'you', text: { fr: "Qu'est-ce que vous comptez ?", en: 'What are you counting?' } },
+            { who: 'pilot', text: { fr: "Trois éclats, douze secondes de noir. C'est Brisant. On était deux à le garder, quinze jours chacun. J'ai laissé ma quinzaine à ma nièce.", en: "Three flashes, twelve seconds of dark. That's Breaker Light. There were two of us, a fortnight each. I've left my fortnight to my niece." } },
+            { who: 'you', text: { fr: "On ne le voit pas, d'ici.", en: "You can't see it from here." } },
+            { who: 'pilot', text: { fr: "Non. C'est pour ça que je compte.", en: "No. That's why I'm counting." } },
+          ],
+        },
+        {
+          affinity: 7,
+          title: { fr: 'Un avion, une nuit', en: 'A plane, one night' },
+          lines: [
+            { who: 'narrator', text: { fr: "Au retour de la poste du soir, au-dessus d'une ferme isolée, Corentin incline l'avion d'un côté, puis de l'autre. En bas, une fenêtre est allumée.", en: "Coming back with the evening post, over a farm on its own, Corentin dips one wing, then the other. Down below there is a light in a window." } },
+            { who: 'you', text: { fr: "Vous connaissez quelqu'un, là ?", en: 'Do you know someone down there?' } },
+            { who: 'pilot', text: { fr: "Non. Un avion est passé au phare, une nuit, il y a longtemps. Il faisait clair, il n'avait pas besoin de moi. Il a fait le tour, et il a balancé les ailes.", en: "No. A plane came by the lighthouse one night, a long time ago. It was clear, he had no need of me. He flew round once, and he rocked his wings." } },
+            { who: 'pilot', text: { fr: "Dans un phare, vous savez, on éclaire pour des gens qu'on ne voit pas. On finit par se demander. Celui-là, je l'ai noté dans le registre : « Vu un avion. Il m'a vu. »", en: "In a lighthouse, you see, you keep a light for people you never see. You start to wonder. That one I wrote up in the log: “Saw a plane. It saw me.”" } },
+            { who: 'narrator', text: { fr: "La fenêtre s'éteint, puis se rallume. Corentin hoche la tête, et reprend son cap.", en: 'The window goes dark, then lights up again. Corentin nods, and comes back onto his heading.' } },
+          ],
+        },
+        {
+          affinity: 12,
+          title: { fr: 'La nuit du gardien', en: "The keeper's night off" },
+          lines: [
+            { who: 'narrator', text: { fr: "Corentin rentre du Phare-des-Sables avec un jour de retard, du sable dans la barbe, et l'air de quelqu'un qui a très bien dormi, ou pas du tout.", en: 'Corentin is back from Sandlight a day late, with sand in his beard, and the look of a man who has slept very well, or not at all.' } },
+            { who: 'pilot', text: { fr: "Le gardien n'avait pas pris une nuit depuis six ans. Je lui ai dit d'aller se coucher. C'est le même escalier, vous savez. Cent soixante-deux marches. Je les ai montées sans regarder.", en: "The keeper hadn't had a night off in six years. I told him to go to bed. It's the same staircase, you know. A hundred and sixty-two steps. I went up without looking." } },
+            { who: 'pilot', text: { fr: "Il n'y a pas de mer. On s'attend au bruit, et il ne vient pas. Alors j'ai essuyé la lentille, et j'ai attendu quelqu'un.", en: "There's no sea. You keep expecting the noise, and it doesn't come. So I wiped the lens, and waited for somebody." } },
+            { who: 'you', text: { fr: "Et quelqu'un est passé ?", en: 'And did somebody come by?' } },
+            { who: 'pilot', text: { fr: "Un homme, à pied, vers quatre heures. Il ne s'est pas arrêté. Il a levé la main, comme ça, sans regarder. Il comptait ses pas, il n'allait pas s'interrompre pour moi.", en: "A man on foot, around four. He didn't stop. He put a hand up, like that, without looking. He was counting his steps; he wasn't going to break off for me." } },
+            { who: 'narrator', text: { fr: "Il ouvre son carnet de vol, cherche la bonne page, et vous la montre. Il a écrit : « Vu un homme. Il m'a vu. »", en: 'He opens his logbook, finds the page, and shows it to you. He has written: “Saw a man. He saw me.”' } },
+          ],
+        },
+      ],
+    },
+  },
 ];

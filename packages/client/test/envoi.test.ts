@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ablePlanes, crewEstimate, crewProblem, isResting, pickPlane, type EnvoiCompany, type EnvoiWorld } from '../src/envoi.ts';
+import { ablePlanes, bagsTo, carriesAlone, carriesCan, crewEstimate, crewProblem, isResting, pickPlane, planeOf, type EnvoiCompany, type EnvoiWorld } from '../src/envoi.ts';
 import { convoyState } from '../src/convoi.ts';
 
 /** Le vrai monde (copie vérifiée par `packages/server/test/world.test.ts`). */
@@ -99,5 +99,25 @@ describe("l'air rare et les corniches", () => {
     expect(crewProblem(world, c, 'p2', 1, stop('sonnefeuille'))).toBe('needs_clearing_plane');
     expect(pickPlane(world, c, stop('auberge-du-col'), 1)).toBe('p2');
     expect(pickPlane(world, c, stop('sonnefeuille'), 1)).toBe('p1');
+  });
+});
+
+describe('le bidon du retour', () => {
+  const c: EnvoiCompany = {
+    planes: [plane('p1', 'bernache'), { ...plane('p2', 'bernache'), tank: true }, plane('p3', 'heron')], pilots: [pilot('a', 'prosper')], zones: { hangar: 4, runway: 3 }, season: { id: 'automne' },
+  };
+  const sacs = (id: string, ou: string) => bagsTo(planeOf(world, c, id)!, stop(ou));
+
+  it("prend la place d'un sac là où il n'y a pas de pompe, sauf avec un réservoir d'aile", () => {
+    expect([sacs('p1', 'la-soufflerie'), sacs('p2', 'la-soufflerie'), sacs('p1', 'phare-des-sables')]).toEqual([3, 4, 4]);
+    expect(carriesCan(planeOf(world, c, 'p1')!, stop('la-soufflerie'))).toBe(true);
+    expect(carriesCan(planeOf(world, c, 'p2')!, stop('la-soufflerie'))).toBe(false);
+  });
+
+  it("se lit dans l'estimation avant l'envoi, et dans la phrase du fret lourd", () => {
+    expect(crewEstimate(world, c, 'p1', 'a', stop('la-soufflerie'))!.capacity).toBe(3);
+    // Le cœur du four, cinq sacs : le Héron en porte cinq ailleurs, quatre ici ; il faut un convoi.
+    expect(carriesAlone(world, c, 5, stop('la-soufflerie'))).toBe(false);
+    expect(carriesAlone(world, c, 5, stop('derniere-fontaine'))).toBe(true);
   });
 });

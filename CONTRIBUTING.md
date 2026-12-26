@@ -33,12 +33,13 @@ parcours dans un vrai Chromium : *aucune requête tierce* (`scripts/e2e-tiers.mj
 *mise en page* (`scripts/e2e-mise-en-page.mjs`) et *accessibilité*
 (`scripts/e2e-accessibilite.mjs`, axe-core).
 
-`npm run e2e` joue les onze parcours de bout en bout : les trois de la CI, et huit
+`npm run e2e` joue les douze parcours de bout en bout : les trois de la CI, et neuf
 qui ne tournent qu'à la main — celui des passkeys et de la connexion par QR (avec un
 authenticateur virtuel), celui du courrier, celui de l'éditeur (le compteur d'inscrits,
 visible de lui seul), celui de la Côte de Saline (route, ponton, Sterne, amerrissage),
-celui du convoi de fret lourd, celui du café, celui de l'atelier et celui des
-Hauts-Plateaux d'Ocre (route, planeur, corniche). Il faut un Chromium
+celui du convoi de fret lourd, celui du café, celui de l'atelier, celui des
+Hauts-Plateaux d'Ocre (route, planeur, corniche) et celui du Désert de Verre
+(long-courrier, bidon du retour). Il faut un Chromium
 (`CHROMIUM_PATH=/chemin/vers/chromium`, ou `npx playwright install chromium`).
 Lancez-le avant toute PR qui touche au client ou au serveur.
 
