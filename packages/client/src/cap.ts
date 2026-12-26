@@ -20,8 +20,8 @@
  * mais triait les avions sur leur prix de catalogue, que personne ne paie (un avion ne
  * s'achète que par sa carte d'occasion, sim.ts, `playCard`), sans compter les
  * chantiers. Pour Marais-Blanc, il désignait le Martinet (carte 2 600 F, piste roulée
- * 900 F, atelier 2 000 F : 5 500 F) quand le Pic y va pour 5 150 F (carte 3 150 F,
- * atelier 2 000 F ; il décolle du pré). Il proposait aussi « un pilote Longues
+ * 900 F, atelier 2 000 F alors : 5 500 F) quand le Pic y va pour 5 150 F (carte
+ * 3 150 F, atelier 2 000 F ; il décolle du pré). Il proposait aussi « un pilote Longues
  * routes », que le joueur ne choisit pas : la carte d'embauche prend toujours le
  * suivant de la liste. Le cap trie maintenant sur ce qu'il faut vraiment réunir —
  * la carte d'occasion, et les niveaux à bâtir — et dit chaque prix, et le total.

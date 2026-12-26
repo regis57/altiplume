@@ -391,8 +391,9 @@ Quatre zones à restaurer (le café et l'atelier de peinture viendront peut-êtr
 - **La piste** : pré fauché → piste roulée (900 F, le Martinet se pose) → grande piste
   (2 400 F, le Héron se pose).
 - **Le hangar** : porte de travers (1 avion) → porte neuve et établi (700 F, 2 avions,
-  entretien ÷ 1,25 et usure qui redescend × 1,25 plus vite) → atelier (2 000 F,
-  3 avions, ÷ 1,5 et × 1,5). L'entretien du hangar vaut pour toute la flotte,
+  entretien ÷ 1,25 et usure qui redescend × 1,25 plus vite) → atelier (1 400 F,
+  3 avions, ÷ 1,5 et × 1,5 ; 2 000 F jusqu'au 26 décembre 2026, trop cher au milieu du
+  jeu, quand le troisième avion attend). L'entretien du hangar vaut pour toute la flotte,
   hydravions compris. **On le voit grandir** : au
   premier niveau, de la rouille sur la tôle, la porte qui bâille et une planche qui
   manque ; au deuxième, un appentis contre le mur gauche, l'établi derrière la

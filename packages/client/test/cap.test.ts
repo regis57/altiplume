@@ -119,7 +119,7 @@ describe('le cap dit ce qui manque à la flotte', () => {
     // Revue du 18 octobre : la carte d'offre permet d'acheter le Martinet avant la piste
     // roulée ; le serveur refuse alors chaque départ (« piste trop courte chez soi »). Le
     // cap comptait pourtant Marais-Blanc comme livrable, sans rien dire.
-    // La piste roulée (900 F) coûte moins que le Pic et l'atelier (3 150 + 2 000 F).
+    // La piste roulée (900 F) coûte moins que le Pic et l'atelier (3 150 + 1 400 F).
     const cap = route({ ...apresForet, planes: [{ model: 'grive' }, { model: 'martinet' }], zones: { hangar: 2 } });
     expect(cap.blockers[0]).toEqual({ need: 'range', plane: null, price: 0, works: [{ work: 'runway', cost: 900 }], total: 900, stops: ['marais-blanc'] });
     // La piste roulée : le Martinet décolle, Marais-Blanc n'est plus un obstacle.
@@ -170,15 +170,15 @@ describe('le cap montre le chemin le moins cher, avec ses prix', () => {
     zones: { hangar: 2 },
   };
 
-  it('la Croisette, pour Marais-Blanc : le Pic, 5 150 F en tout — pas le Martinet, 5 500 F', () => {
+  it('la Croisette, pour Marais-Blanc : le Pic, 4 550 F en tout — pas le Martinet, 4 900 F', () => {
     // Le défaut : le cap triait sur le prix de catalogue de l'avion seul (Martinet 3 200 F,
     // Pic 3 675 F), que personne ne paie, et désignait le Martinet : sa carte 2 600 F, la
-    // piste roulée 900 F et l'atelier 2 000 F. Le Pic décolle du pré : sa carte 3 150 F
-    // et l'atelier 2 000 F suffisent.
+    // piste roulée 900 F et l'atelier. Le Pic décolle du pré : sa carte 3 150 F et l'atelier
+    // suffisent. (L'atelier coûtait alors 2 000 F, 1 400 F depuis le 26 décembre.)
     const cap = route(croisette);
     expect(cap.region).toBe('archipel');
     expect(cap.blockers).toEqual([
-      { need: 'range', plane: 'pic', price: 3150, works: [{ work: 'hangar', cost: 2000 }], total: 5150, stops: ['marais-blanc'] },
+      { need: 'range', plane: 'pic', price: 3150, works: [{ work: 'hangar', cost: 1400 }], total: 4550, stops: ['marais-blanc'] },
       { need: 'water', plane: 'sterne', price: 3850, works: [{ work: 'pontoon', cost: 1500 }], total: 5350, stops: ['anse-aux-goemons', 'phare-de-brisant', 'ile-sainte-ambre'] },
     ]);
   });
@@ -189,7 +189,7 @@ describe('le cap montre le chemin le moins cher, avec ses prix', () => {
     const w: CapWorld = { ...world, regions: world.regions.filter((r) => r.id !== 'cuivre') };
     const cap = route({ ...croisette, regions: ['brume', 'saline'], album: pages(...VALLEE, 's-vallee', 's-route-saline', 's-port-sel', 's-les-oeillets') }, w);
     expect(cap.blockers[0]).toEqual({
-      need: 'range', plane: 'martinet', price: 2600, works: [{ work: 'hangar', cost: 2000 }, { work: 'runway', cost: 900 }], total: 5500, stops: ['marais-blanc'],
+      need: 'range', plane: 'martinet', price: 2600, works: [{ work: 'hangar', cost: 1400 }, { work: 'runway', cost: 900 }], total: 4900, stops: ['marais-blanc'],
     });
   });
 
