@@ -21,8 +21,8 @@ import { deriveSeed, makeRng, type Rng } from '../sim/rng.ts';
 import { cardRegion, findCard, findDestination, findPilot, findPlane, findRegion, findTrait, flightDurationMs, REGION_PAGE, regionDestinations, WORLD } from '../world/index.ts';
 import type { Card, ContractCard, Destination, PilotTemplate, PlaneModel, RegionId, Runway, SeasonDef, TraitId } from '../world/types.ts';
 
-export const HAND_SIZE = 5;
-export const DAILY_DRAW = 3;
+export const HAND_SIZE = 7;
+export const DAILY_DRAW = 4;
 /**
  * L'escale attend sa lettre : parmi les contrats du tirage, ceux d'une escale qui n'a
  * jamais reçu de courrier pèsent trois fois plus. Sans elle, la dernière escale d'une
@@ -468,7 +468,7 @@ export function settle(db: Database, company: Company, playerId: string, now: nu
 
     // 2. Le tirage du jour, une fois par jour de jeu, dans la place qui reste.
     // Après une absence, la veille puis le jour tirent leurs cartes (`first`) : deux jours
-    // suffisent à remplir une main vide (3 + 3 ≥ 5), les jours d'avant n'en donneraient pas
+    // suffisent à remplir une main vide (4 + 4 ≥ 7), les jours d'avant n'en donneraient pas
     // une de plus — leurs cartes sont parties avec d'autres. Une carte qui ne trouve pas de
     // place est perdue pour ce tirage ; elle peut revenir à un autre. Une compagnie neuve
     // ne tire que le jour même. (L'aide le dit ainsi : aide.test.ts.)

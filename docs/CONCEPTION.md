@@ -26,7 +26,7 @@ On hérite d'un petit aérodrome en herbe, à moitié ruiné, dans un monde inve
 
 ### Session courte (2 à 5 minutes, téléphone)
 1. Les vols arrivés ont déposé revenus et courrier : on encaisse.
-2. Trois cartes ont été tirées pour la journée : contrats, imprévus, opportunités. Elles prennent la place qui reste dans une main de cinq ; on joue ou on défausse celles qu'on veut.
+2. Quatre cartes ont été tirées pour la journée : contrats, imprévus, opportunités. Elles prennent la place qui reste dans une main de sept ; on joue ou on défausse celles qu'on veut.
 3. On affecte un pilote et un avion à une ligne, on expédie.
 4. Éventuellement un achat ou une réparation.
 
@@ -97,7 +97,7 @@ Usure à chaque vol, entretien au hangar : au sol, l'usure redescend de dix poin
 ### 4.4 Les cartes
 Le moteur de variété du jeu, et l'héritage des démos de Tarot et de 8 américain.
 
-- **Main de 5**, tirage de 3 par jour (jour = 24 h réelles). Les jours d'absence tirent aussi leurs cartes, au retour, du plus ancien au plus récent : seules se perdent celles qui n'ont pas la place dans la main (deux jours suffisent à remplir une main vide).
+- **Main de 7**, tirage de 4 par jour (jour = 24 h réelles ; main de 5 et tirage de 3 jusqu'au 26 décembre 2026). Les jours d'absence tirent aussi leurs cartes, au retour, du plus ancien au plus récent : seules se perdent celles qui n'ont pas la place dans la main (deux jours suffisent à remplir une main vide).
 - **Contrats** : une destination, un chargement, un délai souple, une récompense. Le délai souple donne un bonus s'il est tenu, jamais de pénalité s'il ne l'est pas.
 - **Imprévus** : météo, panne, pilote malade, grève du bac. Ils se résolvent par un choix (payer, attendre, risquer). Attendre ferme la piste, mais n'arrête plus la visite (26 décembre 2026) : les vols se préparent quand même et partent d'eux-mêmes à la réouverture, avec un délai compté à partir de là. Avant, attendre une heure coûtait toute la séance à qui joue vingt minutes.
 - **Opportunités** : un avion d'occasion, un pilote de passage, une fête au village.
@@ -128,6 +128,17 @@ La médiane compte les 60 joueurs : celui qui n'a pas deux équipages au bout de
 
 La première ligne se rejoue avec l'outil du §4.5 (`--profil un-passage --scenario neuf --jours 45`) ; la seconde vient d'une variante du robot faite pour cette étude, qui n'est pas dans le dépôt. La règle aide celui qui joue ses cartes au jour le jour, et coûte un jour à celui qui gardait la carte de la Grive avant d'avoir bâti sa place : il doit maintenant bâtir d'abord.
 
+**Quatre cartes par jour, sept en main** (26 décembre 2026) : la main passe de cinq à sept cartes, et le tirage de trois à quatre par jour. Le constat de Régis, le 31 octobre : « ne faut-il pas donner et tenir plus de cartes ? ». Une carte d'avion gardée en attendant de pouvoir la payer prenait une place sur cinq. Mesuré par le même robot, compagnie neuve, 60 joueurs sur 45 jours, avant → après :
+
+| Profil | Deux équipages volent : jour médian | Deux équipages au bout des 45 jours | Contrats livrés par jour | Cartes perdues par jour, main pleine | Gain net des vols par jour |
+|---|---|---|---|---|---|
+| Une heure par jour | 19 → 18 | 60 → 59 sur 60 | 1,8 → 2,2 | 0,2 → 0,5 | 261 → 303 F (+16 %) |
+| Deux passages de cinq minutes | 20 → 16 | 59 → 58 sur 60 | 1,9 → 2,5 | 0,0 → 0,2 | 251 → 330 F (+32 %) |
+| Deux passages de dix minutes | 19 → 14 | 58 → 59 sur 60 | 1,9 → 2,5 | 0,0 → 0,1 | 271 → 348 F (+29 %) |
+| Un passage de vingt minutes | 25 → 24 | 54 → 52 sur 60 | 1,5 → 1,6 | 0,7 → 1,3 | 175 → 200 F (+14 %) |
+
+La règle aide surtout celui qui passe deux fois par jour. Celui qui ne passe qu'une fois gagne un peu plus, sans grandir beaucoup plus vite : avec un avion et un pilote, il n'a pas le temps de livrer toutes ses cartes, et il en perd davantage. Une main pleine n'est pas une punition : les cartes perdues sont celles qu'il n'aurait pas pu jouer.
+
 ### 4.5 L'économie
 Deux monnaies, deux rôles distincts :
 - **Francs** : la monnaie courante. Revenus des contrats ; dépenses en carburant, salaires, entretien, construction.
@@ -135,42 +146,42 @@ Deux monnaies, deux rôles distincts :
 
 La rentabilité se joue sur le choix des lignes, l'adéquation avion/ligne, le repos des pilotes et l'entretien préventif. Pas de « timers d'énergie » à racheter.
 
-**Ce que rapporte un contrat** (re-mesuré le 26 décembre 2026, sur les règles du jour : le hangar attend son pilote, l'avion attend sa place, chaque contrat paie un quart de plus). Le nombre de cartes est fixe, trois par jour ; ce qui change d'une région à l'autre, c'est ce que vaut chaque carte. Par contrat, les régions lointaines paient beaucoup plus ; par heure de vol, beaucoup moins d'écart, parce que leurs vols sont longs. Chaque ligne nomme l'avion qui a mené les contrats : la Grive n'atteint que deux escales de la Côte et deux de la Forêt, les trois escales sur l'eau demandent la Sterne, et l'Archipel un hydravion.
+**Ce que rapporte un contrat** (re-mesuré le 26 décembre 2026, sur les règles du jour : le hangar attend son pilote, l'avion attend sa place, quatre cartes par jour et sept en main, chaque contrat paie un quart de plus). Le nombre de cartes est fixe, quatre par jour ; ce qui change d'une région à l'autre, c'est ce que vaut chaque carte. Par contrat, les régions lointaines paient beaucoup plus ; par heure de vol, beaucoup moins d'écart, parce que leurs vols sont longs. Chaque ligne nomme l'avion qui a mené les contrats : la Grive n'atteint que deux escales de la Côte et deux de la Forêt, les trois escales sur l'eau demandent la Sterne, et l'Archipel un hydravion.
 
 | Région | Avion | Net moyen par contrat | Aller-retour | Par heure de vol |
 |---|---|---|---|---|
-| Vallées de Brume | Grive | 88 F | 28 min | 190 F |
+| Vallées de Brume | Grive | 90 F | 29 min | 183 F |
 | Forêt de Cuivre | Grive | 190 F | 75 min | 152 F |
-| Forêt de Cuivre | Pic | 255 F | 94 min | 163 F |
-| Côte de Saline | Grive | 194 F | 81 min | 144 F |
-| Côte de Saline | Sterne | 277 F | 102 min | 163 F |
-| Archipel | Sterne | 363 F | 116 min | 188 F |
-| Archipel | Goéland | 468 F | 123 min | 229 F |
+| Forêt de Cuivre | Pic | 254 F | 95 min | 160 F |
+| Côte de Saline | Grive | 194 F | 80 min | 145 F |
+| Côte de Saline | Sterne | 278 F | 105 min | 159 F |
+| Archipel | Sterne | 361 F | 116 min | 186 F |
+| Archipel | Goéland | 469 F | 124 min | 227 F |
 
-Le net, c'est la récompense, plus la prime quand le délai est tenu, moins le salaire et l'entretien (carburant compris). Hors ligne régulière (11 à 13 F nets, voir le [Monde](Monde)) et hors convois de fret lourd (331 F nets en moyenne, pour deux équipages). Mesuré sur la flotte figée `archipel-goeland` : une Grive, un Pic, une Sterne et un Goéland, quatre pilotes, la Côte livrée et l'Archipel ouvert ; profil `une-heure` ; 60 joueurs sur 30 jours d'automne. L'ancien tableau (13 octobre : 75 F et 29 min dans la vallée, 190 F pour la Forêt, 191 F pour la Côte) ne se rejouait pas. La farine était passée en fret lourd le 12 octobre, et ses lignes de la Forêt et de la Côte supposaient, sans le dire, le Pic et la Sterne.
+Le net, c'est la récompense, plus la prime quand le délai est tenu, moins le salaire et l'entretien (carburant compris). Hors ligne régulière (11 à 13 F nets, voir le [Monde](Monde)) et hors convois de fret lourd (338 F nets en moyenne, pour deux équipages). Mesuré sur la flotte figée `archipel-goeland` : une Grive, un Pic, une Sterne et un Goéland, quatre pilotes, la Côte livrée et l'Archipel ouvert ; profil `une-heure` ; 60 joueurs sur 30 jours d'automne. L'ancien tableau (13 octobre : 75 F et 29 min dans la vallée, 190 F pour la Forêt, 191 F pour la Côte) ne se rejouait pas. La farine était passée en fret lourd le 12 octobre, et ses lignes de la Forêt et de la Côte supposaient, sans le dire, le Pic et la Sterne.
 
 **Ce qui fait grandir une séance** d'une heure, c'est la **flotte et ses pilotes** : un vol lointain se lance en partant et rapporte pendant l'absence, mais un pilote ne mène qu'un avion à la fois. Gain net des vols par jour, c'est-à-dire recettes moins salaires et entretien, avant imprévus, hors prime d'hiver. Re-mesuré le 26 décembre 2026 sur des flottes figées : ni achat, ni embauche, ni chantier, ni route nouvelle ; la vallée livrée, la Côte et la Forêt ouvertes, et l'Archipel seulement dans la dernière ligne ; profil `une-heure`, 60 joueurs sur 30 jours d'automne :
 
 | Flotte | Gain net par jour | Scénario |
 |---|---|---|
-| Une Grive, un pilote | 194 F | `grive-seule` |
-| Une Grive et un Pic, un pilote | 208 F | `grive-pic` |
-| Deux Grives, deux pilotes | 327 F | `deux-grives-deux-pilotes` |
-| Une Grive et un Pic, deux pilotes | 374 F | `grive-pic-deux-pilotes` |
-| Une Grive, un Pic et une Sterne, trois pilotes | 433 F | `grive-pic-sterne` |
-| La même, plus un Goéland et un quatrième pilote, la Côte livrée et l'Archipel ouvert dès le premier jour | 595 F | `archipel-goeland` |
+| Une Grive, un pilote | 205 F | `grive-seule` |
+| Une Grive et un Pic, un pilote | 220 F | `grive-pic` |
+| Deux Grives, deux pilotes | 373 F | `deux-grives-deux-pilotes` |
+| Une Grive et un Pic, deux pilotes | 419 F | `grive-pic-deux-pilotes` |
+| Une Grive, un Pic et une Sterne, trois pilotes | 502 F | `grive-pic-sterne` |
+| La même, plus un Goéland et un quatrième pilote, la Côte livrée et l'Archipel ouvert dès le premier jour | 720 F | `archipel-goeland` |
 
-Un deuxième avion sans deuxième pilote ne rapporte presque rien de plus (+7 %) ; avec lui, presque le double (+93 %). L'ancienne échelle (13 octobre : environ 125 F avec la Grive seule, 210 F avec un Pic, 235 F avec un deuxième pilote, 330 F avec la Côte et la Sterne, 460 F avec l'Archipel, le Goéland et quatre pilotes) ne se rejouait pas, et elle donnait au deuxième pilote +12 % au lieu de +80 %.
+Un deuxième avion sans deuxième pilote ne rapporte presque rien de plus (+8 %) ; avec lui, le double (+105 %). Plus la flotte est grande, plus les quatre cartes par jour lui profitent : +5 % pour une Grive seule, +21 % pour quatre avions. L'ancienne échelle (13 octobre : environ 125 F avec la Grive seule, 210 F avec un Pic, 235 F avec un deuxième pilote, 330 F avec la Côte et la Sterne, 460 F avec l'Archipel, le Goéland et quatre pilotes) ne se rejouait pas, et elle donnait au deuxième pilote +12 % au lieu de +90 %.
 
 **Le premier mois** (crible du 14 octobre 2026, re-mesuré les 31 octobre et 26 décembre). Le 14 octobre, à une heure par jour, la vallée était livrée en cinq jours et la route suivante s'ouvrait dans la foulée ; mais la Grive n'y atteint que deux escales, et le deuxième avion arrivait vers le jour 36. Trois à quatre semaines à rejouer la même vallée, c'était trop. Deux décisions : la **Grive d'occasion** (1 500 F, plus 700 F de hangar) passe deux fois plus souvent dans les cartes, et le cap la signale tant qu'on n'a qu'un avion ; le **Pic et la Sterne baissent d'un huitième** (3 675 F et 4 725 F ; 3 150 F et 3 850 F en occasion). Les chiffres de ce crible ne se rejouent pas, faute d'outil dans le dépôt à l'époque ; ceux qui suivent, si.
 
 Re-mesuré le 26 décembre 2026 : compagnie neuve, profil `une-heure`, 60 joueurs sur 45 jours, du 2 novembre au 16 décembre (60 jours pour le Pic : jusqu'au 31 décembre, les onze derniers en hiver). On donne la médiane, puis le jour après lequel arrive un joueur sur dix :
-- la vallée est livrée au jour 5 (un sur dix après le jour 7), et la Côte s'ouvre le même jour ;
-- le deuxième avion arrive au jour 19, et son pilote suit au tirage d'après (§4.4). Deux équipages volent au jour 19, un sur dix après le jour 33, et tous les 60 joueurs y sont au bout des 45 jours. C'était le jour 23 avant que chaque contrat paie un quart de plus, et le jour 20, avec 3 joueurs sur 60 encore en attente au bout des 45 jours, avant que l'avion attende sa place ;
-- le Pic, quand on le vise sans deuxième Grive (politique `vise-le-pic-sans-grive` : la Forêt d'abord, la carte du Pic gardée en main), arrive au jour 25 ; 12 joueurs sur 60 ne l'ont pas au bout des 60 jours ;
-- en prenant la deuxième Grive quand elle passe (politique `vise-le-pic`, la même pour le reste), le Pic arrive au jour 29, **plus tard** et non plus tôt : quand la deuxième Grive est là avant lui, le hangar est plein, et il faut d'abord l'atelier (1 400 F depuis le 26 décembre 2026) ; sa carte ne vient qu'ensuite. 12 joueurs sur 60 ne l'ont pas au bout des 60 jours. C'était le jour 32, et 13 joueurs sur 60, avec l'atelier à 2 000 F ; et le jour 31, et 8 joueurs sur 60, quand on pouvait garder la carte du Pic en main avant d'avoir sa place.
+- la vallée est livrée au jour 5 (un sur dix après le jour 8), et la Côte s'ouvre le même jour ;
+- le deuxième avion arrive au jour 17, et son pilote suit au tirage d'après (§4.4). Deux équipages volent au jour 18, un sur dix après le jour 28, et 59 joueurs sur 60 y sont au bout des 45 jours. C'était le jour 19 avec trois cartes par jour, le jour 23 avant que chaque contrat paie un quart de plus, et le jour 20, avec 3 joueurs sur 60 encore en attente au bout des 45 jours, avant que l'avion attende sa place ;
+- le Pic, quand on le vise sans deuxième Grive (politique `vise-le-pic-sans-grive` : la Forêt d'abord, la carte du Pic gardée en main), arrive au jour 24 ; 9 joueurs sur 60 ne l'ont pas au bout des 60 jours ;
+- en prenant la deuxième Grive quand elle passe (politique `vise-le-pic`, la même pour le reste), le Pic arrive au jour 26, **plus tard** et non plus tôt : quand la deuxième Grive est là avant lui, le hangar est plein, et il faut d'abord l'atelier (1 400 F depuis le 26 décembre 2026) ; sa carte ne vient qu'ensuite. Mais la deuxième Grive gagne sa vie entre-temps : seuls 4 joueurs sur 60 n'ont pas le Pic au bout des 60 jours. C'était le jour 29, et 12 joueurs sur 60, avec trois cartes par jour ; le jour 32, et 13 joueurs sur 60, avec l'atelier à 2 000 F ; et le jour 31, et 8 joueurs sur 60, quand on pouvait garder la carte du Pic en main avant d'avoir sa place.
 
-En deux passages courts par jour, la séance que promet le §2 (profil `deux-passages-courts` : cinq minutes à 8 h et à 18 h), les jalons sont les mêmes : la vallée au jour 5, deux équipages au jour 20 (1 joueur sur 60 n'y est pas au bout des 45 jours). Le gain net des vols est de 251 F par jour, contre 261 F à une heure par jour, et 271 F en deux passages de dix minutes (profil `deux-passages`) : deux passages de cinq minutes rapportent presque autant qu'une heure d'affilée.
+En deux passages courts par jour, la séance que promet le §2 (profil `deux-passages-courts` : cinq minutes à 8 h et à 18 h), les jalons sont les mêmes ou un peu plus tôt : la vallée au jour 5, deux équipages au jour 16 (2 joueurs sur 60 n'y sont pas au bout des 45 jours). Le gain net des vols est de 330 F par jour, contre 303 F à une heure par jour, et 348 F en deux passages de dix minutes (profil `deux-passages`) : deux passages de cinq minutes rapportent un peu plus qu'une heure d'affilée.
 
 **Rejouer ces chiffres.** L'outil est `scripts/simulation.mjs` (son mode d'emploi est dans [CONTRIBUTING.md](https://github.com/regis57/altiplume/blob/main/CONTRIBUTING.md)). Ces mesures se rejouent ainsi, au chiffre près :
 
@@ -195,7 +206,7 @@ Pas de série à ne pas rompre, pas d'énergie à racheter, rien qui punisse l'a
 | Levier | Ce que le joueur ressent | Où ça vit |
 |---|---|---|
 | **Le courrier arrivé** | « Pendant que je dormais, la Grive est rentrée avec quarante francs et une lettre. » Chaque retour est une petite récolte, jamais une corvée. | Vols sans tick, revenus crédités à la lecture |
-| **Les trois cartes du jour** | Une raison d'ouvrir le jeu une fois par jour, parce que la journée est différente — jamais une obligation : la main de cinq garde les cartes non jouées. | Tirage déterministe par jour |
+| **Les quatre cartes du jour** | Une raison d'ouvrir le jeu une fois par jour, parce que la journée est différente — jamais une obligation : la main de sept garde les cartes non jouées. | Tirage déterministe par jour |
 | **L'aérodrome qui change** | Une piste roulée, une porte neuve, une enseigne, un banc : du progrès qu'on *voit* à l'écran, qui ne régresse jamais. | Zones et décorations |
 | **Les histoires** | Un pilote qui finit par vous raconter d'où il vient. On vole *pour* entendre la suite. C'est le contenu qu'on écrit avec le plus de soin. | Affinité par vol ; scènes à 3, 7, 12 vols |
 | **L'album de cachets** | Chaque « première » colle une page dans un album de timbres : premier vol, chaque village, un vol de nuit, dix délais tenus, une histoire entendue, toute la vallée. Une collection à compléter, pas un classement. Les cachets débloquent aussi les régions. | `STAMPS` dans le monde ; dans l'aérodrome, une grille de timbres sur toute la largeur, avec le compte des pages et des cachets gagnés ; chaque page porte sa valeur (+1, +2, +3) |

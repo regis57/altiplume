@@ -46,7 +46,7 @@ describe('la compagnie', () => {
     expect(c.planes[0].model).toBe('grive');
     expect(c.pilots).toHaveLength(1);
     expect(c.pilots[0]).toMatchObject({ pilot: 'prosper', affinity: 0, morale: 10, fatigue: 0, busyUntil: null });
-    expect(c.hand).toHaveLength(3);
+    expect(c.hand).toHaveLength(4);
     expect(c.flights).toEqual([]);
     expect(c.zones).toEqual({ runway: 1, hangar: 1, ponton: 1, tour: 1 });
     expect(c.regions).toEqual(['brume']);
@@ -55,7 +55,7 @@ describe('la compagnie', () => {
     expect(c.stamps).toBe(1);
     expect(c.foundedAt).toBe(t.ctx.now());
     // Les nouvelles (le tirage du jour) ne se lisent qu'une fois ; le reste est identique.
-    expect(c.news).toEqual([{ kind: 'cards.drawn', count: 3 }]);
+    expect(c.news).toEqual([{ kind: 'cards.drawn', count: 4 }]);
     expect((await t.json('GET', '/v1/company', undefined, t.cookie)).json()).toEqual({ ...c, news: [] });
     await t.app.close();
   });

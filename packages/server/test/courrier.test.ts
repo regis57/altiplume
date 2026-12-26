@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { sessionCookie, testApp } from './helpers.ts';
-import { drawCards, FATIGUE_LIMIT_MIN, HAND_SIZE } from '../src/game/sim.ts';
+import { DAILY_DRAW, drawCards, FATIGUE_LIMIT_MIN, HAND_SIZE } from '../src/game/sim.ts';
 import { makeRng } from '../src/sim/rng.ts';
 import { findCard, findDestination, findPlane, regionDestinations } from '../src/world/index.ts';
 
@@ -21,17 +21,18 @@ async function company() {
 }
 
 describe('le courrier — les cartes du jour', () => {
-  it('tire trois cartes le jour de la fondation, puis trois par jour, jamais plus que la main', async () => {
+  it('tire quatre cartes le jour de la fondation, puis quatre par jour, jamais plus que la main', async () => {
     const t = await company();
-    expect(t.founded.hand).toHaveLength(3);
-    expect(t.founded.news).toContainEqual({ kind: 'cards.drawn', count: 3 });
+    expect([DAILY_DRAW, HAND_SIZE]).toEqual([4, 7]);
+    expect(t.founded.hand).toHaveLength(4);
+    expect(t.founded.news).toContainEqual({ kind: 'cards.drawn', count: 4 });
     const again = await t.state();
-    expect(again.hand).toHaveLength(3);
+    expect(again.hand).toHaveLength(4);
     expect(again.news).toEqual([]);
     t.advance(DAY);
     const tomorrow = await t.state();
     expect(tomorrow.hand).toHaveLength(HAND_SIZE);
-    expect(tomorrow.news).toContainEqual({ kind: 'cards.drawn', count: 2 });
+    expect(tomorrow.news).toContainEqual({ kind: 'cards.drawn', count: 3 });
     t.advance(DAY);
     expect((await t.state()).hand).toHaveLength(HAND_SIZE);
     await t.app.close();
@@ -41,7 +42,7 @@ describe('le courrier — les cartes du jour', () => {
     const a = drawCards(makeRng(1), [], 1);
     const b = drawCards(makeRng(1), [], 1);
     expect(a).toEqual(b);
-    expect(new Set(a).size).toBe(3);
+    expect(new Set(a).size).toBe(DAILY_DRAW);
     const counts = new Map<string, number>();
     for (let seed = 0; seed < 2000; seed += 1) for (const id of drawCards(makeRng(seed), [], 1)) counts.set(id, (counts.get(id) ?? 0) + 1);
     const common = counts.get('c-journal') ?? 0;   // poids 1

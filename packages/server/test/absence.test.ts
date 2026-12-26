@@ -5,7 +5,8 @@ import { sessionCookie, testApp } from './helpers.ts';
  * L'absence n'est jamais punie : les jours où l'on ne vient pas tirent aussi leurs
  * cartes. Jusqu'au 18 octobre 2026, un seul tirage était fait au retour, avec la
  * graine du jour : deux jours d'absence avec la main vide rendaient trois cartes, là
- * où un joueur venu chaque jour en avait cinq.
+ * où un joueur venu chaque jour en avait cinq. (Trois par jour et cinq en main, alors ;
+ * quatre et sept depuis le 26 décembre 2026.)
  */
 const signup = { email: 'absente@example.test', nickname: 'Absente', locale: 'fr', ageConfirmed: true, acceptTerms: true };
 const DAY = 86_400_000;
@@ -24,26 +25,26 @@ describe("les cartes des jours d'absence", () => {
   it('une compagnie neuve ne tire que les cartes du jour', async () => {
     const t = await company();
     const s = await t.state();
-    expect(s.hand.length).toBe(3);
+    expect(s.hand.length).toBe(4);
   });
 
-  it('main vidée, deux jours d’absence : cinq cartes, comme un joueur venu chaque jour', async () => {
+  it('main vidée, deux jours d’absence : sept cartes, comme un joueur venu chaque jour', async () => {
     const absente = await company();
     await absente.state();
     absente.emptyHand();
     absente.advance(2 * DAY);
     const retour = await absente.state();
-    expect(retour.hand.length).toBe(5);
+    expect(retour.hand.length).toBe(7);
     // Une seule nouvelle, avec le total.
-    expect(retour.news.filter((n) => n.kind === 'cards.drawn')).toEqual([{ kind: 'cards.drawn', count: 5 }]);
+    expect(retour.news.filter((n) => n.kind === 'cards.drawn')).toEqual([{ kind: 'cards.drawn', count: 7 }]);
 
     const fidele = await company();
     await fidele.state();
     fidele.emptyHand();
     fidele.advance(DAY);
-    expect((await fidele.state()).hand.length).toBe(3);
+    expect((await fidele.state()).hand.length).toBe(4);
     fidele.advance(DAY);
-    expect((await fidele.state()).hand.length).toBe(5);
+    expect((await fidele.state()).hand.length).toBe(7);
   });
 
   it('deux cartes en main, deux jours d’absence : la main se remplit, sans doublon', async () => {
@@ -53,8 +54,8 @@ describe("les cartes des jours d'absence", () => {
     t.ctx.db.prepare('DELETE FROM company_hand WHERE card NOT IN (?, ?)').run(kept[0], kept[1]);
     t.advance(2 * DAY);
     const s = await t.state();
-    expect(s.hand.length).toBe(5);
-    expect(new Set(s.hand.map((h) => h.card)).size).toBe(5);
+    expect(s.hand.length).toBe(7);
+    expect(new Set(s.hand.map((h) => h.card)).size).toBe(7);
     expect(s.hand.map((h) => h.card)).toEqual(expect.arrayContaining(kept));
   });
 
@@ -64,8 +65,8 @@ describe("les cartes des jours d'absence", () => {
     t.emptyHand();
     t.advance(10 * DAY);
     const s = await t.state();
-    expect(s.hand.length).toBe(5);
-    expect(s.news.filter((n) => n.kind === 'cards.drawn')).toEqual([{ kind: 'cards.drawn', count: 5 }]);
+    expect(s.hand.length).toBe(7);
+    expect(s.news.filter((n) => n.kind === 'cards.drawn')).toEqual([{ kind: 'cards.drawn', count: 7 }]);
     // Et le lendemain, la main pleine ne reçoit rien.
     t.advance(DAY);
     expect((await t.state()).news.some((n) => n.kind === 'cards.drawn')).toBe(false);

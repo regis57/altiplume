@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { openDatabase } from '../src/db/database.ts';
 import { findCompanyByPlayer, foundCompany } from '../src/db/repos/companies.ts';
-import { drawCards, HAND_SIZE, listHand, pilotAwaited, settle, type Fleet } from '../src/game/sim.ts';
+import { DAILY_DRAW, drawCards, HAND_SIZE, listHand, pilotAwaited, settle, type Fleet } from '../src/game/sim.ts';
 import { makeRng } from '../src/sim/rng.ts';
 import { cardRegion, findPlane, WORLD } from '../src/world/index.ts';
 import type { RegionId } from '../src/world/types.ts';
@@ -21,13 +21,13 @@ const isHire = (id: string | undefined) => id !== undefined && HIRES.includes(id
 const GRAINES = 2000;
 
 function tirages(fleet: Fleet, exclude: readonly string[] = [], regions: RegionId[] = ['brume']): string[][] {
-  return Array.from({ length: GRAINES }, (_, seed) => drawCards(makeRng(seed), exclude, 1, 3, regions, ['s-fondation'], 'automne', fleet));
+  return Array.from({ length: GRAINES }, (_, seed) => drawCards(makeRng(seed), exclude, 1, DAILY_DRAW, regions, ['s-fondation'], 'automne', fleet));
 }
 
 describe('le hangar attend son pilote', () => {
   it("deux Grives et un pilote : la carte d'embauche est en tête du tirage, pour toutes les graines", () => {
     for (const cartes of tirages(DEUX_GRIVES_UN_PILOTE)) {
-      expect(cartes).toHaveLength(3);
+      expect(cartes).toHaveLength(DAILY_DRAW);
       expect(cartes[0]).toBe('o-pilote');
       // Une seule : le reste du tirage suit les règles de toujours.
       expect(cartes.filter(isHire)).toHaveLength(1);
@@ -47,8 +47,8 @@ describe('le hangar attend son pilote', () => {
 
   it('le tirage reste déterministe : même graine, mêmes cartes', () => {
     for (let seed = 0; seed < 200; seed += 1) {
-      const a = drawCards(makeRng(seed), [], 1, 3, ['brume', 'cuivre'], [], 'automne', DEUX_GRIVES_UN_PILOTE);
-      const b = drawCards(makeRng(seed), [], 1, 3, ['brume', 'cuivre'], [], 'automne', DEUX_GRIVES_UN_PILOTE);
+      const a = drawCards(makeRng(seed), [], 1, DAILY_DRAW, ['brume', 'cuivre'], [], 'automne', DEUX_GRIVES_UN_PILOTE);
+      const b = drawCards(makeRng(seed), [], 1, DAILY_DRAW, ['brume', 'cuivre'], [], 'automne', DEUX_GRIVES_UN_PILOTE);
       expect(a).toEqual(b);
     }
   });
@@ -58,7 +58,7 @@ describe('le hangar attend son pilote', () => {
     const enTete = tous.filter((c) => isHire(c[0])).length / GRAINES;
     const presente = tous.filter((c) => c.some(isHire)).length / GRAINES;
     expect(pilotAwaited(UN_EQUIPAGE, [])).toBe(false);
-    // Environ un tirage sur douze, comme avant la règle.
+    // Environ un tirage sur quatorze (7 %, mesuré à quatre cartes par jour).
     expect(enTete).toBeLessThan(0.06);
     expect(presente).toBeGreaterThan(0.04);
     expect(presente).toBeLessThan(0.14);
@@ -78,10 +78,10 @@ describe('le hangar attend son pilote', () => {
     expect(tous.filter((c) => c[0] === 'o-pilote-foret').length / GRAINES).toBeLessThan(0.06);
   });
 
-  it("tous les pilotes engagés : plus de carte d'embauche, rien de forcé, et trois cartes quand même", () => {
+  it("tous les pilotes engagés : plus de carte d'embauche, rien de forcé, et le tirage entier quand même", () => {
     const complet: Fleet = { planes: Array.from({ length: WORLD.pilots.length + 1 }, () => GRIVE), pilots: WORLD.pilots.length, reach: 1, home: 'short', allPilotsHired: true };
     for (const cartes of tirages(complet, [], ['brume', 'cuivre', 'archipel'])) {
-      expect(cartes).toHaveLength(3);
+      expect(cartes).toHaveLength(DAILY_DRAW);
       expect(cartes.some(isHire)).toBe(false);
     }
   });
@@ -145,7 +145,7 @@ describe('le hangar attend son pilote, au tirage du jour', () => {
       c.db.prepare('DELETE FROM company_hand WHERE company_id = ?').run(c.id);
       c.settle(T0 + 2 * DAY);
       const main = c.main();
-      expect(main).toHaveLength(5);
+      expect(main).toHaveLength(HAND_SIZE);
       expect(main.some(isHire)).toBe(true);
       if (main.filter(isHire).length > 1) deux += 1;
     }

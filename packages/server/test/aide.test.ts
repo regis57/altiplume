@@ -51,8 +51,11 @@ describe("l'aide dit vrai sur le courrier du jour", () => {
     expect(aide.en).toContain("goes to someone else — this time round, it's not for you. It may come back another day");
     expect(aide.fr).toContain('<strong>Gardez une place libre</strong>');
     expect(aide.en).toContain('<strong>Leave some room</strong>');
-    expect(aide.fr).toContain(`<strong>trois cartes</strong> arrivent, et vous en gardez <strong>cinq au plus</strong>`);
-    expect([DAILY_DRAW, HAND_SIZE]).toEqual([3, 5]);
+    expect(aide.fr).toContain(`<strong>quatre cartes</strong> arrivent, et vous en gardez <strong>sept au plus</strong>`);
+    expect(aide.en).toContain('<strong>four cards</strong> arrive, and you hold <strong>seven at most</strong>');
+    expect(aide.fr).toContain('Quatre nouvelles arrivent au prochain tirage');
+    expect(aide.en).toContain('Four new ones come with the next draw');
+    expect([DAILY_DRAW, HAND_SIZE]).toEqual([4, 7]);
   });
 
   it("la perte ne vaut que pour ce tirage : une carte sans place peut revenir, le pilote qui manque se présente au premier tirage qui a la place", () => {
