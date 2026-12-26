@@ -452,6 +452,70 @@ const cafe = g('class="cafe cache" id="scene-cafe"', sprite(60, 100, { u: 'paras
 .c......pppp......c.
 `));
 
+// ---- Le café : une cafetière sur une planche, puis le comptoir, puis la salle du soir (data-niveau) ----
+// Les tables et le parasol de la décoration se posent devant, à droite.
+const COFFEE_POT = `
+...f......
+....f.....
+..mm......
+..mmm.....
+pppppppppp
+.tt....tt.
+.tt....tt.
+.tt....tt.
+`;
+const COUNTER = `
+...RRRRRRRRRRRRRRR...
+..RrrrrrrrrrrrrrrrR..
+.RrrrrrrrrrrrrrrrrrR.
+RrrrrrrrrrrrrrrrrrrrR
+.wwwwwwwwwwwwwwwwwww.
+.wUUuuUUuuUUuuwwwwww.
+.wUUuuUUuuUUuuwddddw.
+.wvvvvvvvvvvvvwdvvdw.
+.wvvvvvvvvvvvvwdvvdw.
+.wvvvvvvvvvvvvwdvvdw.
+.wppppppppppppwddddw.
+.wbbBbbBbbBbbBwddddw.
+.wbbBbbBbbBbbBwdddkw.
+.wbbBbbBbbBbbBwddddw.
+.sssssssssssssssssss.
+`;
+const EVENING_ROOM = `
+...............cc....
+...............cc....
+...RRRRRRRRRRRRRRR...
+..RrrrrrrrrrrrrrrrR..
+.RrrrrrrrrrrrrrrrrrR.
+RrrrrrrrrrrrrrrrrrrrR
+.wwwwwwwwwwwwwwwwwww.
+.wwvvvwwwvvvwwwvvvww.
+.wwvvvwwwvvvwwwvvvww.
+.wwvvvwwwvvvwwwvvvww.
+.wwwwwwwwwwwwwwwwwww.
+.bbbbbbbbbbbbbbbbbbb.
+.wUUuuUUuuUUuuwwwwww.
+.wUUuuUUuuUUuuwddddw.
+.wvvvvvvvvvvvvwdvvdw.
+.wvvvvvvvvvvvvwdvvdw.
+.wvvvvvvvvvvvvwdvvdw.
+.wppppppppppppwddddw.
+.wbbBbbBbbBbbBwddddw.
+.wbbBbbBbbBbbBwdddkw.
+.wbbBbbBbbBbbBwddddw.
+.sssssssssssssssssss.
+`;
+const cafeLegend = {
+  r: 'cafe-toit', R: 'cafe-toit-clair', w: 'cafe-mur', v: 'cafe-vitre', d: 'cafe-porte', k: 'cafe-poignee', p: 'cafe-planche', b: 'cafe-bois', B: 'cafe-bois-clair',
+  u: 'parasol', U: 'parasol-clair', s: 'tour-socle', c: 'cheminee', m: 'cafe-pot', t: 'cafe-tonneau', f: 'cafe-vapeur',
+};
+// La guirlande du soir : du toit au piquet, au-dessus des tables, une ampoule tous les trois pixels.
+const garland = [[62, 95], [65, 96], [68, 97], [71, 97], [74, 96], [77, 95]].map(([x, y]) => rect(x, y, 1, 1, 'cafe-ampoule')).join('') + rect(79, 94, 1, 14, 'cafe-tonneau');
+const comptoir = g('class="comptoir" id="scene-comptoir"',
+  g('class="niveau-1-seul"', sprite(45, 100, cafeLegend, COFFEE_POT))
+  + g('class="niveau-2-seul"', sprite(40, 93, cafeLegend, COUNTER))
+  + g('class="niveau-3-seul"', sprite(40, 86, cafeLegend, EVENING_ROOM) + garland));
+
 // ---- La tour : un poteau, puis la vigie, puis la tour et son feu (data-niveau) ----
 const POST = `
 b
@@ -621,6 +685,7 @@ ${dovecote}
 ${lantern}
 ${letterbox}
 ${bench}
+${comptoir}
 ${cafe}
 ${parking}
 ${river}

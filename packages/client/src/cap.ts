@@ -22,8 +22,9 @@
  * chantiers. Pour Marais-Blanc, il désignait le Martinet (carte 2 600 F, piste roulée
  * 900 F, atelier 2 000 F alors : 5 500 F) quand le Pic y va pour 5 150 F (carte
  * 3 150 F, atelier 2 000 F ; il décolle du pré). Il proposait aussi « un pilote Longues
- * routes », que le joueur ne choisit pas : la carte d'embauche prend toujours le
- * suivant de la liste. Le cap trie maintenant sur ce qu'il faut vraiment réunir —
+ * routes », que le joueur ne choisissait pas : la carte d'embauche prenait toujours le
+ * suivant de la liste (depuis le café, il choisit parmi ceux qui passent, mais ne fait pas
+ * venir celui qu'il veut). Le cap trie maintenant sur ce qu'il faut vraiment réunir —
  * la carte d'occasion, et les niveaux à bâtir — et dit chaque prix, et le total.
  *
  * Fonction pure : ni réseau, ni page. Elle rend des identifiants et des francs ;

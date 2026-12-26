@@ -24,8 +24,8 @@ describe('restaurer et décorer', () => {
     expect(r.json().logbook[0]).toMatchObject({ kind: 'build.zone', francs: -900, ref: 'runway:2' });
     expect((await t.json('POST', '/v1/company/zones/runway/upgrade', { level: 3 }, t.cookie)).json().zones.runway).toBe(3);
     expect((await t.json('POST', '/v1/company/zones/runway/upgrade', { level: 4 }, t.cookie)).json().error).toBe('zone_max');
-    // La tour existe depuis le 12/10 ; le café, pas encore.
-    expect((await t.json('POST', '/v1/company/zones/cafe/upgrade', { level: 2 }, t.cookie)).statusCode).toBe(404);
+    // Une zone que le monde ne connaît pas.
+    expect((await t.json('POST', '/v1/company/zones/licorne/upgrade', { level: 2 }, t.cookie)).statusCode).toBe(404);
     expect((await t.state()).francs).toBe(5000 - 900 - 2400);
     await t.app.close();
   });

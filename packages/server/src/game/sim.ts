@@ -19,7 +19,8 @@ import { DEFAULT_TIMEZONE, isNight } from '../sim/heure.ts';
 import { seasonOf, type Season } from '../sim/saison.ts';
 import { deriveSeed, makeRng, type Rng } from '../sim/rng.ts';
 import { cardRegion, findCard, findDestination, findPilot, findPlane, findRegion, findTrait, flightDurationMs, REGION_PAGE, regionDestinations, WORLD } from '../world/index.ts';
-import type { Card, ContractCard, Destination, PilotTemplate, PlaneModel, RegionId, Runway, SeasonDef, TraitId } from '../world/types.ts';
+import { EVENING_AFFINITY } from '../world/soirees.ts';
+import type { Card, ContractCard, Destination, Evening, PilotTemplate, PlaneModel, RegionId, Runway, SeasonDef, TraitId, ZoneLevel } from '../world/types.ts';
 
 export const HAND_SIZE = 7;
 export const DAILY_DRAW = 4;
@@ -405,6 +406,13 @@ export function settle(db: Database, company: Company, playerId: string, now: nu
     // 1. Les vols arrivés et pas encore encaissés.
     const arrived = db.prepare('SELECT * FROM flights WHERE company_id = ? AND settled_at IS NULL AND departed_at + duration_ms <= ? ORDER BY departed_at').all(company.id, now) as unknown as FlightRow[];
     let deadlinesMet = row.deadlines_met;
+    // Un vol de plus ensemble, et le moral : à l'heure +1, un incident −1 ; puis, au café,
+    // un point de plus à qui reste sous ce que la salle sait consoler.
+    const comfort = cafe(db, company.id)?.comfort ?? 0;
+    const welcomeHome = (pilotId: string, onTime: boolean, incident: boolean) => {
+      db.prepare('UPDATE company_pilots SET affinity = affinity + 1, morale = MIN(20, MAX(0, morale + ?)) WHERE id = ?').run((onTime ? 1 : 0) - (incident ? 1 : 0), pilotId);
+      db.prepare('UPDATE company_pilots SET morale = morale + 1 WHERE id = ? AND morale < ?').run(pilotId, comfort);
+    };
     for (const f of arrived) {
       const arrivedAt = f.departed_at + f.duration_ms;
       const card = findCard(f.card);
@@ -415,15 +423,13 @@ export function settle(db: Database, company: Company, playerId: string, now: nu
       // mais c'est la tête qui encaisse, annonce et colle les pages.
       if (f.convoy !== null && f.convoy !== f.id) {
         db.prepare('UPDATE flights SET settled_at = ? WHERE id = ?').run(now, f.id);
-        db.prepare('UPDATE company_pilots SET affinity = affinity + 1, morale = MIN(20, MAX(0, morale + ?)) WHERE id = ?')
-          .run((onTime ? 1 : 0) - (f.incident ? 1 : 0), f.pilot_id);
+        welcomeHome(f.pilot_id, onTime, f.incident === 1);
         continue;
       }
       const francs = f.reward + (onTime ? f.bonus : 0);
       db.prepare('UPDATE flights SET settled_at = ? WHERE id = ?').run(now, f.id);
       db.prepare('UPDATE companies SET francs = francs + ? WHERE id = ?').run(francs, company.id);
-      db.prepare('UPDATE company_pilots SET affinity = affinity + 1, morale = MIN(20, MAX(0, morale + ?)) WHERE id = ?')
-        .run((onTime ? 1 : 0) - (f.incident ? 1 : 0), f.pilot_id);
+      welcomeHome(f.pilot_id, onTime, f.incident === 1);
       ledger(db, company.id, arrivedAt, 'flight.arrived', francs, f.destination);
       if (onTime) deadlinesMet += 1;
       const pilot = db.prepare('SELECT pilot FROM company_pilots WHERE id = ?').get(f.pilot_id) as { pilot: string } | undefined;
@@ -717,9 +723,44 @@ export function dispatch(db: Database, company: Company, playerId: string, plan:
   });
 }
 
+// ---- Le café : qui passe, et les soirées ----
+
+/** Ce que le café offre à son niveau. */
+function cafe(db: Database, companyId: string): ZoneLevel | undefined {
+  const level = (db.prepare("SELECT level FROM company_zones WHERE company_id = ? AND zone = 'cafe'").get(companyId) as { level: number } | undefined)?.level ?? 1;
+  return WORLD.zones.find((z) => z.id === 'cafe')?.levels.find((l) => l.level === level);
+}
+
+/** Les pilotes qu'on peut embaucher aujourd'hui : les prochains de la liste, autant que le café en reçoit. */
+export function candidates(db: Database, companyId: string): PilotTemplate[] {
+  const hired = (db.prepare('SELECT pilot FROM company_pilots WHERE company_id = ?').all(companyId) as { pilot: string }[]).map((r) => r.pilot);
+  return WORLD.pilots.filter((p) => !hired.includes(p.id)).slice(0, cafe(db, companyId)?.candidates ?? 1);
+}
+
+/** Une soirée peut-elle avoir lieu ? Le café assez grand, assez de monde, et assez volé avec ceux qui parlent. */
+export function eveningOpen(db: Database, companyId: string, evening: Evening): boolean {
+  const pilots = db.prepare('SELECT pilot, affinity FROM company_pilots WHERE company_id = ?').all(companyId) as { pilot: string; affinity: number }[];
+  return (cafe(db, companyId)?.level ?? 1) >= evening.level && pilots.length >= evening.crew
+    && evening.pilots.every((id) => pilots.some((p) => p.pilot === id && p.affinity >= EVENING_AFFINITY));
+}
+
+/** Les soirées déjà passées au café. */
+export function heardEvenings(db: Database, companyId: string): string[] {
+  return (db.prepare('SELECT evening FROM company_evenings WHERE company_id = ? ORDER BY heard_at').all(companyId) as { evening: string }[]).map((r) => r.evening);
+}
+
+/** Passer la soirée : la première colle une page à l'album, et la grande tablée la sienne. */
+export function hearEvening(db: Database, companyId: string, evening: Evening, now: number): void {
+  transaction(db, () => {
+    db.prepare('INSERT OR IGNORE INTO company_evenings (company_id, evening, heard_at) VALUES (?, ?, ?)').run(companyId, evening.id, now);
+    awardStamp(db, companyId, 's-soiree', now);
+    if (evening.id === 'so-grande-tablee') awardStamp(db, companyId, 's-grande-tablee', now);
+  });
+}
+
 // ---- Jouer une carte (imprévu, opportunité) ou la défausser ----
 
-export type PlayError = 'card_unknown' | 'choice_unknown' | 'not_enough_francs' | 'hangar_full' | 'no_pontoon' | 'no_pilot_available' | 'card_is_contract';
+export type PlayError = 'card_unknown' | 'choice_unknown' | 'not_enough_francs' | 'hangar_full' | 'no_pontoon' | 'no_pilot_available' | 'pilot_gone' | 'card_is_contract';
 
 export function playCard(db: Database, company: Company, cardId: string, choiceId: string | undefined, now: number): { ok: true; effects: Record<string, number>; ref?: string } | { ok: false; error: PlayError } {
   const inHand = db.prepare('SELECT 1 FROM company_hand WHERE company_id = ? AND card = ?').get(company.id, cardId);
@@ -789,9 +830,10 @@ export function playCard(db: Database, company: Company, cardId: string, choiceI
         effects['francs'] = -offer.price; ref = model.id;
         ledger(db, company.id, now, 'purchase.plane', -offer.price, model.id);
       } else if (offer.type === 'pilot') {
-        const hired = (db.prepare('SELECT pilot FROM company_pilots WHERE company_id = ?').all(company.id) as { pilot: string }[]).map((r) => r.pilot);
-        const next = WORLD.pilots.find((p) => !hired.includes(p.id));
-        if (!next) return { ok: false as const, error: 'no_pilot_available' as const };
+        // Au comptoir, on choisit parmi ceux qui passent ; sans choix, le premier de la liste.
+        const passing = candidates(db, company.id);
+        const next = choiceId === undefined ? passing[0] : passing.find((p) => p.id === choiceId);
+        if (!next) return { ok: false as const, error: passing.length === 0 ? 'no_pilot_available' as const : 'pilot_gone' as const };
         db.prepare('INSERT INTO company_pilots (id, company_id, pilot, hired_at) VALUES (?, ?, ?, ?)').run(newId(), company.id, next.id, now);
         ref = next.id;
         ledger(db, company.id, now, 'hire.pilot', 0, next.id);

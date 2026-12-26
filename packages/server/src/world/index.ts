@@ -12,7 +12,8 @@ import { ARCHIPEL, ARCHIPEL_DESTINATIONS } from './archipel.ts';
 import { CUIVRE, CUIVRE_DESTINATIONS } from './cuivre.ts';
 import { TRAITS } from './traits.ts';
 import { SEASONS } from './saisons.ts';
-import type { Card, Destination, PilotTemplate, PlaneModel, Region, RegionId, Text, Trait, World } from './types.ts';
+import { EVENING_AFFINITY, EVENINGS } from './soirees.ts';
+import type { Card, Destination, Evening, PilotTemplate, PlaneModel, Region, RegionId, Text, Trait, World } from './types.ts';
 
 /** La page « toute la région » de chaque région : celle qui ouvre la route suivante. */
 export const REGION_PAGE: Readonly<Record<RegionId, string>> = { brume: 's-vallee', saline: 's-cote', archipel: 's-archipel', cuivre: 's-foret' };
@@ -36,6 +37,7 @@ export const WORLD: World = {
   decorations: DECORATIONS,
   stamps: STAMPS,
   seasons: SEASONS,
+  evenings: EVENINGS,
   start: { francs: 300, stamps: 0, planes: ['grive'], pilots: ['prosper'] },
 };
 
@@ -66,6 +68,9 @@ export function findPilot(id: string): PilotTemplate | undefined {
 }
 export function findTrait(id: string): Trait | undefined {
   return WORLD.traits.find((t) => t.id === id);
+}
+export function findEvening(id: string): Evening | undefined {
+  return WORLD.evenings.find((e) => e.id === id);
 }
 export function findCard(id: string): Card | undefined {
   return WORLD.cards.find((c) => c.id === id);
@@ -107,6 +112,8 @@ export function localizeWorld(locale: Locale) {
       id: p.id, name: tx(p.name), gender: p.gender, age: p.age, origin: tx(p.origin), traits: p.traits,
       portrait: tx(p.portrait), greeting: tx(p.greeting), wage: p.wage, storyTitle: tx(p.story.title), scenes: p.story.scenes.length,
     })),
+    // Les soirées au café : qui, et à quelles conditions. Ce qui s'y dit se gagne, comme les histoires.
+    evenings: WORLD.evenings.map((e) => ({ id: e.id, title: tx(e.title), pilots: e.pilots, level: e.level, crew: e.crew, affinity: EVENING_AFFINITY })),
     seasons: WORLD.seasons.map((x) => ({ id: x.id, name: tx(x.name), tagline: tx(x.tagline), effects: x.effects })),
     cards: WORLD.cards.map((c) => {
       const base = { kind: c.kind, id: c.id, title: tx(c.title), text: tx(c.text) };
@@ -118,7 +125,7 @@ export function localizeWorld(locale: Locale) {
     }),
     zones: WORLD.zones.map((z) => ({
       id: z.id, name: tx(z.name),
-      levels: z.levels.map((l) => ({ level: l.level, name: tx(l.name), description: tx(l.description), cost: l.cost, runway: l.runway, planes: l.planes, maintenance: l.maintenance, seaplanes: l.seaplanes, weather: l.weather, night: l.night })),
+      levels: z.levels.map((l) => ({ level: l.level, name: tx(l.name), description: tx(l.description), cost: l.cost, runway: l.runway, planes: l.planes, maintenance: l.maintenance, seaplanes: l.seaplanes, weather: l.weather, night: l.night, candidates: l.candidates, comfort: l.comfort })),
     })),
     decorations: WORLD.decorations.map((d) => ({ id: d.id, name: tx(d.name), description: tx(d.description), cost: d.cost, morale: d.morale })),
     // Ce que vaut chaque page, en cachets : un, ou plus pour une première livraison lointaine.
@@ -134,5 +141,13 @@ export function localizeScene(pilot: PilotTemplate, index: number, locale: Local
   return {
     index, affinity: scene.affinity, title: text(scene.title, locale), storyTitle: text(pilot.story.title, locale),
     lines: scene.lines.map((l) => ({ who: l.who, text: text(l.text, locale) })),
+  };
+}
+
+/** Une soirée au café, dans une langue. */
+export function localizeEvening(evening: Evening, locale: Locale) {
+  return {
+    id: evening.id, title: text(evening.title, locale),
+    lines: evening.lines.map((l) => ({ who: l.who, text: text(l.text, locale) })),
   };
 }

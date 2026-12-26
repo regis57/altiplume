@@ -416,6 +416,23 @@
           "cost": 3000
         }
       ]
+    },
+    {
+      "id": "cafe",
+      "levels": [
+        {
+          "level": 1,
+          "cost": 0
+        },
+        {
+          "level": 2,
+          "cost": 600
+        },
+        {
+          "level": 3,
+          "cost": 1600
+        }
+      ]
     }
   ],
   "cards": [
@@ -510,6 +527,12 @@
     },
     {
       "id": "s-histoire"
+    },
+    {
+      "id": "s-soiree"
+    },
+    {
+      "id": "s-grande-tablee"
     },
     {
       "id": "s-vallee"

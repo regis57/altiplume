@@ -32,6 +32,8 @@ interface WorldView {
   traits: { id: string; name: string; description: string; range?: number; speed?: number; fuel?: number }[];
   pilots: { id: string; name: string; gender: 'f' | 'm'; origin: string; traits: string[]; portrait: string; greeting: string; storyTitle: string; scenes: number; age: number; wage: number }[];
   zones: { id: string; name: string; levels: { level: number; name: string; description: string; cost: number; maintenance?: number; runway?: string; planes?: number; seaplanes?: number }[] }[];
+  /** Les soirées au café : qui y parle, et à quelles conditions. */
+  evenings: { id: string; title: string; pilots: string[]; level: number; crew: number; affinity: number }[];
   decorations: { id: string; name: string; description: string; cost: number; morale: number }[];
   stamps: { id: string; name: string; description: string; value: number }[];
 }
@@ -61,6 +63,10 @@ interface CompanyView {
   album: { id: string; earnedAt: number }[];
   hand: { card: string; drawnAt: number }[];
   pendingEvent: string | null;
+  /** Les pilotes qui passent au café : ceux entre qui la carte d'embauche fait choisir. */
+  candidates: string[];
+  /** Les soirées déjà passées. */
+  evenings: string[];
   runwayClosedUntil: number | null;
   flights: Flight[];
   logbook: { at: number; kind: string; francs: number; ref: string | null }[];
@@ -395,15 +401,7 @@ function render(api: Api, setMessage: SetMessage, world: WorldView, c: CompanyVi
       const meta = el('p', 'aide');
       meta.append(`${p.age} ${t('game.years')} · ${p.origin}`);
       li.append(meta);
-      const traits = el('p', 'traits');
-      for (const id of p.traits) {
-        const tr = world.traits.find((x) => x.id === id);
-        if (!tr) continue;
-        const tag = el('span', 'trait', tr.name);
-        tag.title = tr.description;
-        traits.append(tag);
-      }
-      li.append(traits);
+      li.append(traitTags(world, p.traits));
       li.append(el('p', 'portrait', p.portrait));
       const aff = el('p', 'aide');
       aff.append(`${hired.affinity} ${t(hired.affinity === 1 ? 'game.flightTogether' : 'game.flightsTogether')} · ${t('game.morale')} ${hired.morale}/20`);
@@ -423,6 +421,7 @@ function render(api: Api, setMessage: SetMessage, world: WorldView, c: CompanyVi
       pilots.append(li);
     }
   }
+  renderEvenings(api, setMessage, world, c);
 
   // Hangar
   const planes = $('avions');
@@ -665,6 +664,78 @@ function clockTime(at: number): string {
   return new Date(at).toLocaleTimeString(getLocale() === 'fr' ? 'fr-FR' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
 }
 
+/** Les traits d'un pilote, en étiquettes ; ce que fait chacun se lit au survol. */
+function traitTags(world: WorldView, ids: readonly string[]): HTMLElement {
+  const traits = el('p', 'traits');
+  for (const id of ids) {
+    const tr = world.traits.find((x) => x.id === id);
+    if (!tr) continue;
+    const tag = el('span', 'trait', tr.name);
+    tag.title = tr.description;
+    traits.append(tag);
+  }
+  return traits;
+}
+
+/** Les pilotes de passage, avec ce qu'il faut pour choisir : leurs traits en toutes lettres, et leur salaire. */
+function candidateList(world: WorldView, ids: readonly string[], hire: (button: HTMLButtonElement, id: string) => void): HTMLElement {
+  const list = el('ul', 'candidats');
+  for (const id of ids) {
+    const p = world.pilots.find((x) => x.id === id);
+    if (!p) continue;
+    const li = el('li');
+    li.append(el('h4', undefined, p.name));
+    li.append(el('p', 'aide', `${p.age} ${t('game.years')} · ${p.origin} · ${t('cafe.wage').replace('{n}', formatNumber(p.wage))}`));
+    li.append(el('p', 'portrait', `${t('game.quoteOpen')}${p.greeting}${t('game.quoteClose')}`));
+    for (const trait of p.traits) {
+      const tr = world.traits.find((x) => x.id === trait);
+      if (tr) { const line = el('p', 'aide'); line.append(el('strong', undefined, tr.name), ` — ${tr.description}`); li.append(line); }
+    }
+    const b = el('button', 'bouton', t('cafe.hire').replace('{who}', firstName(world, id)));
+    b.type = 'button';
+    b.addEventListener('click', () => hire(b, id));
+    li.append(b);
+    list.append(li);
+  }
+  return list;
+}
+
+const firstName = (world: WorldView, pilot: string) => (world.pilots.find((p) => p.id === pilot)?.name ?? '').split(' ')[0] ?? '';
+
+/**
+ * Au café, le soir : les soirées de ceux qui sont dans la compagnie. Celle qui attend
+ * dit ce qu'il lui manque ; celles de pilotes qu'on ne connaît pas encore ne se nomment pas.
+ */
+function renderEvenings(api: Api, setMessage: SetMessage, world: WorldView, c: CompanyView): void {
+  const host = $('soirees');
+  if (!host) return;
+  host.replaceChildren(el('h3', undefined, t('cafe.evenings')));
+  const level = c.zones['cafe'] ?? 1;
+  if (level < Math.min(...world.evenings.map((e) => e.level))) { host.append(el('p', 'aide', t('cafe.noCounter'))); return; }
+  const affinity = (id: string) => c.pilots.find((p) => p.pilot === id)?.affinity ?? 0;
+  const known = world.evenings.filter((e) => e.level <= level && e.pilots.every((id) => c.pilots.some((p) => p.pilot === id)));
+  const list = el('ul', 'soirees');
+  for (const e of known) {
+    const li = el('li');
+    const short = e.pilots.filter((id) => affinity(id) < e.affinity);
+    const open = short.length === 0 && c.pilots.length >= e.crew;
+    const b = el('button', c.evenings.includes(e.id) ? 'bouton secondaire' : 'bouton');
+    b.type = 'button';
+    b.textContent = e.crew > e.pilots.length ? e.title : `${e.title} · ${e.pilots.map((id) => firstName(world, id)).join(` ${t('game.and')} `)}`;
+    b.disabled = !open;
+    b.addEventListener('click', () => void openEvening(api, setMessage, world, e.id));
+    li.append(b);
+    if (c.pilots.length < e.crew) li.append(el('p', 'aide', t('cafe.needCrew').replace('{n}', String(e.crew))));
+    for (const id of short) {
+      const n = e.affinity - affinity(id);
+      li.append(el('p', 'aide', t(n === 1 ? 'cafe.needFlight' : 'cafe.needFlights').replace('{n}', String(n)).replace('{who}', firstName(world, id))));
+    }
+    list.append(li);
+  }
+  if (known.length) host.append(list);
+  if (known.length < world.evenings.length) host.append(el('p', 'aide', t(level < Math.max(...world.evenings.map((e) => e.level)) ? 'cafe.othersRoom' : 'cafe.others')));
+}
+
 function renderFlights(api: Api, setMessage: SetMessage, world: WorldView, c: CompanyView): void {
   const list = $('vols');
   if (!list) return;
@@ -794,18 +865,25 @@ function renderHand(api: Api, setMessage: SetMessage, world: WorldView, c: Compa
         take.disabled = true;
         take.title = t('error.not_enough_francs');
       }
-      take.addEventListener('click', async () => {
-        take.disabled = true;
-        const r = await api('POST', `/v1/company/cards/${card.id}/play`, {}).catch(() => null);
+      const seize = async (button: HTMLButtonElement, choice?: string) => {
+        button.disabled = true;
+        const r = await api('POST', `/v1/company/cards/${card.id}/play`, choice ? { choice } : {}).catch(() => null);
         if (r && r.status === 200) {
           const ref = (r.body as { ref?: string | null }).ref ?? '';
           const who = world.pilots.find((p) => p.id === ref)?.name ?? world.planes.find((p) => p.id === ref)?.name ?? '';
           const msg = $('jeu-message');
           if (msg) { delete msg.dataset['i18nKeys']; msg.textContent = fill(t(`offer.${kind}.taken`)).replace('{who}', who); msg.classList.add('ok'); }
           render(api, setMessage, world, r.body as unknown as CompanyView);
-        } else { refused(api, setMessage, world, r); take.disabled = take.title === t('error.not_enough_francs'); }
-      });
-      actions.append(take);
+        } else { refused(api, setMessage, world, r); button.disabled = button.title === t('error.not_enough_francs'); }
+      };
+      // Au comptoir, plusieurs pilotes passent : on choisit, en sachant ce que fait chacun.
+      if (offer.type === 'pilot' && c.candidates.length > 1) {
+        li.append(el('p', 'aide', t('offer.pilot.choose')));
+        li.append(candidateList(world, c.candidates, (b, id) => void seize(b, id)));
+      } else {
+        take.addEventListener('click', () => void seize(take));
+        actions.append(take);
+      }
     }
     if (!card.standing && card.kind !== 'event') {
       const discard = el('button', 'bouton secondaire'); discard.type = 'button'; discard.textContent = t('card.discard');
@@ -1024,6 +1102,8 @@ function renderScene(c: CompanyView): void {
   show('scene-ponton-2', (c.zones['ponton'] ?? 1) >= 3);
   // La tour grandit comme le hangar.
   const tour = $('scene-tour'); if (tour) tour.dataset['niveau'] = String(c.zones['tour'] ?? 1);
+  // Le café aussi, devant le chemin.
+  const comptoir = $('scene-comptoir'); if (comptoir) comptoir.dataset['niveau'] = String(c.zones['cafe'] ?? 1);
   show('scene-pigeonnier', has('d-pigeonnier'));
   show('scene-ruches', has('d-ruches'));
   // Chaque avion au repos a sa place, et son dessin : la Grive en biplan, le Héron en
@@ -1091,23 +1171,40 @@ function musicButton(): void {
 }
 
 async function openScene(api: Api, setMessage: SetMessage, pilot: string, index: number, pilotName: string): Promise<void> {
-  const dialog = $('histoire') as HTMLDialogElement | null;
-  if (!dialog) return;
   const r = await api('GET', `/v1/company/pilots/${encodeURIComponent(pilot)}/story/${index}?locale=${getLocale()}`);
   if (r.status !== 200) { setMessage('jeu-message', r.status === 403 ? 'story.locked' : 'error.server_error'); return; }
-  const scene = r.body as unknown as { title: string; storyTitle: string; lines: { who: 'pilot' | 'you' | 'narrator'; text: string }[] };
-  const serie = $('histoire-serie'); if (serie) serie.textContent = `${scene.storyTitle} · ${index + 1}`;
-  const title = $('histoire-titre'); if (title) title.textContent = scene.title;
+  const scene = r.body as unknown as { title: string; storyTitle: string; lines: Line[] };
+  showScene(api, setMessage, `${scene.storyTitle} · ${index + 1}`, scene.title, scene.lines, () => pilotName);
+}
+
+/** Une soirée au café : la même fenêtre, à plusieurs voix. */
+async function openEvening(api: Api, setMessage: SetMessage, world: WorldView, id: string): Promise<void> {
+  const r = await api('GET', `/v1/company/evenings/${encodeURIComponent(id)}?locale=${getLocale()}`);
+  if (r.status !== 200) { setMessage('jeu-message', r.status === 403 ? 'error.evening_locked' : 'error.server_error'); return; }
+  const scene = r.body as unknown as { title: string; lines: Line[] };
+  showScene(api, setMessage, t('cafe.evening'), scene.title, scene.lines, (who) => firstName(world, who));
+}
+
+/** `who` : « narrator », « you », ou celui qui parle. */
+interface Line { readonly who: string; readonly text: string }
+
+function showScene(api: Api, setMessage: SetMessage, serieText: string, titleText: string, spoken: readonly Line[], nameOf: (who: string) => string): void {
+  const dialog = $('histoire') as HTMLDialogElement | null;
+  if (!dialog) return;
+  const serie = $('histoire-serie'); if (serie) serie.textContent = serieText;
+  const title = $('histoire-titre'); if (title) title.textContent = titleText;
   const lines = $('histoire-lignes');
   if (lines) {
     lines.replaceChildren();
-    for (const l of scene.lines) {
-      const p = el('p', `replique ${l.who}`);
-      if (l.who !== 'narrator') p.append(el('span', 'qui', l.who === 'pilot' ? pilotName : t('story.you')));
+    for (const l of spoken) {
+      const p = el('p', `replique ${l.who === 'narrator' || l.who === 'you' ? l.who : 'pilot'}`);
+      if (l.who !== 'narrator') p.append(el('span', 'qui', l.who === 'you' ? t('story.you') : nameOf(l.who)));
       p.append(el('span', undefined, l.text));
       lines.append(p);
     }
   }
+  // Le titre reçoit le focus (`autofocus`) : une longue histoire s'ouvre à sa première ligne,
+  // pas sur le bouton du bas, et un lecteur d'écran commence par son nom.
   dialog.showModal();
   // Une nouvelle scène peut avoir collé un cachet : on rafraîchit l'album à la fermeture.
   dialog.addEventListener('close', () => { void pageAerodrome(api, setMessage); }, { once: true });
