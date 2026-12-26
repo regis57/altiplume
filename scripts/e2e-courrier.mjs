@@ -132,7 +132,7 @@ try {
   assert(await reguliere.locator('.expedition .convoi').evaluate((e) => e.classList.contains('cache')), 'convoi caché quand on n\'a qu\'un avion');
   assert(await reguliere.locator('.expedition button[type=submit]').evaluate((e) => e.disabled), 'bouton « Envoyer » fermé : aucun avion au sol');
   const sansAvion = await reguliere.locator('.expedition .aide').textContent();
-  assert(/Aucun avion au sol/.test(sansAvion), `message « aucun avion au sol » (${sansAvion})`);
+  assert(/Aucun avion libre/.test(sansAvion), `message « aucun avion libre » (${sansAvion})`);
   await reguliere.locator('button', { hasText: 'Annuler' }).click();
   if (shots) await page.screenshot({ path: join(shots, 'e2e-courrier-3-en-vol.png'), fullPage: true });
 
@@ -215,7 +215,7 @@ try {
   await ligne.locator('button', { hasText: 'Envoyer' }).click();
   await page.waitForSelector('#vols .vol');
   const dit = await page.textContent('#jeu-message');
-  assert(/en vol/.test(dit), `le refus est dit (${dit})`);
+  assert(/déjà pris par un vol/.test(dit), `le refus est dit (${dit})`);
   assert(await page.$eval('#vols-vide', (e) => e.classList.contains('cache')), 'la page s\'est remise d\'aplomb');
   assert(await page.$('#vols .vol .jauge'), 'la jauge du vol est revenue');
 
@@ -269,8 +269,28 @@ try {
   await page.waitForSelector('#jeu-message.ok');
   const ligneFermee = page.locator('#main .carte', { hasText: 'La ligne régulière' });
   assert((await ligneFermee.textContent()).includes("La piste est fermée jusqu'à"), 'la carte dit que la piste est fermée, et jusqu\'à quand');
-  assert(await ligneFermee.locator('button', { hasText: 'Expédier' }).isDisabled(), 'on ne peut pas expédier pendant l\'attente');
-  db.exec('UPDATE companies SET runway_closed_until = 0');
+  // Le vol se prépare quand même (26/12) : il est annoncé « au sol, prêt », l'avion reste sur
+  // le terrain, et il décolle de lui-même à la réouverture.
+  db.exec('DELETE FROM flights'); db.exec('UPDATE company_pilots SET fatigue = 0');
+  await page.reload();
+  await page.waitForSelector('#aerodrome:not(.cache)');
+  const surLeTerrain = await page.locator('.scene [data-modele]').count();
+  await ligneFermee.locator('button', { hasText: 'Expédier' }).click();
+  const envoi = await ligneFermee.locator('.expedition .aide').textContent();
+  assert(/décolle à \d{2}:\d{2}/.test(envoi), `le formulaire dit l'heure du décollage (${envoi})`);
+  await ligneFermee.locator('button', { hasText: 'Envoyer' }).click();
+  await page.waitForFunction(() => (document.querySelector('#jeu-message')?.textContent ?? '').includes("C'est prêt. Le vol partira de lui-même"));
+  const pret = await page.textContent('#vols .vol');
+  assert(/Au sol, prêt · décolle dans (2 h|1 h 59)/.test(pret), `le vol attend au sol (${pret})`);
+  assert((await page.locator('.scene [data-modele]').count()) === surLeTerrain, "l'avion est encore sur le terrain");
+  // Deux heures passent : la piste a rouvert, le vol est en l'air.
+  db.exec('UPDATE companies SET runway_closed_until = runway_closed_until - 7200000');
+  db.exec('UPDATE flights SET departed_at = departed_at - 7200000');
+  await page.reload();
+  await page.waitForSelector('#aerodrome:not(.cache)');
+  assert((await page.textContent('#vols .vol')).includes('En route'), 'à la réouverture, il est parti');
+  assert((await page.locator('.scene [data-modele]').count()) === surLeTerrain - 1, 'et sa place est vide');
+  db.exec('DELETE FROM flights'); db.exec('UPDATE companies SET runway_closed_until = 0');
 
   // Et le tout en anglais.
   // L'aérodrome se recharge de lui-même dans la nouvelle langue.

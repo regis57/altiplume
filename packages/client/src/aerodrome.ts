@@ -39,7 +39,8 @@ interface WorldView {
 interface Flight {
   id: string; card: string; destination: string; plane: string; pilot: string;
   departedAt: number; arrivesAt: number; busyUntil: number; deadlineAt: number; reward: number; bonus: number;
-  status: 'en_route' | 'returning' | 'done'; progress: number; settled: boolean;
+  /** `waiting` : préparé piste fermée, il décolle à la réouverture. */
+  status: 'waiting' | 'en_route' | 'returning' | 'done'; progress: number; settled: boolean;
   /** Fret lourd : le second équipage du convoi. */
   wing?: { plane: string; pilot: string };
 }
@@ -103,6 +104,11 @@ function paintMinute(m: Minute, now: number): void {
   const pct = Math.round(Math.min(1, Math.max(0, (now - m.flight.departedAt) / total)) * 100);
   m.fill.style.width = `${pct}%`;
   m.bar.setAttribute('aria-valuenow', String(pct));
+  // Préparé pendant que la piste est fermée : il attend au sol, moteur prêt.
+  if (now < m.flight.departedAt) {
+    m.status.textContent = `${t('flight.takesOffIn')} ${formatRemaining(m.flight.departedAt - now, getLocale())} · ${t('flight.back')} ${formatRemaining(m.flight.busyUntil - now, getLocale())}`;
+    return;
+  }
   const landed = now >= m.flight.arrivesAt;
   m.status.textContent = landed
     ? `${t('flight.returning')} · ${t('flight.back')} ${formatRemaining(m.flight.busyUntil - now, getLocale())}`
@@ -649,6 +655,16 @@ function renderNews(world: WorldView, news: readonly News[]): void {
   }
 }
 
+/** Les avions et les pilotes d'un vol préparé piste fermée : retenus, mais encore au sol. */
+function groundedCrews(c: CompanyView): Set<string> {
+  return new Set(c.flights.filter((f) => f.status === 'waiting').flatMap((f) => [f.plane, f.pilot, ...(f.wing ? [f.wing.plane, f.wing.pilot] : [])]));
+}
+
+/** Une heure, à la montre du joueur : « 15:32 ». */
+function clockTime(at: number): string {
+  return new Date(at).toLocaleTimeString(getLocale() === 'fr' ? 'fr-FR' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
+}
+
 function renderFlights(api: Api, setMessage: SetMessage, world: WorldView, c: CompanyView): void {
   const list = $('vols');
   if (!list) return;
@@ -715,12 +731,9 @@ function renderHand(api: Api, setMessage: SetMessage, world: WorldView, c: Compa
         send.title = t('card.runwayBlocked');
         li.append(el('p', 'aide bloque', t('card.runwayBlocked')));
       } else if (c.runwayClosedUntil && c.runwayClosedUntil > c.now) {
-        // On a choisi d'attendre : la piste rouvre à l'heure dite, pas avant.
-        const at = new Date(c.runwayClosedUntil).toLocaleTimeString(getLocale() === 'fr' ? 'fr-FR' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
-        const text = t('card.runwayClosed').replace('{time}', at);
-        send.disabled = true;
-        send.title = text;
-        li.append(el('p', 'aide bloque', text));
+        // On a choisi d'attendre : la piste rouvre à l'heure dite, pas avant. Le vol, lui,
+        // se prépare tout de suite, et part à cette heure-là sans qu'on revienne.
+        li.append(el('p', 'aide', t('card.runwayClosed').replace('{time}', clockTime(c.runwayClosedUntil))));
       }
       send.addEventListener('click', () => dispatchForm(api, setMessage, world, c, card.id, li));
       actions.append(send);
@@ -828,10 +841,12 @@ function dispatchForm(api: Api, setMessage: SetMessage, world: WorldView, c: Com
   const form = el('form', 'expedition');
   form.noValidate = true;
   const modelOf = (planeId: string) => world.planes.find((x) => x.id === c.planes.find((p) => p.id === planeId)?.model);
-  // L'heure du serveur : un repos se compte à son horloge, pas à celle du téléphone.
-  const serverNow = () => Date.now() + clockOffset;
+  // L'heure du décollage, à l'horloge du serveur (pas celle du téléphone) : tout de suite,
+  // ou à la réouverture de la piste. C'est à cette heure-là que se compte le repos.
+  const takeOff = () => Math.max(Date.now() + clockOffset, c.runwayClosedUntil ?? 0);
+  const waiting = groundedCrews(c);
   /** L'allonge d'un pilote choisi ; sans pilote, la meilleure des pilotes libres. */
-  const reachOf = (pilotId: string) => (pilotId ? pilotReach(world, c, pilotId) : bestFreeReach(world, c, serverNow()));
+  const reachOf = (pilotId: string) => (pilotId ? pilotReach(world, c, pilotId) : bestFreeReach(world, c, takeOff()));
 
   const planeOptions = (select: HTMLSelectElement, reach: number, exclude?: string) => {
     const keep = select.value;
@@ -839,7 +854,7 @@ function dispatchForm(api: Api, setMessage: SetMessage, world: WorldView, c: Com
     for (const p of c.planes) {
       if (p.id === exclude) continue;
       const m = world.planes.find((x) => x.id === p.model);
-      const o = el('option', undefined, `${m?.name ?? p.model} · ${m?.capacity ?? 0} ${t((m?.capacity ?? 0) === 1 ? 'game.bag' : 'game.bags')}${p.busyUntil ? ` — ${t('card.busy')}` : ''}`);
+      const o = el('option', undefined, `${m?.name ?? p.model} · ${m?.capacity ?? 0} ${t((m?.capacity ?? 0) === 1 ? 'game.bag' : 'game.bags')}${p.busyUntil ? ` — ${t(waiting.has(p.id) ? 'card.ready' : 'card.busy')}` : ''}`);
       o.value = p.id; o.disabled = p.busyUntil !== null;
       select.append(o);
     }
@@ -851,17 +866,18 @@ function dispatchForm(api: Api, setMessage: SetMessage, world: WorldView, c: Com
   const pilotOptions = (select: HTMLSelectElement, exclude?: string) => {
     const keep = select.value;
     select.replaceChildren();
-    const now = serverNow();
+    const now = Date.now() + clockOffset;
     for (const p of c.pilots) {
       if (p.id === exclude) continue;
       const tpl = world.pilots.find((x) => x.id === p.pilot);
       // Fatigué : l'accord suit le genre du pilote, et on dit dans combien de temps il repart.
-      // L'heure dite passée, il est libre, même si l'écran date d'avant.
-      const tired = isResting(p, now);
+      // L'heure dite passée, il est libre, même si l'écran date d'avant ; s'il est reposé avant
+      // que la piste rouvre, il peut prendre ce vol.
+      const tired = isResting(p, takeOff());
       const rest = tired
         ? ` — ${t(tpl?.gender === 'f' ? 'card.tiredF' : 'card.tired')} · ${t('card.restedIn')} ${formatRemaining((p.restedAt ?? 0) - now, getLocale())}`
         : '';
-      const o = el('option', undefined, `${tpl?.name ?? p.pilot}${p.busyUntil ? ` — ${t('card.busy')}` : rest}`);
+      const o = el('option', undefined, `${tpl?.name ?? p.pilot}${p.busyUntil ? ` — ${t(waiting.has(p.id) ? 'card.ready' : 'card.busy')}` : rest}`);
       o.value = p.id; o.disabled = p.busyUntil !== null || tired;
       select.append(o);
     }
@@ -901,8 +917,8 @@ function dispatchForm(api: Api, setMessage: SetMessage, world: WorldView, c: Com
   const state = () => convoyState({
     capacity: planeSelect.value && leadProblem() === null ? modelOf(planeSelect.value)?.capacity ?? null : null,
     bags,
-    freePlanes: ablePlanes(world, c, dest, bestFreeReach(world, c, serverNow())),
-    freePilots: c.pilots.filter((p) => pilotFree(p, serverNow())).length,
+    freePlanes: ablePlanes(world, c, dest, bestFreeReach(world, c, takeOff())),
+    freePilots: c.pilots.filter((p) => pilotFree(p, takeOff())).length,
   });
   const needsWing = () => state() === 'ask';
   const update = () => {
@@ -930,7 +946,8 @@ function dispatchForm(api: Api, setMessage: SetMessage, world: WorldView, c: Com
       : `${t('card.cost')} ≈ ${formatNumber(cost)} F`;
     const carried = lead.capacity + (second?.capacity ?? 0);
     const short = carried < bags ? ` · ${t('card.convoyShort').replace('{a}', String(carried)).replace('{b}', String(bags))}` : '';
-    estimate.textContent = `${wing ? `${t('flight.convoy')} · ` : ''}≈ ${formatRemaining(durationMs, getLocale())} ${t('card.oneWay')} · ${money}${short}`;
+    const later = c.runwayClosedUntil && takeOff() === c.runwayClosedUntil ? ` · ${t('card.takesOffAt').replace('{time}', clockTime(c.runwayClosedUntil))}` : '';
+    estimate.textContent = `${wing ? `${t('flight.convoy')} · ` : ''}≈ ${formatRemaining(durationMs, getLocale())} ${t('card.oneWay')} · ${money}${short}${later}`;
   };
   for (const s of [planeSelect, pilotSelect, wingPlane, wingPilot]) s.addEventListener('change', update);
 
@@ -941,8 +958,12 @@ function dispatchForm(api: Api, setMessage: SetMessage, world: WorldView, c: Com
     const body: Record<string, string> = { card: cardId, plane: planeSelect.value, pilot: pilotSelect.value };
     if (needsWing()) { body['wingPlane'] = wingPlane.value; body['wingPilot'] = wingPilot.value; }
     const r = await api('POST', '/v1/company/flights', body).catch(() => null);
-    if (r && r.status === 201) { setMessage('jeu-message', 'card.sent', 'ok'); render(api, setMessage, world, r.body as unknown as CompanyView); }
-    else { refused(api, setMessage, world, r); go.disabled = false; }
+    if (r && r.status === 201) {
+      const state = r.body as unknown as CompanyView & { flight: string };
+      const held = state.flights.find((f) => f.id === state.flight)?.status === 'waiting';
+      setMessage('jeu-message', held ? 'card.sentLater' : 'card.sent', 'ok');
+      render(api, setMessage, world, state);
+    } else { refused(api, setMessage, world, r); go.disabled = false; }
   });
   host.append(form);
   update();
@@ -955,7 +976,7 @@ function renderLogbook(world: WorldView, c: CompanyView): void {
   list.replaceChildren();
   for (const e of c.logbook) {
     const li = el('li');
-    const when = el('span', 'aide', formatDate(e.at, 'short') + ' ' + new Date(e.at).toLocaleTimeString(getLocale() === 'fr' ? 'fr-FR' : 'en-GB', { hour: '2-digit', minute: '2-digit' }));
+    const when = el('span', 'aide', formatDate(e.at, 'short') + ' ' + clockTime(e.at));
     let what: string;
     if (e.kind === 'flight.departed') what = placeAfter(t('log.departed'), destName(world, e.ref ?? ''));
     else if (e.kind === 'flight.arrived') what = placeAfter(t('log.arrived'), destName(world, e.ref ?? ''));
@@ -1007,8 +1028,9 @@ function renderScene(c: CompanyView): void {
   show('scene-ruches', has('d-ruches'));
   // Chaque avion au repos a sa place, et son dessin : la Grive en biplan, le Héron en
   // trimoteur, le Pic avec ses pneus ballons ; les hydravions au ponton. Un avion en vol
-  // laisse sa place vide.
-  const home = c.planes.filter((p) => p.busyUntil === null);
+  // laisse sa place vide ; un avion prêt, piste fermée, est encore là.
+  const waiting = groundedCrews(c);
+  const home = c.planes.filter((p) => p.busyUntil === null || waiting.has(p.id));
   const water = ['sterne', 'goeland'];
   const fill = (ids: string[], planes: typeof home) => ids.forEach((id, i) => {
     const slot = $(id);
@@ -1027,7 +1049,7 @@ function animateScene(c: CompanyView): void {
   if (animation !== null) { cancelAnimationFrame(animation); animation = null; }
   const sprite = $('scene-avion-vol');
   if (!sprite) return;
-  const flight = c.flights.find((f) => f.status !== 'done');
+  const flight = c.flights.find((f) => f.status !== 'done' && f.status !== 'waiting');
   // Le soleil (ou la lune) suit l'heure : à gauche le matin, à droite le soir.
   const astre = document.querySelector<SVGGElement>('.scene .astre');
   if (astre) {
