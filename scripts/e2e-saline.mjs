@@ -166,7 +166,7 @@ try {
   if (shots) await page.screenshot({ path: join(shots, 'e2e-saline-3-amerrissage.png'), fullPage: true });
 
   // Le cas du 31 octobre : deux Grives au hangar à deux places, le pré fauché, la Forêt
-  // ouverte. Pour Marais-Blanc, le cap désignait le Martinet (5 500 F en tout) ; il dit
+  // ouverte. Pour Marais-Blanc, le cap désignait le Martinet (5 500 F en tout, alors) ; il dit
   // maintenant le Pic et l'atelier, chaque prix et le total, avec les chiffres que le
   // navigateur reçoit du serveur — et ne propose plus de pilote qu'on ne choisit pas.
   db.exec("INSERT INTO company_planes (id, company_id, model, wear, acquired_at) SELECT 'grive-2', id, 'grive', 10, 0 FROM companies");
@@ -176,7 +176,7 @@ try {
   await page.waitForSelector('#aerodrome:not(.cache)');
   const capPrix = (await page.textContent('#cap')).replace(/\s+/g, ' ');
   assert(capPrix.includes('Prochaine route : Archipel des Lanternes')
-    && capPrix.includes("Marais-Blanc : hors de portée de la flotte. Il y faut une place de plus au hangar (2 000 F) et un avion qui porte plus loin (Pic P-1, 3 150 F d'occasion) — 5 150 F en tout.")
+    && capPrix.includes("Marais-Blanc : hors de portée de la flotte. Il y faut une place de plus au hangar (1 400 F) et un avion qui porte plus loin (Pic P-1, 3 150 F d'occasion) — 4 550 F en tout.")
     && capPrix.includes("La place d'abord : un avion ne passe dans les cartes qu'une fois sa place prête."),
     `le cap dit le Pic, ses prix et le total (${capPrix})`);
   assert(!capPrix.includes('Martinet') && !capPrix.includes('Longues routes'), `ni Martinet ni pilote à choisir (${capPrix})`);
@@ -187,7 +187,7 @@ try {
   await page.waitForSelector('#aerodrome:not(.cache)');
   assert((await page.textContent('#routes')).includes('Saltshore') && (await page.textContent('#routes')).includes('Route open'), 'routes en anglais');
   const capEn = (await page.textContent('#cap')).replace(/\s+/g, ' ');
-  assert(capEn.includes("Whitefen: beyond the fleet's range. That takes another hangar bay (2,000 F) and a longer-range plane (Woodpecker W-1, 3,150 F second-hand) — 5,150 F all told.")
+  assert(capEn.includes("Whitefen: beyond the fleet's range. That takes another hangar bay (1,400 F) and a longer-range plane (Woodpecker W-1, 3,150 F second-hand) — 4,550 F all told.")
     && capEn.includes('Make room first: a plane only turns up in the cards once its place is ready.'),
     `le cap en anglais, ses prix et le total (${capEn})`);
   db.close();
