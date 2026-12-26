@@ -45,7 +45,8 @@
  *
  * Les politiques : `glouton` (ci-dessus, par défaut) ; `vise-le-pic` (ouvre la Forêt
  * d'abord, garde en main la carte du Pic tant qu'elle est trop chère, et bâtit l'atelier
- * quand il faut une place de plus) ; `vise-le-pic-sans-grive` (la même, sans deuxième
+ * dès qu'il peut le payer quand le hangar est plein : sans place libre, la carte du Pic ne
+ * vient pas ; la dernière place reste pour lui) ; `vise-le-pic-sans-grive` (la même, sans deuxième
  * Grive).
  *
  * Le résultat est un JSON en français, sur la sortie standard. « Médiane » compte tous
@@ -65,7 +66,7 @@ import {
   settle, planDispatch, dispatch, playCard, discardCard, pendingEvent, listHand, upgradeZone, openRegion,
   companyFleet, companyLuck, unlockedRegions, canCarry, drawCards, HAND_SIZE, DAILY_DRAW,
 } from '../packages/server/src/game/sim.ts';
-import { WORLD, findCard, regionDestinations, findDestination, findPlane } from '../packages/server/src/world/index.ts';
+import { WORLD, cardRegion, findCard, regionDestinations, findDestination, findPlane } from '../packages/server/src/world/index.ts';
 import { makeRng, deriveSeed } from '../packages/server/src/sim/rng.ts';
 import { gameDayIndex } from '../packages/server/src/sim/day.ts';
 import { seasonOf } from '../packages/server/src/sim/saison.ts';
@@ -267,6 +268,15 @@ function playOne(n, o) {
     return owned < places ? null : { zone, level: lvl + 1, cost: zoneCost(zone, lvl + 1) };
   }
 
+  /** Prendre ce modèle ne laisserait plus de place à la cible, même la zone bâtie jusqu'au bout. */
+  function lastPlace(model, wanted) {
+    const water = findPlane(wanted).runway === 'water';
+    if ((findPlane(model).runway === 'water') !== water) return false;
+    const levels = WORLD.zones.find((z) => z.id === (water ? 'ponton' : 'hangar')).levels;
+    const most = Math.max(...levels.map((l) => (water ? l.seaplanes : l.planes) ?? 0));
+    return models().filter((m) => (findPlane(m).runway === 'water') === water).length + 1 >= most;
+  }
+
   const markers = [7, 14, 21, 30, 45, 60];
   let morning = wealth();
   for (let d = 0; d < o.jours; d += 1) {
@@ -307,13 +317,10 @@ function playOne(n, o) {
             const flyable = model.runway === 'water' || RUNWAY_ORDER[model.runway] <= RUNWAY_ORDER[home];
             const target = pol.viser === model.id;
             if (!flyable || (model.id === 'grive' && !pol.grive)) { discardCard(db, co(), h.card); continue; }
-            if (target) {
-              // La cible : on bâtit la place qui manque quand la caisse tient le chantier et l'avion, sinon on garde la carte.
-              const room = roomFor(model.id);
-              if (room && co().francs >= room.cost + c.offer.price) upgradeZone(db, co(), room.zone, now, room.level);
-              playCard(db, co(), h.card, undefined, now);
-              continue;
-            }
+            // La cible : on l'achète si on peut, sinon on garde la carte.
+            if (target) { playCard(db, co(), h.card, undefined, now); continue; }
+            // Tant qu'elle n'est pas là, la dernière place de sa zone est pour elle.
+            if (pol.viser && !models().includes(pol.viser) && lastPlace(model.id, pol.viser)) { discardCard(db, co(), h.card); continue; }
             if (!playCard(db, co(), h.card, undefined, now).ok) discardCard(db, co(), h.card);
             continue;
           }
@@ -321,6 +328,13 @@ function playOne(n, o) {
         }
         // 3. La deuxième place du hangar dès 700 F, si la place n'est pas gardée pour la cible.
         if (!frozen && zoneLevel('hangar') === 1 && co().francs >= zoneCost('hangar', 2)) upgradeZone(db, co(), 'hangar', now, 2);
+        // La place de la cible, dès que sa région est ouverte et que la caisse tient le chantier :
+        // la carte d'un avion ne vient qu'une fois sa place libre.
+        if (!frozen && pol.viser && !models().includes(pol.viser)) {
+          const sale = WORLD.cards.find((k) => k.kind === 'opportunity' && k.offer.type === 'plane' && k.offer.model === pol.viser);
+          const room = unlockedRegions(db, id).includes(cardRegion(sale)) ? roomFor(pol.viser) : null;
+          if (room && co().francs >= room.cost) upgradeZone(db, co(), room.zone, now, room.level);
+        }
         // 3 bis. Les routes, la moins chère d'abord, dès que la page et les cachets y sont ; la route
         // préférée de la politique passe avant, et les cachets l'attendent. Une flotte figée garde les siennes.
         if (!frozen) for (const reg of [...(pol.routes ?? []), ...ROUTE_ORDER.filter((x) => !(pol.routes ?? []).includes(x))]) {

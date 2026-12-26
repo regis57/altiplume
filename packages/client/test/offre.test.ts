@@ -52,7 +52,8 @@ describe("la carte d'un avion dit ce qu'il faut, avant le clic", () => {
  */
 const monde = JSON.parse(readFileSync(new URL('./monde-du-cap.json', import.meta.url), 'utf8')) as {
   planes: { id: string; runway: string }[];
-  zones: { id: string; levels: { level: number; planes?: number; seaplanes?: number; runway?: string }[] }[];
+  zones: { id: string; levels: { level: number; cost: number; planes?: number; seaplanes?: number; runway?: string }[] }[];
+  cards: { id: string; kind: string; offer: { type: string; model: string; price: number } }[];
 };
 const vrai: OfferWorld = { planes: monde.planes, cards: world.cards, zones: monde.zones.map((z) => ({ id: z.id, levels: z.levels.map((l) => ({ ...l, name: `niveau ${l.level}` })) })) };
 
@@ -117,17 +118,25 @@ describe("la carte d'un avion dit qu'il lui faudra un pilote, et d'où il viendr
   });
 });
 
-describe('le cap propose le deuxième avion, et dit le pilote qu\'il faudra pour le mener', () => {
+describe('le cap propose le deuxième avion, sa place d\'abord, et dit le pilote qu\'il faudra pour le mener', () => {
   it('un avion, un pilote : le pilote se présentera au tirage qui suit l\'achat', () => {
-    expect(secondPlaneHint(world, alizee)).toBe('afterPurchase');
+    expect(secondPlaneHint(world, alizee)?.pilot).toBe('afterPurchase');
+  });
+
+  it("le hangar plein : la place à bâtir, à son prix ; bâtie, plus rien à bâtir (la carte de l'avion ne vient qu'ensuite)", () => {
+    const prix: OfferWorld = { ...vrai, cards: monde.cards };
+    expect(secondPlaneHint(prix, alizee)).toEqual({ pilot: 'afterPurchase', room: 700, price: 1500 });
+    expect(secondPlaneHint(prix, { ...alizee, zones: { hangar: 2 } })).toEqual({ pilot: 'afterPurchase', room: 0, price: 1500 });
+    // Une Sterne seule ne prend pas de place au hangar.
+    expect(secondPlaneHint(prix, { ...alizee, planes: [{ model: 'sterne' }] })?.room).toBe(0);
   });
 
   it("un avion, une carte d'embauche en main : il n'y a plus qu'à embaucher", () => {
-    expect(secondPlaneHint(world, { ...alizee, hand: [{ card: 'c-farine' }, { card: 'o-pilote-foret' }] })).toBe('inHand');
+    expect(secondPlaneHint(world, { ...alizee, hand: [{ card: 'c-farine' }, { card: 'o-pilote-foret' }] })?.pilot).toBe('inHand');
   });
 
   it('un avion, deux pilotes : son pilote est déjà là', () => {
-    expect(secondPlaneHint(world, { ...alizee, pilots: [{ pilot: 'prosper' }, { pilot: 'garance' }], hand: [{ card: 'o-pilote' }] })).toBe('crew');
+    expect(secondPlaneHint(world, { ...alizee, pilots: [{ pilot: 'prosper' }, { pilot: 'garance' }], hand: [{ card: 'o-pilote' }] })?.pilot).toBe('crew');
   });
 
   it('deux avions : le cap ne propose plus le deuxième', () => {

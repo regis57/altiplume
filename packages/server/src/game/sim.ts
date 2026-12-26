@@ -113,7 +113,7 @@ export interface Fleet {
   readonly home?: Runway;
   /** Combien de pilotes ont l'allonge ; sans elle (anciens appels), autant qu'il faut. */
   readonly longHaulers?: number;
-  /** Plus aucune place possible : la zone est à son dernier niveau, et pleine. */
+  /** Pas de place libre aujourd'hui, au hangar ou au ponton : aucun avion de plus ne peut y dormir. */
   readonly noRoom?: { readonly hangar: boolean; readonly ponton: boolean };
   /** Tous les pilotes du monde sont déjà embauchés. */
   readonly allPilotsHired?: boolean;
@@ -157,12 +157,10 @@ export function companyFleet(db: Database, companyId: string): Fleet {
   const longHaulers = pilots.filter((p) => traitFactor(p, 'range') > 1).length;
   const zoneLevel = (zone: string) => (db.prepare('SELECT level FROM company_zones WHERE company_id = ? AND zone = ?').get(companyId, zone) as { level: number } | undefined)?.level ?? 1;
   const home = WORLD.zones.find((z) => z.id === 'runway')!.levels.find((l) => l.level === zoneLevel('runway'))?.runway ?? 'short';
-  // Une zone sans niveau suivant et pleine : aucun avion de plus ne pourra jamais y dormir.
+  // Une zone pleine à son niveau du jour : la même règle que l'achat (`playCard`).
   const noRoomIn = (zone: 'hangar' | 'ponton') => {
-    const levels = WORLD.zones.find((z) => z.id === zone)!.levels;
-    if (levels.some((l) => l.level > zoneLevel(zone))) return false;
-    const last = levels.find((l) => l.level === zoneLevel(zone));
-    const places = (zone === 'ponton' ? last?.seaplanes : last?.planes) ?? 0;
+    const here = WORLD.zones.find((z) => z.id === zone)!.levels.find((l) => l.level === zoneLevel(zone));
+    const places = (zone === 'ponton' ? here?.seaplanes : here?.planes) ?? 0;
     return planes.filter((m) => (m.runway === 'water') === (zone === 'ponton')).length >= places;
   };
   return {
@@ -339,9 +337,11 @@ export function drawCards(
     // Ni un avion à vendre qui demande deux crans de piste de plus que l'aérodrome n'en a.
     && !(c.kind === 'opportunity' && c.offer.type === 'plane' && fleet?.home !== undefined
       && !planeWithinReach(findPlane(c.offer.model)!, fleet.home))
-    // Ni un avion qu'aucune place ne pourra jamais accueillir (hangar ou ponton à leur
-    // dernier niveau, et pleins), ni un pilote quand tous sont déjà là : ces cartes ne
-    // pouvaient que dire « non », pour toujours (revue du 18 octobre).
+    // Ni un avion qu'aucune place n'attend (hangar ou ponton pleins), ni un pilote quand
+    // tous sont déjà là : ces cartes ne pouvaient que dire « non ». Le 18 octobre, la
+    // règle ne valait qu'au dernier niveau des zones ; depuis le 26 décembre, elle vaut à
+    // tous : une carte d'avion sans place prenait celle d'un contrat pour rien. On bâtit
+    // la place d'abord, l'avion passe ensuite.
     && !(c.kind === 'opportunity' && c.offer.type === 'plane' && fleet?.noRoom
       && fleet.noRoom[findPlane(c.offer.model)!.runway === 'water' ? 'ponton' : 'hangar'])
     && !(c.kind === 'opportunity' && c.offer.type === 'pilot' && fleet?.allPilotsHired === true)

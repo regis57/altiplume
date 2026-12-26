@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { nextCap, type CapCompany, type CapWorld, type RouteCap } from '../src/cap.ts';
+import { nextCap, roomFirst, type CapCompany, type CapWorld, type RouteCap } from '../src/cap.ts';
 
 /**
  * Le monde tel que le cap le voit, copié du vrai : `packages/server/test/world.test.ts`
@@ -149,7 +149,7 @@ describe('le cap dit ce qui manque à la flotte', () => {
   });
 
   it("un hangar à son dernier niveau, et plein : aucun avion ne viendra, le cap n'en promet pas", () => {
-    // Le serveur ne tire plus de carte d'avion qu'aucune place n'accueillera (drawCards).
+    // Le serveur ne tire pas de carte d'avion sans place libre (drawCards), et il n'y en aura plus.
     const cap = route({ ...apresForet, planes: [{ model: 'grive' }, { model: 'grive' }, { model: 'grive' }], zones: { hangar: 3 } });
     expect(cap.blockers[0]).toEqual({ need: 'range', plane: null, price: 0, works: [], total: 0, stops: ['marais-blanc'] });
   });
@@ -191,5 +191,16 @@ describe('le cap montre le chemin le moins cher, avec ses prix', () => {
     expect(cap.blockers[0]).toEqual({
       need: 'range', plane: 'martinet', price: 2600, works: [{ work: 'hangar', cost: 2000 }, { work: 'runway', cost: 900 }], total: 5500, stops: ['marais-blanc'],
     });
+  });
+
+  it("dit de bâtir la place d'abord : la carte d'un avion ne vient qu'une fois sa place libre", () => {
+    // Depuis le 26 décembre, le serveur ne tire plus d'avion à vendre pour un hangar plein.
+    expect(roomFirst(route(croisette).blockers)).toBe(true);
+    // Le hangar et le ponton prêts : la carte peut venir, rien à bâtir avant elle.
+    expect(roomFirst(route({ ...croisette, planes: [{ model: 'grive' }], zones: { hangar: 2, ponton: 2 } }).blockers)).toBe(false);
+    // Un Martinet déjà là, sans sa piste : aucun avion à acheter, donc aucune place à faire.
+    const cloue = route({ ...croisette, planes: [{ model: 'grive' }, { model: 'martinet' }], zones: { hangar: 2, ponton: 2 } }).blockers.filter((b) => b.need === 'range');
+    expect(cloue).toMatchObject([{ plane: null, works: [{ work: 'runway' }] }]);
+    expect(roomFirst(cloue)).toBe(false);
   });
 });

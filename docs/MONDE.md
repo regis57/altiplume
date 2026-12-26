@@ -374,6 +374,16 @@ sections.
   (Jusqu'au 12/10, aucune carte ne vendait le Héron ni une seconde Grive : la grande
   piste ne servait à rien.)
 
+**L'avion attend sa place** (règle du 26/12). Une carte d'avion ne se tire que si une
+place est libre pour lui : au hangar pour un avion de terre, au ponton pour un hydravion.
+Le premier jour, le hangar n'a qu'une place et la Grive l'occupe, la rive n'a pas de
+ponton : aucun avion à vendre ne passe. La place bâtie, les cartes viennent. Jusque-là,
+une carte d'avion tombait dans un hangar plein et prenait en main la place d'un contrat,
+pour rien. Une carte tirée avant que le hangar se remplisse reste en main : elle peut
+attendre un niveau de plus. Le cap dit donc le chantier d'abord, l'avion ensuite. Les
+autres conditions n'ont pas changé : la région de la carte est ouverte, et la piste n'est
+pas plus courte que d'un cran que celle qu'il demande.
+
 ## L'aérodrome
 
 Quatre zones à restaurer (le café et l'atelier de peinture viendront peut-être) :

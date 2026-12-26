@@ -16,19 +16,19 @@ describe('la simulation de l\'économie', () => {
     expect(a.avertissement).toMatch(/plafond/);
   });
 
-  it('fige trois joueurs neufs sur sept jours, une heure par jour (règles du 31 octobre 2026)', () => {
+  it('fige trois joueurs neufs sur sept jours, une heure par jour (règles du 26 décembre 2026)', () => {
     const r = simuler(court);
     expect(r.parJour).toEqual({
-      contratsTires: 1.71, recettesDesVols: 189.9, fraisDesContrats: 20, imprevusFrancs: 0.7, gainNetDesVols: 170,
-      imprevus: 1, attentesChoisies: 0.05, visitesSansDepart: 0, cartesPerduesMainPleine: 0,
+      contratsTires: 1.81, recettesDesVols: 190.4, fraisDesContrats: 21.1, imprevusFrancs: 0.2, gainNetDesVols: 169.2,
+      imprevus: 0.95, attentesChoisies: 0.14, visitesSansDepart: 0, cartesPerduesMainPleine: 0,
     });
     expect(r.contratsParRegionEtAvion).toEqual({
-      'brume / Grive': { parJour: 1.43, netMoyen: 88, allerRetourMin: 32, netParHeure: 164 },
-      'saline / Grive': { parJour: 0.14, netMoyen: 193, allerRetourMin: 88, netParHeure: 132 },
+      'brume / Grive': { parJour: 1.52, netMoyen: 86, allerRetourMin: 30, netParHeure: 172 },
+      'saline / Grive': { parJour: 0.14, netMoyen: 179, allerRetourMin: 88, netParHeure: 123 },
     });
     // La ligne régulière : 25 F moins l'avance (14 F, 13 F avec l'établi du hangar).
-    expect(r.ligneReguliere).toEqual({ parJour: 1.43, netMoyen: 12 });
-    expect(r.patrimoineMedian).toEqual({ jour7: 1552 });
+    expect(r.ligneReguliere).toEqual({ parJour: 1, netMoyen: 12 });
+    expect(r.patrimoineMedian).toEqual({ jour7: 1438 });
   });
 
   it('une autre graine, d\'autres joueurs', () => {

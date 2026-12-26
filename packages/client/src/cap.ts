@@ -182,7 +182,7 @@ function runwayFor(world: CapWorld, c: CapCompany, plane: Plane): WorkCost[] | n
  * Ce que l'aérodrome doit bâtir pour accueillir un avion de plus, et le faire décoller :
  * les règles d'achat (`playCard` : une place au hangar, ou au ponton pour un hydravion)
  * et de départ du serveur. `null` si aucune place ne viendra jamais (zone au dernier
- * niveau, et pleine : le serveur ne tire plus cette carte).
+ * niveau, et pleine : le serveur ne tirera plus cette carte).
  */
 function worksFor(world: CapWorld, c: CapCompany, fleet: Fleet, plane: Plane): WorkCost[] | null {
   const seaplane = plane.runway === 'water';
@@ -198,11 +198,12 @@ function worksFor(world: CapWorld, c: CapCompany, fleet: Fleet, plane: Plane): W
 /**
  * Les avions qu'une carte d'occasion peut apporter : la carte la moins chère de chaque
  * modèle, si sa région est ouverte. Les deux autres règles de tirage du serveur
- * (sim.ts, `drawCards`) sont déjà dans le chemin chiffré : pas d'avion sans place
- * possible (`worksFor` rend `null`) ; pas d'avion à deux crans de piste de plus que
- * l'aérodrome (`planeWithinReach`) — la carte du Héron ne sort pas sur le pré, mais son
- * chemin compte la piste roulée puis la grande, et elle vient une fois la piste roulée
- * bâtie. Le total est juste ; l'ordre, c'est la piste d'abord.
+ * (sim.ts, `drawCards`) sont déjà dans le chemin chiffré : pas d'avion sans place libre
+ * — son chemin compte la place à bâtir, et `worksFor` rend `null` si elle ne viendra
+ * jamais ; pas d'avion à deux crans de piste de plus que l'aérodrome
+ * (`planeWithinReach`) — la carte du Héron ne sort pas sur le pré, mais son chemin
+ * compte la piste roulée puis la grande, et elle vient une fois la piste roulée bâtie.
+ * Le total est juste ; l'ordre, c'est les chantiers d'abord (`roomFirst`).
  */
 function offers(world: CapWorld, c: CapCompany): Map<string, number> {
   const out = new Map<string, number>();
@@ -267,6 +268,15 @@ function routeCap(world: CapWorld, c: CapCompany, fleet: Fleet, region: CapWorld
     kind: 'route', region: region.id, requires: route.requires, cost: route.cost,
     hasPage, enough: c.stamps >= route.cost, toDeliver: toDeliver.map((d) => d.id), blockers, sourceOpen,
   };
+}
+
+/**
+ * Un des remèdes demande-t-il une place avant l'avion ? Depuis le 26 décembre, la carte
+ * d'un avion ne vient au tirage qu'une fois sa place libre (sim.ts, `drawCards`) : le cap
+ * dit de bâtir d'abord, sans quoi on attendrait une carte qui ne peut pas venir.
+ */
+export function roomFirst(blockers: readonly Blocker[]): boolean {
+  return blockers.some((b) => b.plane !== null && b.works.some((w) => w.work !== 'runway'));
 }
 
 /** La prochaine route, la plus proche ; ou l'album quand toutes sont ouvertes. */

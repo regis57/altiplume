@@ -114,8 +114,9 @@ try {
   assert(cap.includes('Prochaine route : Forêt de Cuivre') && cap.includes("La page « Toute la vallée » est dans l'album"),
     `le cap vise la route la plus proche (${cap})`);
 
-  // La Sterne passe avant le ponton : pas de place à quai, l'achat attend — et la carte
-  // dit qu'elle peut attendre dans la main, elle n'expire pas.
+  // Une carte de Sterne en main avant le ponton (tirée avant le 26 décembre : depuis, elle
+  // attend une place à quai) : l'achat attend — et la carte dit qu'elle peut attendre dans
+  // la main, elle n'expire pas.
   db.exec("INSERT OR IGNORE INTO company_hand (company_id, card, drawn_at) SELECT id, 'o-sterne', founded_at FROM companies");
   await page.reload();
   await page.waitForSelector('#aerodrome:not(.cache)');
@@ -175,7 +176,8 @@ try {
   await page.waitForSelector('#aerodrome:not(.cache)');
   const capPrix = (await page.textContent('#cap')).replace(/\s+/g, ' ');
   assert(capPrix.includes('Prochaine route : Archipel des Lanternes')
-    && capPrix.includes("Marais-Blanc : hors de portée de la flotte. Il y faut un avion qui porte plus loin (Pic P-1, 3 150 F d'occasion) et une place de plus au hangar (2 000 F) — 5 150 F en tout."),
+    && capPrix.includes("Marais-Blanc : hors de portée de la flotte. Il y faut une place de plus au hangar (2 000 F) et un avion qui porte plus loin (Pic P-1, 3 150 F d'occasion) — 5 150 F en tout.")
+    && capPrix.includes("La place d'abord : un avion ne passe dans les cartes qu'une fois sa place prête."),
     `le cap dit le Pic, ses prix et le total (${capPrix})`);
   assert(!capPrix.includes('Martinet') && !capPrix.includes('Longues routes'), `ni Martinet ni pilote à choisir (${capPrix})`);
 
@@ -185,7 +187,8 @@ try {
   await page.waitForSelector('#aerodrome:not(.cache)');
   assert((await page.textContent('#routes')).includes('Saltshore') && (await page.textContent('#routes')).includes('Route open'), 'routes en anglais');
   const capEn = (await page.textContent('#cap')).replace(/\s+/g, ' ');
-  assert(capEn.includes("Whitefen: beyond the fleet's range. That takes a longer-range plane (Woodpecker W-1, 3,150 F second-hand) and another hangar bay (2,000 F) — 5,150 F all told."),
+  assert(capEn.includes("Whitefen: beyond the fleet's range. That takes another hangar bay (2,000 F) and a longer-range plane (Woodpecker W-1, 3,150 F second-hand) — 5,150 F all told.")
+    && capEn.includes('Make room first: a plane only turns up in the cards once its place is ready.'),
     `le cap en anglais, ses prix et le total (${capEn})`);
   db.close();
   process.stdout.write('e2e saline : tout est passé.\n');
