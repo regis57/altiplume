@@ -27,8 +27,8 @@ async function company() {
   return { ...t, cookie, id };
 }
 
-describe('en fin de partie, plus d\'offre qui ne peut dire que « non »', () => {
-  it('hangar et ponton à leur dernier niveau et pleins, dix pilotes : aucune offre d\'avion ni de pilote', async () => {
+describe('plus d\'offre qui ne peut dire que « non »', () => {
+  it('en fin de partie, hangar et ponton à leur dernier niveau et pleins, dix pilotes : aucune offre d\'avion ni de pilote', async () => {
     const t = await company();
     for (const zone of ['hangar', 'ponton', 'runway']) t.ctx.db.prepare('INSERT OR REPLACE INTO company_zones (company_id, zone, level) VALUES (?, ?, 3)').run(t.id, zone);
     for (const model of ['heron', 'pic', 'sterne', 'goeland']) t.ctx.db.prepare('INSERT INTO company_planes (id, company_id, model, wear, acquired_at) VALUES (?, ?, ?, 0, 0)').run(`p-${model}`, t.id, model);
@@ -42,13 +42,34 @@ describe('en fin de partie, plus d\'offre qui ne peut dire que « non »', () =>
     await t.app.close();
   });
 
-  it('tant qu\'une place peut encore se gagner, les offres restent tirées', async () => {
+  it('le premier jour : une Grive, une place, pas de ponton — aucun avion à vendre, mais les pilotes viennent', async () => {
+    // Jusqu'au 26 décembre, la règle ne valait qu'au dernier niveau des zones : la carte d'une
+    // Grive ou d'une Sterne tombait dans un hangar plein, et y prenait la place d'un contrat.
     const t = await company();
     const fleet = companyFleet(t.ctx.db, t.id);
-    expect(fleet.noRoom).toEqual({ hangar: false, ponton: false });
+    expect(fleet.noRoom).toEqual({ hangar: true, ponton: true });
     expect(fleet.allPilotsHired).toBe(false);
     const drawn = everything({ ...fleet, home: 'medium' });
-    for (const id of ['o-grive', 'o-martinet', 'o-heron', 'o-pic', 'o-sterne', 'o-goeland', 'o-pilote']) expect(drawn, id).toContain(id);
+    for (const id of ['o-grive', 'o-martinet', 'o-heron', 'o-pic', 'o-sterne', 'o-goeland']) expect(drawn, id).not.toContain(id);
+    for (const id of ['o-pilote', 'o-pilote-iles', 'o-pilote-foret']) expect(drawn, id).toContain(id);
+    await t.app.close();
+  });
+
+  it('la place bâtie, son avion vient — chaque zone pour les siens — ; la place prise, il ne vient plus', async () => {
+    const t = await company();
+    const level = (zone: string, n: number) => t.ctx.db.prepare('INSERT OR REPLACE INTO company_zones (company_id, zone, level) VALUES (?, ?, ?)').run(t.id, zone, n);
+    const buy = (model: string) => t.ctx.db.prepare('INSERT INTO company_planes (id, company_id, model, wear, acquired_at) VALUES (?, ?, ?, 0, 0)').run(`p-${model}`, t.id, model);
+    const drawn = () => everything({ ...companyFleet(t.ctx.db, t.id), home: 'medium' });
+    const terre = ['o-grive', 'o-martinet', 'o-heron', 'o-pic']; const eau = ['o-sterne', 'o-goeland'];
+    level('hangar', 2);
+    for (const id of terre) expect(drawn(), id).toContain(id);
+    for (const id of eau) expect(drawn(), id).not.toContain(id);
+    level('ponton', 2);
+    for (const id of [...terre, ...eau]) expect(drawn(), id).toContain(id);
+    buy('pic'); buy('sterne');
+    for (const id of [...terre, ...eau]) expect(drawn(), id).not.toContain(id);
+    level('ponton', 3);
+    for (const id of eau) expect(drawn(), id).toContain(id);
     await t.app.close();
   });
 });

@@ -24,8 +24,8 @@ const RUNWAY_ORDER: Readonly<Record<string, number>> = { clearing: 0, short: 1, 
 export interface OfferWorld {
   readonly planes: readonly { readonly id: string; readonly runway: string }[];
   /** Les cartes du monde : on y reconnaît les cartes d'embauche (`offer.type === 'pilot'`). */
-  readonly cards: readonly { readonly id: string; readonly offer?: { readonly type: string } }[];
-  readonly zones: readonly { readonly id: string; readonly levels: readonly { readonly level: number; readonly name: string; readonly runway?: string; readonly planes?: number; readonly seaplanes?: number }[] }[];
+  readonly cards: readonly { readonly id: string; readonly offer?: { readonly type: string; readonly model?: string; readonly price?: number } }[];
+  readonly zones: readonly { readonly id: string; readonly levels: readonly { readonly level: number; readonly name: string; readonly cost?: number; readonly runway?: string; readonly planes?: number; readonly seaplanes?: number }[] }[];
 }
 
 export interface OfferCompany {
@@ -70,20 +70,38 @@ export function hireInHand(world: OfferWorld, c: OfferCompany): boolean {
 
 /**
  * Le palier du premier mois, au cap : tant que la compagnie n'a qu'un avion, le cap
- * propose le deuxième, et dit le pilote qu'il faudra pour le mener.
+ * propose le deuxième, dit la place qu'il lui faut d'abord, et le pilote pour le mener.
  *
+ * `room` : ce que coûte la place qui manque au hangar, 0 si elle est déjà là. Depuis le
+ * 26 décembre, la carte d'un avion ne vient au tirage qu'une fois sa place libre (sim.ts,
+ * `drawCards`) : la place se bâtit donc avant, et le cap le dit dans cet ordre. `price` :
+ * le prix de la Grive d'occasion, l'avion le moins cher du monde, qui décolle du pré.
+ *
+ * `pilot` :
  * - `'crew'` : un deuxième pilote est déjà engagé ;
  * - `'inHand'` : une carte d'embauche attend dans la main ;
  * - `'afterPurchase'` : le pilote se présentera au tirage qui suit l'achat (la carte de
- *   l'avion quitte la main à l'achat : il y aura une place) ;
- * - `null` : pas un seul avion, rien à proposer.
+ *   l'avion quitte la main à l'achat : il y aura une place).
+ *
+ * `null` : pas un seul avion, rien à proposer.
  */
-export type SecondPlaneHint = 'crew' | 'inHand' | 'afterPurchase' | null;
+export interface SecondPlaneHint {
+  readonly pilot: 'crew' | 'inHand' | 'afterPurchase';
+  readonly room: number;
+  readonly price: number;
+}
 
-export function secondPlaneHint(world: OfferWorld, c: OfferCompany): SecondPlaneHint {
+export function secondPlaneHint(world: OfferWorld, c: OfferCompany): SecondPlaneHint | null {
   if (c.planes.length !== 1) return null;
-  if (c.pilots.length > 1) return 'crew';
-  return hireInHand(world, c) ? 'inHand' : 'afterPurchase';
+  const owned = c.planes.filter((p) => world.planes.find((m) => m.id === p.model)?.runway !== 'water').length;
+  const levels = [...(world.zones.find((z) => z.id === 'hangar')?.levels ?? [])].sort((a, b) => a.level - b.level);
+  const here = c.zones['hangar'] ?? 1;
+  let room = 0;
+  if ((levels.find((l) => l.level === here)?.planes ?? 1) <= owned) {
+    for (const l of levels.filter((x) => x.level > here)) { room += l.cost ?? 0; if ((l.planes ?? 0) > owned) break; }
+  }
+  const price = world.cards.find((k) => k.offer?.type === 'plane' && k.offer.model === 'grive')?.offer?.price ?? 0;
+  return { pilot: c.pilots.length > 1 ? 'crew' : hireInHand(world, c) ? 'inHand' : 'afterPurchase', room, price };
 }
 
 export interface PlaneOffer {

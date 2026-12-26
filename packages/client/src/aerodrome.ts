@@ -7,7 +7,7 @@
  */
 import { formatDate, formatNumber, getLocale, placeAfter, plural, t, translatePage } from './i18n.ts';
 import { convoyState } from './convoi.ts';
-import { nextCap } from './cap.ts';
+import { nextCap, roomFirst } from './cap.ts';
 import { ablePlanes, bestFreeReach, crewEstimate, crewProblem, isResting, pickPlane, pilotFree, pilotReach } from './envoi.ts';
 import { foundingRefusal } from './fondation.ts';
 import { awaitedPilot, canAfford, planeOffer, secondPlaneHint, type AwaitedPilot } from './offre.ts';
@@ -327,9 +327,10 @@ function render(api: Api, setMessage: SetMessage, world: WorldView, c: CompanyVi
       for (const b of next.blockers) {
         const why = { range: 'goal.tooFar', water: 'goal.onWater', clearing: 'goal.inClearing', strip: 'goal.shortStrip' }[b.need];
         const plane = { range: 'goal.planeRange', water: 'goal.planeWater', clearing: 'goal.planeClearing', strip: 'goal.planeStrip' }[b.need];
+        // Les chantiers d'abord : la carte d'un avion ne vient qu'une fois sa place libre.
         const needs = [
-          ...(b.plane ? [t(plane).replace('{plane}', planeName(b.plane)).replace('{price}', formatNumber(b.price))] : []),
           ...b.works.map((w) => t({ hangar: 'goal.workHangar', pontoon: 'goal.workPontoon', runway: 'goal.workRunway' }[w.work]).replace('{cost}', formatNumber(w.cost))),
+          ...(b.plane ? [t(plane).replace('{plane}', planeName(b.plane)).replace('{price}', formatNumber(b.price))] : []),
         ];
         let text = t(why).replace('{list}', joinList(b.stops.map(stopName)));
         // Un seul prix se suffit ; deux ou plus, le total les additionne.
@@ -337,13 +338,19 @@ function render(api: Api, setMessage: SetMessage, world: WorldView, c: CompanyVi
         else if (needs.length > 1) text += ' ' + t('goal.takesTotal').replace('{needs}', joinList(needs)).replace('{total}', formatNumber(b.total));
         cap.append(el('p', 'aide', text));
       }
+      if (roomFirst(next.blockers)) cap.append(el('p', 'aide', t('goal.roomFirst')));
       if (next.hasPage && next.enough) cap.append(el('p', 'aide', t('goal.ready').replace('{button}', quote(t('game.openRoute')))));
       // Le palier du premier mois : tant qu'on n'a qu'un avion, le cap le dit — avec le
       // pilote qu'il faudra pour le mener (le choix se fait dans `offre.ts`).
       const hint = secondPlaneHint(world, c);
       if (hint) {
-        cap.append(el('p', 'aide', hint === 'crew' ? t('goal.secondPlaneCrew')
-          : `${t('goal.secondPlane')} ${t(hint === 'inHand' ? 'pilot.inHand' : 'goal.pilotAfterPurchase')}`));
+        const { room, price } = hint;
+        cap.append(el('p', 'aide', [
+          t(hint.pilot === 'crew' ? 'goal.secondPlaneCrew' : 'goal.secondPlane'),
+          room > 0 ? t('goal.secondPlaneRoom').replace('{cost}', formatNumber(room)).replace('{price}', formatNumber(price))
+            : t('goal.secondPlaneReady').replace('{price}', formatNumber(price)),
+          ...(hint.pilot === 'crew' ? [] : [t(hint.pilot === 'inHand' ? 'pilot.inHand' : 'goal.pilotAfterPurchase')]),
+        ].join(' ')));
       }
     } else {
       // Toutes les routes sont ouvertes : l'album devient le cap.
