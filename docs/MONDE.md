@@ -183,6 +183,10 @@ Marais-Blanc, ramené à deux sacs — étaient **impossibles à livrer** depuis
 la v0.2. Un test vérifie maintenant que chaque contrat ordinaire se livre avec un
 seul avion achetable, et chaque fret lourd avec deux.
 
+**Une soute rallongée change la donne** (26 décembre 2026) : montée à l'atelier, elle
+donne un sac de plus, et un fret lourd de trois sacs tient alors dans une seule Grive.
+Le tableau ci-dessus compte les avions sans leurs pièces.
+
 ## Les saisons — v0.3
 
 Les saisons suivent le calendrier, en temps universel : printemps le 20 mars, été
@@ -369,7 +373,7 @@ sections.
   la poste avance le salaire et l'entretien (carburant compris), rien n'est débité au
   départ, et le tarif moins l'avance est versé à l'arrivée — jamais moins que zéro. Avec
   Prosper et la Grive : 25 − 14 = 11 F nets par aller-retour ; 12 F (25 − 13) avec
-  l'établi du hangar, 13 F (25 − 12) avec l'atelier, qui baissent l'entretien (calculé le
+  l'établi du hangar, 13 F (25 − 12) avec le grand hangar, qui baissent l'entretien (calculé le
   31/10/2026 par le serveur, `planDispatch`). C'est le plancher du jeu, pas sa fortune.
 - **19 contrats** : une destination, un chargement, un nombre de sacs, une récompense,
   un délai souple (tenu → bonus ; dépassé → rien). Les lointains paient mieux ; chaque
@@ -409,25 +413,26 @@ pas plus courte que d'un cran que celle qu'il demande.
 
 ## L'aérodrome
 
-Cinq zones à restaurer :
+Six zones à restaurer :
 
 - **La piste** : pré fauché → piste roulée (900 F, le Martinet se pose) → grande piste
   (2 400 F, le Héron se pose).
 - **Le hangar** : porte de travers (1 avion) → porte neuve et établi (700 F, 2 avions,
-  entretien ÷ 1,25 et usure qui redescend × 1,25 plus vite) → atelier (1 400 F,
+  entretien ÷ 1,25 et usure qui redescend × 1,25 plus vite) → grand hangar (1 400 F,
   3 avions, ÷ 1,5 et × 1,5 ; 2 000 F jusqu'au 26 décembre 2026, trop cher au milieu du
-  jeu, quand le troisième avion attend) → toit relevé (2 800 F, 6 avions, le même
+  jeu, quand le troisième avion attend ; il s'appelait « Atelier » avant que l'atelier ait sa
+  propre zone) → toit relevé (2 800 F, 6 avions, le même
   entretien ; depuis le 26 décembre 2026). L'entretien du hangar vaut pour toute la flotte,
   hydravions compris. **On le voit grandir** : au
   premier niveau, de la rouille sur la tôle, la porte qui bâille et une planche qui
   manque ; au deuxième, un appentis contre le mur gauche, l'établi derrière la
-  fenêtre ; au troisième, un atelier à toit en dents de scie sur la droite, dont la
+  fenêtre ; au troisième, une aile à toit en dents de scie sur la droite, dont la
   cheminée fume ; au quatrième, le toit monte d'un étage, avec une rangée de vitres. La
   peinture du hangar repeint aussi les ajouts. Trois avions se voient sur le terrain ; les
   autres dorment à l'intérieur, et sortent quand une place se vide.
 - **Céder un avion** (26 décembre 2026) : il part vers un autre aérodrome contre la moitié
-  de son prix neuf, et sa place se libère, au hangar ou au ponton. Toujours moins que sa
-  carte d'occasion : on ne gagne rien à acheter pour céder. Le jeu garde un avion capable
+  de son prix neuf, pièces de l'atelier comprises, et sa place se libère, au hangar ou au ponton. Toujours moins que sa
+  carte d'occasion et ses pièces : on ne gagne rien à acheter pour céder. Le jeu garde un avion capable
   de faire la ligne régulière, et un avion en vol ne se cède pas.
 - **Le ponton** (v0.2) : la rive nue → ponton sur la rivière (1 500 F, un hydravion
   s'amarre) → double ponton et lanterne (2 800 F, deux hydravions : le second au
@@ -445,6 +450,35 @@ Cinq zones à restaurer :
   chaque jour : le café console ceux qui rentrent, il ne réclame pas de visite. Dans la
   scène, il est à gauche de la tour ; ses fenêtres s'allument le soir, et la salle du
   soir tend une guirlande jusqu'aux tables. Les tables, elles, restent une décoration.
+- **L'atelier** (26 décembre 2026) : une caisse à outils sous une bâche → la remise du
+  mécano (1 200 F : moteurs, réservoirs d'aile, et remise en état tout de suite) → le banc
+  d'essai (2 600 F : soutes rallongées et tableaux de bord en plus). Dans la scène, il est
+  entre le pigeonnier et le hangar ; sur le banc, une hélice tourne sans avion autour. Ce
+  qu'on y fait est à la section suivante.
+
+**À l'atelier.** Quatre pièces, une fois chacune par avion, montées au sol et pour
+toujours. Leur prix est une part du prix neuf de l'avion, arrondie à dix francs :
+
+| Pièce | Effet | Part du prix | Pour la Grive | Pour le Goéland | Niveau |
+|---|---|---|---|---|---|
+| **Un moteur réalésé** (*A rebored engine*) | vitesse × 1,1 | 15 % | 270 F | 1 170 F | remise |
+| **Un réservoir d'aile** (*A wing tank*) | portée × 1,2 | 25 % | 450 F | 1 950 F | remise |
+| **Une soute rallongée** (*A longer hold*) | un sac de plus | 35 % | 630 F | 2 730 F | banc d'essai |
+| **Un tableau de bord** (*An instrument panel*) | incidents × 0,75 ; brume et vent de mer retardent deux fois moins souvent | 10 % | 180 F | 780 F | banc d'essai |
+
+Ce que cela ouvre, compté sur le monde chargé : avec un réservoir, la Grive atteint
+Marais-Blanc et Les Scieries, la Sterne Grand-Récif et Sainte-Lueur. Avec une soute
+rallongée, la Grive et le Pic portent seuls les fret lourds de trois sacs, et le Héron la
+chaudière de la Combe ; la cloche de Sainte-Lueur demande toujours un convoi. La carte dit
+alors « un de vos avions suffit ». Dans un convoi, la brume et le vent de mer comptent les
+instruments de l'avion de tête ; chaque avion garde les siens pour ses incidents. La
+fiche « Le cap » compte aussi le réservoir : pour Marais-Blanc, l'atelier et un réservoir
+pour la Grive (1 650 F) coûtent moins que le Pic et sa place.
+
+**Remettre en état**, dès la remise du mécano : un franc par point d'usure, tout de suite,
+avion au sol. On paie l'usure du moment, jamais plus que celle affichée. Le temps fait la
+même chose pour rien (dix points par heure) : c'est une aide pour qui veut repartir avec un
+avion neuf, pas un passage obligé.
 
 **Les avions sont sur le terrain.** Chaque avion au repos a sa place et son dessin :
 la Grive en biplan, le Martinet en monoplan rouge, le Héron en trimoteur de tôle
@@ -465,7 +499,9 @@ au pied du pommier.
   Martinet demande la piste roulée, le Héron la grande piste ; l'hydravion part de la
   rivière), un pilote libre et pas trop fatigué, et de quoi payer le départ (salaire du
   pilote + entretien de l'avion, moins avec « Économe », divisé par 1,25 avec l'établi
-  et par 1,5 avec l'atelier) — sauf sur la ligne régulière, où la poste avance tout.
+  et par 1,5 avec le grand hangar) — sauf sur la ligne régulière, où la poste avance tout.
+- **Les chiffres d'un avion** sont ceux de son modèle, avec ses pièces (voir *À l'atelier*) :
+  portée, sacs, vitesse et incidents.
 - **Durée** = distance ÷ vitesse (× « Tête brûlée »). L'aller livre ; le retour dure
   autant ; avion et pilote sont occupés jusqu'au retour.
 - **Aléas**, tirés d'une graine par joueur et par vol, donc rejouables : un incident
@@ -494,9 +530,9 @@ au pied du pommier.
   incident (× 1,2 avec « Tête brûlée », × 0,75 avec « Mains d'or »), et certains
   imprévus l'usent au sol ; à 100, sa fiabilité perd un quart. **En l'air, rien ne se
   répare ; au sol, l'usure redescend de dix points par heure**, × 1,25 avec l'établi
-  et × 1,5 avec l'atelier, jamais sous zéro (règle du 18/10 ; avant, elle ne
+  et × 1,5 avec le grand hangar, jamais sous zéro (règle du 18/10 ; avant, elle ne
   redescendait jamais). Un avion usé jusqu'à 100 est remis à neuf en dix heures, en six
-  heures quarante à l'atelier. L'écran affiche l'usure à jour à chaque visite.
+  heures quarante au grand hangar, et tout de suite à l'atelier, contre des francs. L'écran affiche l'usure à jour à chaque visite.
 - **Cartes** : quatre par jour de jeu (minuit UTC), dans la place qui reste d'une main
   de sept. Les jours d'absence tirent aussi les leurs, au retour, du plus ancien au
   plus récent (le serveur ne remonte que deux jours : 4 + 4 remplissent une main
@@ -516,7 +552,8 @@ route de la Côte, une par escale, Sur l'eau, Toute la Côte. Huit pour l'Archip
 route des îles, une par île, Tout l'Archipel. Neuf pour la forêt : La route de la
 forêt, une par escale, Dans la clairière, Toute la forêt. Trois pour le fret lourd :
 Le premier convoi, La coulée, La cloche de Sainte-Lueur. Cinq pour l'année : une par
-saison, et Une année. Deux pour le café : Une soirée au café, La grande tablée. Une collection, pas un classement.
+saison, et Une année. Deux pour le café : Une soirée au café, La grande tablée.
+Une pour l'atelier : Première pièce. Une collection, pas un classement.
 
 **Ce que vaut une page.** Chaque page vaut **un cachet** ; une première livraison
 lointaine en vaut deux ou trois (chaque région le précise plus haut). Les cachets ne se
@@ -524,7 +561,7 @@ dépensent qu'à ouvrir une route, et une route demande deux choses : son prix e
 cachets, et la page « toute la région » de la précédente. Une route fermée dit les
 deux, chacune avec son état, et nomme les escales qui restent à livrer. Dans l'album,
 chaque page porte sa valeur en coin (+1, +2, +3), et l'album affiche la somme : « 10
-pages sur 48 · 13 cachets gagnés ».
+pages sur 49 · 13 cachets gagnés ».
 
 ## Ce qui viendra (prévu, pas encore écrit)
 

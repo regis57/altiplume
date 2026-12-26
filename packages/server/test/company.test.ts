@@ -48,7 +48,7 @@ describe('la compagnie', () => {
     expect(c.pilots[0]).toMatchObject({ pilot: 'prosper', affinity: 0, morale: 10, fatigue: 0, busyUntil: null });
     expect(c.hand).toHaveLength(4);
     expect(c.flights).toEqual([]);
-    expect(c.zones).toEqual({ runway: 1, hangar: 1, ponton: 1, tour: 1, cafe: 1 });
+    expect(c.zones).toEqual({ runway: 1, hangar: 1, ponton: 1, tour: 1, cafe: 1, atelier: 1 });
     expect(c.regions).toEqual(['brume']);
     expect(c.decorations).toEqual([]);
     expect(c.album.map((s: { id: string }) => s.id)).toEqual(['s-fondation']);
@@ -136,7 +136,7 @@ describe('la compagnie', () => {
     expect(data.game.pilots[0].pilot).toBe('prosper');
     expect(data.events.map((e: { event: string }) => e.event)).toContain('company.founded');
     expect((await t.json('DELETE', '/v1/account', { confirmNickname: 'Régis' }, t.cookie)).statusCode).toBe(204);
-    for (const table of ['companies', 'company_planes', 'company_pilots', 'company_zones', 'company_stamps', 'company_evenings']) {
+    for (const table of ['companies', 'company_planes', 'company_pilots', 'company_zones', 'company_stamps', 'company_evenings', 'company_plane_parts']) {
       expect((t.ctx.db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get() as { n: number }).n, table).toBe(0);
     }
     await t.app.close();

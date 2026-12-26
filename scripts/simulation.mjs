@@ -4,7 +4,8 @@
  * les chiffres de l'économie (Conception, § 4.5) se rejouent.
  *
  *   npm run simulation -- --profil une-heure --scenario neuf --joueurs 60 --jours 45
- *   npm run simulation -- --liste            (les profils, scénarios et politiques)
+ *   npm run simulation -- --scenario grive-pic --pieces moteur,soute     (les pièces de l'atelier)
+ *   npm run simulation -- --liste            (les profils, scénarios, politiques et pièces)
  *
  * Le tableau du § 4.4 (le hangar attend son pilote) a été mesuré avant que chaque
  * contrat paie un quart de plus, avec l'outil de l'étude du 31 octobre 2026 dont
@@ -44,10 +45,14 @@
  * flotte donnée sur les routes données (voir `--liste`).
  *
  * Les politiques : `glouton` (ci-dessus, par défaut) ; `vise-le-pic` (ouvre la Forêt
- * d'abord, garde en main la carte du Pic tant qu'elle est trop chère, et bâtit l'atelier
+ * d'abord, garde en main la carte du Pic tant qu'elle est trop chère, et bâtit le grand hangar
  * dès qu'il peut le payer quand le hangar est plein : sans place libre, la carte du Pic ne
  * vient pas ; la dernière place reste pour lui) ; `vise-le-pic-sans-grive` (la même, sans deuxième
  * Grive).
+ *
+ * Les pièces de l'atelier (26 décembre 2026) : le robot n'en achète pas et ne répare rien.
+ * `--pieces` les monte sur tous les avions du premier jour d'une flotte figée, sans les
+ * compter dans la caisse : l'écart avec la même flotte sans pièces dit ce qu'elles rapportent.
  *
  * Le résultat est un JSON en français, sur la sortie standard. « Médiane » compte tous
  * les joueurs : celui qui n'atteint pas un jalon dans la durée compte parmi les plus
@@ -68,6 +73,7 @@ import {
 } from '../packages/server/src/game/sim.ts';
 import { WORLD, cardRegion, findCard, regionDestinations, findDestination, findPlane } from '../packages/server/src/world/index.ts';
 import { makeRng, deriveSeed } from '../packages/server/src/sim/rng.ts';
+import { findPart, PARTS } from '../packages/server/src/world/pieces.ts';
 import { gameDayIndex } from '../packages/server/src/sim/day.ts';
 import { seasonOf } from '../packages/server/src/sim/saison.ts';
 
@@ -105,7 +111,7 @@ export const PROFILS = {
 
 export const POLITIQUES = {
   glouton: { nom: 'achète tout avion payable, embauche chaque pilote', viser: null, grive: true },
-  'vise-le-pic': { nom: 'ouvre la Forêt d\'abord, garde la carte du Pic et bâtit l\'atelier pour lui', viser: 'pic', grive: true, routes: ['cuivre'] },
+  'vise-le-pic': { nom: 'ouvre la Forêt d\'abord, garde la carte du Pic et bâtit le grand hangar pour lui', viser: 'pic', grive: true, routes: ['cuivre'] },
   'vise-le-pic-sans-grive': { nom: 'ouvre la Forêt d\'abord, garde la carte du Pic, ne prend pas de deuxième Grive', viser: 'pic', grive: false, routes: ['cuivre'] },
 };
 
@@ -146,11 +152,14 @@ function fleetKey(models, pilots) {
   return `${planes}, ${pilots} pilote${pilots > 1 ? 's' : ''}`;
 }
 
-function setUp(db, id, scen, t0) {
+function setUp(db, id, scen, t0, pieces = []) {
   if (!scen.avions) return;
   const models = db.prepare('SELECT id, model FROM company_planes WHERE company_id = ?').all(id);
   for (const [k, m] of scen.avions.slice(models.length).entries()) {
     db.prepare('INSERT INTO company_planes (id, company_id, model, wear, wear_at, acquired_at) VALUES (?, ?, ?, 0, ?, ?)').run(`avion-${k + 2}-${m}`, id, m, t0, t0);
+  }
+  for (const { id: plane } of db.prepare('SELECT id FROM company_planes WHERE company_id = ?').all(id)) {
+    for (const part of pieces) db.prepare('INSERT INTO company_plane_parts (plane_id, part, fitted_at) VALUES (?, ?, ?)').run(plane, part, t0);
   }
   const hired = db.prepare('SELECT COUNT(*) AS n FROM company_pilots WHERE company_id = ?').get(id).n;
   for (const p of WORLD.pilots.slice(hired, scen.pilotes)) {
@@ -178,11 +187,11 @@ function playOne(n, o) {
   foundCompany(db, playerId, 'Simulation', t0);
   const co = () => findCompanyByPlayer(db, playerId);
   const id = co().id;
-  setUp(db, id, o.scen, t0);
+  setUp(db, id, o.scen, t0, o.pieces);
   const frozen = o.scen.figee === true;
   const pol = o.pol;
   const r = {
-    jalons: { deuxiemeAvion: null, deuxiemePilote: null, deuxEquipages: null, hangar2: null, atelier: null, pic: null, valleeLivree: null, routeCote: null, routeForet: null },
+    jalons: { deuxiemeAvion: null, deuxiemePilote: null, deuxEquipages: null, hangar2: null, hangar3: null, pic: null, valleeLivree: null, routeCote: null, routeForet: null },
     idlePlaneDays: 0, contractsDrawn: 0, lostToFullHand: 0, lostPilotCards: 0, drawMismatch: 0,
     earned: 0, events: 0, eventsWaited: 0, eventFrancs: 0, visits: 0, visitsNoDispatch: 0,
     wealthAt: {}, byFleet: {},
@@ -194,7 +203,7 @@ function playOne(n, o) {
   const arrivedSum = () => Number(db.prepare("SELECT COALESCE(SUM(francs),0) AS s FROM ledger WHERE company_id = ? AND kind = 'flight.arrived'").get(id).s);
   const lastDrawDay = () => Number(db.prepare('SELECT last_draw_day AS d FROM companies WHERE id = ?').get(id).d);
   // Le patrimoine : la caisse, plus ce qui a été bâti et acheté. Sa variation d'un jour à l'autre est le gain net du jour.
-  const wealth = () => co().francs + Number(db.prepare("SELECT COALESCE(-SUM(francs),0) AS s FROM ledger WHERE company_id = ? AND kind IN ('purchase.plane','build.zone','build.decoration')").get(id).s);
+  const wealth = () => co().francs + Number(db.prepare("SELECT COALESCE(-SUM(francs),0) AS s FROM ledger WHERE company_id = ? AND kind IN ('purchase.plane','build.zone','build.decoration','build.part')").get(id).s);
   const skipRng = makeRng(deriveSeed(playerId, 0, 'simulation:absences'));
   const planned = new Map();
 
@@ -368,7 +377,7 @@ function playOne(n, o) {
     if (planes >= 2 && pilots >= 2) j.deuxEquipages ??= d;
     if (planes > pilots) r.idlePlaneDays += 1;
     if (zoneLevel('hangar') >= 2) j.hangar2 ??= d;
-    if (zoneLevel('hangar') >= 3) j.atelier ??= d;
+    if (zoneLevel('hangar') >= 3) j.hangar3 ??= d;
     if (models().includes('pic')) j.pic ??= d;
     if (hasStamp('s-vallee')) j.valleeLivree ??= d;
     if (unlockedRegions(db, id).includes('saline')) j.routeCote ??= d;
@@ -399,6 +408,10 @@ export function simuler(options = {}) {
   if (!profil) throw new OptionInvalide(`profil inconnu : ${options.profil}`);
   if (!scen) throw new OptionInvalide(`scénario inconnu : ${options.scenario}`);
   if (!pol) throw new OptionInvalide(`politique inconnue : ${options.politique}`);
+  const pieces = options.pieces ?? [];
+  const inconnue = pieces.find((p) => !findPart(p));
+  if (inconnue !== undefined) throw new OptionInvalide(`pièce inconnue : ${inconnue}`);
+  if (pieces.length > 0 && !scen.figee) throw new OptionInvalide('--pieces ne se lit que sur une flotte figée');
   const entier = (nom, v, defaut) => {
     const x = v ?? defaut;
     if (!Number.isInteger(x) || x < 1) throw new OptionInvalide(`${nom} : un nombre entier, au moins 1 (reçu : ${v})`);
@@ -412,7 +425,7 @@ export function simuler(options = {}) {
   }
   const o = {
     profil, scen, pol, jeu: { ligne: 'toujours', choix: 'meilleur', ...(profil.jeu ?? {}) },
-    joueurs: entier('joueurs', options.joueurs, 60), jours: entier('jours', options.jours, 45), graine: options.graine ?? 'joueur', debut,
+    joueurs: entier('joueurs', options.joueurs, 60), jours: entier('jours', options.jours, 45), graine: options.graine ?? 'joueur', debut, pieces: [...new Set(pieces)],
   };
   const runs = Array.from({ length: o.joueurs }, (_, n) => playOne(n, o));
   const N = o.joueurs, D = o.jours;
@@ -438,6 +451,7 @@ export function simuler(options = {}) {
     profil: `${options.profil ?? 'une-heure'} : ${profil.nom}`,
     scenario: `${options.scenario ?? 'neuf'} : ${scen.nom}`,
     politique: `${options.politique ?? 'glouton'} : ${pol.nom}`,
+    ...(o.pieces.length ? { pieces: o.pieces } : {}),
     joueurs: N, jours: D, graine: o.graine, debut: new Date(o.debut).toISOString().slice(0, 10),
     avertissement: 'Le robot joue sans se tromper : ses chiffres sont un plafond, pas ceux d\'un joueur.',
     jalons: Object.fromEntries(Object.keys(runs[0]?.jalons ?? {}).map((k) => [k, milestone(k)])),
@@ -475,24 +489,24 @@ function main() {
     const { values } = parseArgs({
       options: {
         profil: { type: 'string', default: 'une-heure' }, scenario: { type: 'string', default: 'neuf' },
-        politique: { type: 'string', default: 'glouton' }, joueurs: { type: 'string', default: '60' },
+        politique: { type: 'string', default: 'glouton' }, pieces: { type: 'string', default: '' }, joueurs: { type: 'string', default: '60' },
         jours: { type: 'string', default: '45' }, graine: { type: 'string', default: 'joueur' },
         debut: { type: 'string', default: '2026-11-02' }, liste: { type: 'boolean', default: false },
       },
     });
     if (values.liste) {
       const line = (o) => Object.entries(o).map(([k, v]) => `  ${k.padEnd(26)}${v.nom}`).join('\n');
-      process.stdout.write(`Profils :\n${line(PROFILS)}\nScénarios :\n${line(SCENARIOS)}\nPolitiques :\n${line(POLITIQUES)}\n`);
+      process.stdout.write(`Profils :\n${line(PROFILS)}\nScénarios :\n${line(SCENARIOS)}\nPolitiques :\n${line(POLITIQUES)}\nPièces (flottes figées) :\n${line(Object.fromEntries(PARTS.map((p) => [p.id, { nom: p.name.fr.toLowerCase() }])))}\n`);
       return;
     }
     const nombre = (v) => (/^\d+$/.test(v) ? Number(v) : v);
     out = simuler({
-      profil: values.profil, scenario: values.scenario, politique: values.politique,
+      profil: values.profil, scenario: values.scenario, politique: values.politique, pieces: values.pieces.split(',').map((x) => x.trim()).filter(Boolean),
       joueurs: nombre(values.joueurs), jours: nombre(values.jours), graine: values.graine, debut: values.debut,
     });
   } catch (e) {
     if (!(e instanceof OptionInvalide) && !String(e?.code).startsWith('ERR_PARSE_ARGS')) throw e;
-    process.stderr.write(`${e.message}\n(npm run simulation -- --liste donne les profils, scénarios et politiques.)\n`);
+    process.stderr.write(`${e.message}\n(npm run simulation -- --liste donne les profils, scénarios, politiques et pièces.)\n`);
     process.exitCode = 2;
     return;
   }

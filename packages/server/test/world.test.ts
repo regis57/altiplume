@@ -318,10 +318,12 @@ describe('le monde — intégrité', () => {
       regions: w.regions.map((r) => ({ id: r.id, page: r.page, ...(r.route ? { route: r.route } : {}) })),
       destinations: w.destinations.map((d) => ({ id: d.id, region: d.region, distance: d.distance, runway: d.runway })),
       // Sans le prix de catalogue : personne ne le paie. Un avion s'achète par sa carte (ci-dessous).
-      planes: w.planes.map((p) => ({ id: p.id, range: p.range, runway: p.runway, capacity: p.capacity, speed: p.speed, upkeep: p.upkeep })),
+      planes: w.planes.map((p) => ({ id: p.id, range: p.range, runway: p.runway, capacity: p.capacity, speed: p.speed, upkeep: p.upkeep, parts: p.parts })),
+      // Le réservoir de l'atelier : le cap compte la portée qu'il donne.
+      parts: w.parts.map((p) => ({ id: p.id, ...(p.range !== undefined ? { range: p.range } : {}) })),
       pilots: w.pilots.map((p) => ({ id: p.id, traits: p.traits, wage: p.wage })),
       traits: w.traits.map((t) => ({ id: t.id, ...(t.range ? { range: t.range } : {}), ...(t.speed ? { speed: t.speed } : {}), ...(t.fuel ? { fuel: t.fuel } : {}) })),
-      zones: w.zones.map((z) => ({ id: z.id, levels: z.levels.map((l) => ({ level: l.level, cost: l.cost, ...(l.runway ? { runway: l.runway } : {}), ...(l.planes !== undefined ? { planes: l.planes } : {}), ...(l.seaplanes !== undefined ? { seaplanes: l.seaplanes } : {}), ...(l.maintenance !== undefined ? { maintenance: l.maintenance } : {}) })) })),
+      zones: w.zones.map((z) => ({ id: z.id, levels: z.levels.map((l) => ({ level: l.level, cost: l.cost, ...(l.runway ? { runway: l.runway } : {}), ...(l.planes !== undefined ? { planes: l.planes } : {}), ...(l.seaplanes !== undefined ? { seaplanes: l.seaplanes } : {}), ...(l.maintenance !== undefined ? { maintenance: l.maintenance } : {}), ...(l.parts ? { parts: l.parts } : {}) })) })),
       // Les avions d'occasion, tels que le navigateur les reçoit : le prix de la carte, et la
       // région qui la fait venir au tirage. Le cap y lit le remède le moins cher.
       cards: w.cards.flatMap((c) => (c.kind === 'opportunity' && 'offer' in c && c.offer.type === 'plane'

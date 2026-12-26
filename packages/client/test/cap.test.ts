@@ -6,7 +6,12 @@ import { nextCap, roomFirst, type CapCompany, type CapWorld, type RouteCap } fro
  * Le monde tel que le cap le voit, copié du vrai : `packages/server/test/world.test.ts`
  * vérifie qu'il n'a pas bougé (et sait le réécrire). Les chiffres sont donc ceux du jeu.
  */
-const world = JSON.parse(readFileSync(new URL('./monde-du-cap.json', import.meta.url), 'utf8')) as CapWorld;
+const monde = JSON.parse(readFileSync(new URL('./monde-du-cap.json', import.meta.url), 'utf8')) as CapWorld;
+/**
+ * Le même monde, sans le réservoir d'aile : les cas d'avant l'atelier (26 décembre) disent
+ * quel avion coûte le moins cher en tout. Le réservoir a ses propres cas, à la fin.
+ */
+const world: CapWorld = { ...monde, parts: [] };
 
 const VALLEE = ['s-pont-de-brume', 's-les-tilleuls', 's-moulin-gris', 's-haut-ferrand', 's-lanterne-du-val', 's-combe-aux-rosees'];
 const pages = (...ids: string[]) => ids.map((id) => ({ id }));
@@ -75,8 +80,8 @@ describe('le cap dit ce qui manque à la flotte', () => {
       // 9,6 lieues sur piste moyenne, la Grive en porte 8. Le Pic (3 150 F d'occasion, il
       // décolle du pré) et la deuxième place au hangar (700 F) : 3 850 F. Le Martinet
       // demanderait en plus la piste roulée : 2 600 + 700 + 900 = 4 200 F.
-      { need: 'range', plane: 'pic', price: 3150, works: [{ work: 'hangar', cost: 700 }], total: 3850, stops: ['marais-blanc'] },
-      { need: 'water', plane: 'sterne', price: 3850, works: [{ work: 'pontoon', cost: 1500 }], total: 5350, stops: ['anse-aux-goemons', 'phare-de-brisant', 'ile-sainte-ambre'] },
+      { need: 'range', plane: 'pic', price: 3150, works: [{ work: 'hangar', cost: 700 }], tank: null, total: 3850, stops: ['marais-blanc'] },
+      { need: 'water', plane: 'sterne', price: 3850, works: [{ work: 'pontoon', cost: 1500 }], tank: null, total: 5350, stops: ['anse-aux-goemons', 'phare-de-brisant', 'ile-sainte-ambre'] },
     ]);
   });
 
@@ -100,14 +105,14 @@ describe('le cap dit ce qui manque à la flotte', () => {
     expect(cap.region).toBe('essai');
     const far = cap.blockers.find((b) => b.need === 'range')!;
     // Le Goéland (6 600 F d'occasion) et le double ponton (2 800 F).
-    expect(far).toMatchObject({ plane: 'goeland', price: 6600, works: [{ work: 'pontoon', cost: 2800 }], total: 9400 });
+    expect(far).toMatchObject({ plane: 'goeland', price: 6600, works: [{ work: 'pontoon', cost: 2800 }], tank: null, total: 9400 });
     expect(far.stops).toEqual(['grand-recif', 'sainte-lueur', 'le-rocher-noir', 'anse-des-lanternes', 'ile-du-bout']);
   });
 
   it("les clairières et Les Scieries demandent le Pic", () => {
     const w: CapWorld = { ...world, regions: [...world.regions, { id: 'essai', page: 's-essai', route: { requires: 's-foret', cost: 1 } }] };
     const cap = route({ ...apresForet, regions: ['brume', 'saline', 'cuivre', 'archipel'] }, w);
-    const pic = { plane: 'pic', price: 3150, works: [{ work: 'hangar', cost: 700 }], total: 3850 };
+    const pic = { plane: 'pic', price: 3150, works: [{ work: 'hangar', cost: 700 }], tank: null, total: 3850 };
     expect(cap.blockers).toEqual([
       // 9 lieues, piste courte : le Martinet ne s'y pose pas ; le Pic, si.
       { need: 'range', ...pic, stops: ['les-scieries'] },
@@ -121,7 +126,7 @@ describe('le cap dit ce qui manque à la flotte', () => {
     // cap comptait pourtant Marais-Blanc comme livrable, sans rien dire.
     // La piste roulée (900 F) coûte moins que le Pic et l'atelier (3 150 + 1 400 F).
     const cap = route({ ...apresForet, planes: [{ model: 'grive' }, { model: 'martinet' }], zones: { hangar: 2 } });
-    expect(cap.blockers[0]).toEqual({ need: 'range', plane: null, price: 0, works: [{ work: 'runway', cost: 900 }], total: 900, stops: ['marais-blanc'] });
+    expect(cap.blockers[0]).toEqual({ need: 'range', plane: null, price: 0, works: [{ work: 'runway', cost: 900 }], tank: null, total: 900, stops: ['marais-blanc'] });
     // La piste roulée : le Martinet décolle, Marais-Blanc n'est plus un obstacle.
     const roulee = route({ ...apresForet, planes: [{ model: 'grive' }, { model: 'martinet' }], zones: { hangar: 2, runway: 2 } });
     expect(roulee.blockers.flatMap((b) => b.stops)).not.toContain('marais-blanc');
@@ -131,7 +136,7 @@ describe('le cap dit ce qui manque à la flotte', () => {
     // Un Héron seul (grande piste) : seule la Combe-aux-Rosées, en piste longue, l'accueille.
     const cap = route({ ...debut, planes: [{ model: 'heron' }], zones: { runway: 3 } });
     expect(cap.blockers).toEqual([
-      { need: 'strip', plane: 'grive', price: 1500, works: [{ work: 'hangar', cost: 700 }], total: 2200, stops: ['pont-de-brume', 'les-tilleuls', 'moulin-gris', 'haut-ferrand', 'lanterne-du-val'] },
+      { need: 'strip', plane: 'grive', price: 1500, works: [{ work: 'hangar', cost: 700 }], tank: null, total: 2200, stops: ['pont-de-brume', 'les-tilleuls', 'moulin-gris', 'haut-ferrand', 'lanterne-du-val'] },
     ]);
   });
 
@@ -144,7 +149,7 @@ describe('le cap dit ce qui manque à la flotte', () => {
     const w: CapWorld = { ...world, destinations: [...world.destinations, { id: 'essai-loin', region: 'saline', distance: 15, runway: 'long' }] };
     const loin = route(apresForet, w).blockers.find((b) => b.stops.includes('essai-loin'));
     expect(loin).toEqual({
-      need: 'range', plane: 'heron', price: 5600, works: [{ work: 'hangar', cost: 700 }, { work: 'runway', cost: 3300 }], total: 9600, stops: ['essai-loin'],
+      need: 'range', plane: 'heron', price: 5600, works: [{ work: 'hangar', cost: 700 }, { work: 'runway', cost: 3300 }], tank: null, total: 9600, stops: ['essai-loin'],
     });
   });
 
@@ -153,12 +158,12 @@ describe('le cap dit ce qui manque à la flotte', () => {
   it("trois Grives au troisième niveau : le hangar peut encore grandir, le cap dit à quel prix", () => {
     // Jusqu'au 26 décembre, il s'arrêtait là : le cap ne promettait plus rien, et la région restait fermée.
     const cap = route({ ...apresForet, planes: grives(3), zones: { hangar: 3 } });
-    expect(cap.blockers[0]).toEqual({ need: 'range', plane: 'pic', price: 3150, works: [{ work: 'hangar', cost: 2800 }], total: 5950, stops: ['marais-blanc'] });
+    expect(cap.blockers[0]).toEqual({ need: 'range', plane: 'pic', price: 3150, works: [{ work: 'hangar', cost: 2800 }], tank: null, total: 5950, stops: ['marais-blanc'] });
   });
 
   it("un hangar à son dernier niveau, et plein : il n'y a plus rien à bâtir, le cap dit de céder un avion", () => {
     const cap = route({ ...apresForet, planes: grives(6), zones: { hangar: 4 } });
-    expect(cap.blockers[0]).toEqual({ need: 'range', plane: 'pic', price: 3150, works: [{ work: 'cede', cost: 0 }], total: 3150, stops: ['marais-blanc'] });
+    expect(cap.blockers[0]).toEqual({ need: 'range', plane: 'pic', price: 3150, works: [{ work: 'cede', cost: 0 }], tank: null, total: 3150, stops: ['marais-blanc'] });
     // La carte de l'avion ne vient qu'une fois sa place libre : le cap le rappelle aussi dans ce cas.
     expect(roomFirst(cap.blockers)).toBe(true);
   });
@@ -187,8 +192,8 @@ describe('le cap montre le chemin le moins cher, avec ses prix', () => {
     const cap = route(croisette);
     expect(cap.region).toBe('archipel');
     expect(cap.blockers).toEqual([
-      { need: 'range', plane: 'pic', price: 3150, works: [{ work: 'hangar', cost: 1400 }], total: 4550, stops: ['marais-blanc'] },
-      { need: 'water', plane: 'sterne', price: 3850, works: [{ work: 'pontoon', cost: 1500 }], total: 5350, stops: ['anse-aux-goemons', 'phare-de-brisant', 'ile-sainte-ambre'] },
+      { need: 'range', plane: 'pic', price: 3150, works: [{ work: 'hangar', cost: 1400 }], tank: null, total: 4550, stops: ['marais-blanc'] },
+      { need: 'water', plane: 'sterne', price: 3850, works: [{ work: 'pontoon', cost: 1500 }], tank: null, total: 5350, stops: ['anse-aux-goemons', 'phare-de-brisant', 'ile-sainte-ambre'] },
     ]);
   });
 
@@ -198,7 +203,7 @@ describe('le cap montre le chemin le moins cher, avec ses prix', () => {
     const w: CapWorld = { ...world, regions: world.regions.filter((r) => r.id !== 'cuivre') };
     const cap = route({ ...croisette, regions: ['brume', 'saline'], album: pages(...VALLEE, 's-vallee', 's-route-saline', 's-port-sel', 's-les-oeillets') }, w);
     expect(cap.blockers[0]).toEqual({
-      need: 'range', plane: 'martinet', price: 2600, works: [{ work: 'hangar', cost: 1400 }, { work: 'runway', cost: 900 }], total: 4900, stops: ['marais-blanc'],
+      need: 'range', plane: 'martinet', price: 2600, works: [{ work: 'hangar', cost: 1400 }, { work: 'runway', cost: 900 }], tank: null, total: 4900, stops: ['marais-blanc'],
     });
   });
 
@@ -211,5 +216,46 @@ describe('le cap montre le chemin le moins cher, avec ses prix', () => {
     const cloue = route({ ...croisette, planes: [{ model: 'grive' }, { model: 'martinet' }], zones: { hangar: 2, ponton: 2 } }).blockers.filter((b) => b.need === 'range');
     expect(cloue).toMatchObject([{ plane: null, works: [{ work: 'runway' }] }]);
     expect(roomFirst(cloue)).toBe(false);
+  });
+});
+
+describe("le cap compte le réservoir d'aile de l'atelier", () => {
+  const apresForet: CapCompany = { ...quinzeOctobre, stamps: 1, regions: ['brume', 'saline', 'cuivre'] };
+  const atelier = { work: 'workshop' as const, cost: 1200 };
+
+  it("Marais-Blanc : l'atelier et un réservoir pour la Grive, 1 650 F, plutôt que le Pic", () => {
+    const [loin, eau] = route(apresForet, monde).blockers;
+    expect(loin).toEqual({ need: 'range', plane: null, price: 0, works: [atelier], tank: { plane: 'grive', price: 450 }, total: 1650, stops: ['marais-blanc'] });
+    // Sur l'eau, un réservoir ne suffit pas : il faut un hydravion.
+    expect(eau).toMatchObject({ need: 'water', plane: 'sterne', tank: null });
+    // Rien à acheter dans les cartes pour Marais-Blanc : la place au ponton reste la seule à faire d'abord.
+    expect(roomFirst([loin!])).toBe(false);
+  });
+
+  it("l'atelier bâti, il ne reste que la pièce ; montée, l'escale n'est plus un obstacle", () => {
+    const bati = { ...apresForet, zones: { atelier: 2 } };
+    expect(route(bati, monde).blockers[0]).toMatchObject({ works: [], tank: { plane: 'grive', price: 450 }, total: 450 });
+    const monte = { ...bati, planes: [{ model: 'grive', range: 9.6, parts: ['reservoir'] }] };
+    expect(route(monte, monde).blockers.flatMap((b) => b.stops)).not.toContain('marais-blanc');
+  });
+
+  it("la portée se compte au dixième de lieue, comme au serveur : 8 × 1,2 = 9,6, la distance juste", () => {
+    expect(monde.destinations.find((d) => d.id === 'marais-blanc')!.distance).toBe(9.6);
+  });
+
+  it("un avion qui a déjà son réservoir n'en reçoit pas un second : le cap passe au remède suivant", () => {
+    const w: CapWorld = { ...monde, destinations: [...monde.destinations, { id: 'essai-loin', region: 'saline', distance: 11, runway: 'medium' }] };
+    const c = { ...apresForet, zones: { atelier: 2 }, planes: [{ model: 'grive', range: 9.6, parts: ['reservoir'] }] };
+    const loin = route(c, w).blockers.find((b) => b.stops.includes('essai-loin'))!;
+    expect(loin).toMatchObject({ plane: 'pic', tank: null, total: 3850 });
+  });
+
+  it("compte aussi l'avion d'occasion et son réservoir, quand c'est le moins cher", () => {
+    // Une escale sur l'eau à 16 lieues : la Sterne porte à 14, le Goéland à 22.
+    const w: CapWorld = { ...monde, destinations: [...monde.destinations, { id: 'essai-large', region: 'saline', distance: 16, runway: 'water' }] };
+    const large = route({ ...apresForet, regions: [...apresForet.regions, 'archipel'], zones: { ponton: 2 } }, { ...w, regions: [...w.regions, { id: 'essai', page: 's-essai', route: { requires: 's-cote', cost: 1 } }] });
+    const b = large.blockers.find((x) => x.stops.includes('essai-large'))!;
+    // Sterne 3 850 + réservoir 1 180 + atelier 1 200 = 6 230 F ; le Goéland seul, 6 600 F.
+    expect(b).toMatchObject({ plane: 'sterne', price: 3850, works: [atelier], tank: { plane: 'sterne', price: 1180 }, total: 6230 });
   });
 });

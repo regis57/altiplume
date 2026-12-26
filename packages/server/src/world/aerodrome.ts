@@ -21,7 +21,7 @@ export const ZONES: readonly Zone[] = [
     levels: [
       { level: 1, cost: 0, planes: 1, maintenance: 1, name: { fr: 'Porte de travers', en: 'Crooked door' }, description: { fr: "Un seul avion y tient, et la porte ferme mal. On répare avec ce qu'on a.", en: 'One plane fits, and the door never shuts. Repairs with whatever is to hand.' } },
       { level: 2, cost: 700, planes: 2, maintenance: 1.25, name: { fr: 'Porte neuve, établi', en: 'New door, workbench' }, description: { fr: "Deux avions au sec, un établi, de vrais outils. L'entretien coûte moins, et l'usure s'efface plus vite.", en: 'Two planes in the dry, a bench, real tools. Upkeep costs less, and wear comes off sooner.' } },
-      { level: 3, cost: 1400, planes: 3, maintenance: 1.5, name: { fr: 'Atelier', en: 'Workshop' }, description: { fr: "Trois avions, un treuil, et un coin où quelqu'un a dessiné la place de chaque outil au crayon. L'entretien coûte encore moins, et l'usure s'efface plus vite encore.", en: 'Three planes, a hoist, and a corner where someone has pencilled the place of every tool. Upkeep costs less again, and wear comes off faster still.' } },
+      { level: 3, cost: 1400, planes: 3, maintenance: 1.5, name: { fr: 'Grand hangar', en: 'Big hangar' }, description: { fr: "Trois avions, un treuil, et un coin où quelqu'un a dessiné la place de chaque outil au crayon. L'entretien coûte encore moins, et l'usure s'efface plus vite encore.", en: 'Three planes, a hoist, and a corner where someone has pencilled the place of every tool. Upkeep costs less again, and wear comes off faster still.' } },
       // Une place par avion de terre du jeu : aucune région ne demande plus d'avions que le
       // hangar n'en abrite (26/12, `hangar.test.ts`).
       { level: 4, cost: 2800, planes: 6, maintenance: 1.5, name: { fr: 'Toit relevé', en: 'Raised roof' }, description: { fr: "Six avions. On a relevé le toit d'un étage : les petits s'accrochent aux poutres, les grands dorment dessous. L'entretien ne change pas ; les hirondelles, elles, ont pris le meilleur coin.", en: "Six planes. The roof has gone up a storey: the small ones hang from the beams, the big ones sleep underneath. Upkeep stays the same; the swallows have taken the best corner." } },
@@ -58,6 +58,17 @@ export const ZONES: readonly Zone[] = [
       { level: 3, cost: 1600, candidates: 3, comfort: 16, name: { fr: 'La salle du soir', en: 'The evening room' }, description: { fr: "Une salle de plus, un poêle, des tables qu'on peut pousser les unes contre les autres. Vous choisissez entre trois pilotes, le moral remonte jusqu'à 16 au fil des retours, et il y a enfin de la place pour tout le monde.", en: 'Another room, a stove, tables you can push together. You choose between three pilots, morale climbs back up to 16 flight by flight, and at last there is room for everyone.' } },
     ],
   },
+  {
+    // L'atelier : promis dès la conception. On y monte des pièces (pieces.ts) et on y remet
+    // un avion en état sans attendre. Le troisième niveau du hangar portait son nom jusqu'ici.
+    id: 'atelier',
+    name: { fr: "L'atelier", en: 'The workshop' },
+    levels: [
+      { level: 1, cost: 0, name: { fr: 'Une caisse à outils', en: 'A box of tools' }, description: { fr: "Des clefs dépareillées sous une bâche. De quoi resserrer un écrou, pas de quoi améliorer un avion.", en: 'Odd spanners under a tarpaulin. Enough to tighten a nut, not to improve a plane.' } },
+      { level: 2, cost: 1200, parts: ['moteur', 'reservoir'], name: { fr: 'La remise du mécano', en: "The mechanic's shed" }, description: { fr: "Quatre murs, une forge, un tour à métaux. On y monte des moteurs réalésés et des réservoirs d'aile, et on y remet un avion en état sans attendre.", en: 'Four walls, a forge, a lathe. This is where rebored engines and wing tanks get fitted, and where a tired plane is put right without waiting.' } },
+      { level: 3, cost: 2600, parts: ['moteur', 'reservoir', 'soute', 'instruments'], name: { fr: "Le banc d'essai", en: 'The test bench' }, description: { fr: "Une hélice qui tourne sans avion autour, des cadrans, un silence quand quelqu'un écoute. On y rallonge les soutes et on y monte des tableaux de bord.", en: 'A propeller turning with no plane around it, dials, a hush when someone is listening. Holds get longer here, and instrument panels go in.' } },
+    ],
+  },
 ];
 
 export const DECORATIONS: readonly Decoration[] = [
@@ -92,6 +103,7 @@ export const STAMPS: readonly Stamp[] = [
   { id: 's-nuit', name: { fr: 'Vol de nuit', en: 'Night flight' }, description: { fr: "Un atterrissage aux lanternes, après le coucher du soleil.", en: 'A landing by lantern light, after sunset.' } },
   { id: 's-delai', name: { fr: 'À l\'heure', en: 'On time' }, description: { fr: "Dix délais souples tenus. On commence à compter sur vous.", en: 'Ten soft deadlines met. People are starting to count on you.' } },
   { id: 's-histoire', name: { fr: 'Une histoire', en: 'A story' }, description: { fr: "Un pilote vous a raconté sa première histoire.", en: 'A pilot told you their first story.' } },
+  { id: 's-atelier', name: { fr: 'Première pièce', en: 'First part' }, description: { fr: "Un avion est sorti de l'atelier un peu meilleur qu'il n'y était entré.", en: 'A plane came out of the workshop a little better than it went in.' } },
   { id: 's-soiree', name: { fr: 'Une soirée au café', en: 'An evening at the café' }, description: { fr: "Deux pilotes se parlaient, et vous étiez à leur table.", en: 'Two pilots were talking, and you were at their table.' } },
   { id: 's-grande-tablee', name: { fr: 'La grande tablée', en: 'The long table' }, description: { fr: "Un soir, toutes les tasses y étaient.", en: 'One evening, all the cups were there.' } },
   { id: 's-vallee', name: { fr: 'Toute la vallée', en: 'The whole valley' }, description: { fr: "Les six villages des Vallées de Brume ont reçu votre courrier. Deux routes attendent : la Côte de Saline et la Forêt de Cuivre.", en: 'All six villages of Mistvale have had your mail. Two roads now await you: Saltshore and Copperwood.' } },

@@ -678,6 +678,15 @@ input[aria-invalid='true'] { border-color: var(--erreur); }
 [data-moment='nuit'] .scene .cafe-ampoule, [data-moment='crepuscule'] .scene .cafe-ampoule { fill: #ffe9a0; }
 [data-moment='nuit'] .scene .cafe-mur { fill: #9a9484; } [data-moment='nuit'] .scene .cafe-toit { fill: #5c3f2c; } [data-moment='nuit'] .scene .cafe-toit-clair { fill: #6d4c37; }
 [data-moment='nuit'] .scene .comptoir .parasol-clair { fill: #c9c4b8; }
+.scene .atelier-toit { fill: #4d5a63; } .scene .atelier-toit-clair { fill: #64737d; } .scene .atelier-brique { fill: #9b5a44; } .scene .atelier-brique-claire { fill: #b26e55; }
+.scene .atelier-porte { fill: #5d4630; } .scene .atelier-ombre { fill: #2e2822; } .scene .atelier-forge { fill: #e8803c; } .scene .atelier-vitre { fill: #a9c8de; }
+.scene .atelier-fer { fill: #59646a; } .scene .atelier-bache { fill: #6f7d4f; } .scene .atelier-bache-claire { fill: #889662; } .scene .atelier-helice { fill: #e0bd6a; }
+.scene .atelier .cheminee { fill: #3a3a38; }
+.scene .helice-debout { animation: helice 1.2s steps(1) infinite; } .scene .helice-couchee { animation: helice 1.2s steps(1) -0.6s infinite; }
+@keyframes helice { 0% { opacity: 1; } 50% { opacity: 0; } }
+[data-moment='nuit'] .scene .atelier-vitre, [data-moment='crepuscule'] .scene .atelier-vitre { fill: #f3dc8a; }
+[data-moment='nuit'] .scene .atelier-brique { fill: #5e3a30; } [data-moment='nuit'] .scene .atelier-brique-claire { fill: #6d463a; }
+[data-moment='nuit'] .scene .atelier-toit { fill: #333d44; } [data-moment='nuit'] .scene .atelier-toit-clair { fill: #434f57; } [data-moment='nuit'] .scene .atelier-bache { fill: #49533a; } [data-moment='nuit'] .scene .atelier-bache-claire { fill: #566145; }
 .scene .pigeonnier-mur { fill: #f1ece0; } .scene .pigeonnier-trou { fill: #2a2f33; } .scene .pigeon { fill: #9aa3a8; }
 .scene .paille { fill: #c9a24a; } .scene .paille-clair { fill: #e0bf6a; } .scene .ruche-entree { fill: #3a2a1a; } .scene .abeille { fill: #f3d24a; }
 .scene .place .modele { display: none; }
@@ -691,7 +700,7 @@ input[aria-invalid='true'] { border-color: var(--erreur); }
 .scene .modele-pic .fuselage { fill: #2f4f7a; } .scene .modele-pic .aile { fill: #e6c67a; } .scene .modele-pic .empennage { fill: #b23a2f; }
 .scene .modele-sterne .empennage { fill: #4fb3b0; }
 .scene .modele-goeland .fuselage { fill: #2a2f33; } .scene .modele-goeland .empennage { fill: #4fb3b0; } .scene .modele-goeland .helice { fill: #2a2f33; }
-@media (prefers-reduced-motion: reduce) { .scene .hangar .fumee, [data-moment='nuit'] .scene .feu, [data-moment='crepuscule'] .scene .feu { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .scene .helice-debout, .scene .helice-couchee, .scene .hangar .fumee, [data-moment='nuit'] .scene .feu, [data-moment='crepuscule'] .scene .feu { animation: none; } }
 
 /* Les saisons (data-saison, celle du calendrier). Les éléments saisonniers ne se
    montrent qu'en leur temps ; les couleurs de la terre et des arbres changent, le
@@ -845,6 +854,13 @@ input[aria-invalid='true'] { border-color: var(--erreur); }
 .replique.narrator { font-style: italic; color: var(--encre-douce); }
 .replique .qui { display: block; font-weight: 700; font-size: 0.9rem; color: var(--laiton); }
 .replique.you .qui { color: var(--avion-bleu); }
+
+/* ---- L'atelier : les pièces d'un avion ---- */
+.pieces { margin-top: 0.6rem; }
+.pieces summary { cursor: pointer; padding: 0.55rem 0; font-weight: 700; }
+.pieces ul { list-style: none; padding: 0; margin: 0.3rem 0 0; display: grid; gap: 0.8rem; }
+.pieces h4 { font-family: var(--police-titre); font-weight: 600; font-size: 1.05rem; margin: 0 0 0.2rem; }
+.pieces p { margin: 0 0 0.3rem; }
 
 /* ---- Le café : qui passe, et les soirées ---- */
 .candidats { list-style: none; padding: 0; margin: 0 0 0.6rem; display: grid; gap: 0.7rem; }

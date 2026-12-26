@@ -182,7 +182,13 @@
       "runway": "short",
       "capacity": 2,
       "speed": 12,
-      "upkeep": 6
+      "upkeep": 6,
+      "parts": {
+        "moteur": 270,
+        "reservoir": 450,
+        "soute": 630,
+        "instruments": 180
+      }
     },
     {
       "id": "martinet",
@@ -190,7 +196,13 @@
       "runway": "medium",
       "capacity": 1,
       "speed": 24,
-      "upkeep": 10
+      "upkeep": 10,
+      "parts": {
+        "moteur": 480,
+        "reservoir": 800,
+        "soute": 1120,
+        "instruments": 320
+      }
     },
     {
       "id": "heron",
@@ -198,7 +210,13 @@
       "runway": "long",
       "capacity": 5,
       "speed": 15,
-      "upkeep": 16
+      "upkeep": 16,
+      "parts": {
+        "moteur": 980,
+        "reservoir": 1630,
+        "soute": 2280,
+        "instruments": 650
+      }
     },
     {
       "id": "sterne",
@@ -206,7 +224,13 @@
       "runway": "water",
       "capacity": 3,
       "speed": 14,
-      "upkeep": 14
+      "upkeep": 14,
+      "parts": {
+        "moteur": 710,
+        "reservoir": 1180,
+        "soute": 1650,
+        "instruments": 470
+      }
     },
     {
       "id": "goeland",
@@ -214,7 +238,13 @@
       "runway": "water",
       "capacity": 4,
       "speed": 16,
-      "upkeep": 18
+      "upkeep": 18,
+      "parts": {
+        "moteur": 1170,
+        "reservoir": 1950,
+        "soute": 2730,
+        "instruments": 780
+      }
     },
     {
       "id": "pic",
@@ -222,7 +252,28 @@
       "runway": "clearing",
       "capacity": 2,
       "speed": 13,
-      "upkeep": 9
+      "upkeep": 9,
+      "parts": {
+        "moteur": 550,
+        "reservoir": 920,
+        "soute": 1290,
+        "instruments": 370
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "moteur"
+    },
+    {
+      "id": "reservoir",
+      "range": 1.2
+    },
+    {
+      "id": "soute"
+    },
+    {
+      "id": "instruments"
     }
   ],
   "pilots": [
@@ -439,6 +490,33 @@
           "cost": 1600
         }
       ]
+    },
+    {
+      "id": "atelier",
+      "levels": [
+        {
+          "level": 1,
+          "cost": 0
+        },
+        {
+          "level": 2,
+          "cost": 1200,
+          "parts": [
+            "moteur",
+            "reservoir"
+          ]
+        },
+        {
+          "level": 3,
+          "cost": 2600,
+          "parts": [
+            "moteur",
+            "reservoir",
+            "soute",
+            "instruments"
+          ]
+        }
+      ]
     }
   ],
   "cards": [
@@ -533,6 +611,9 @@
     },
     {
       "id": "s-histoire"
+    },
+    {
+      "id": "s-atelier"
     },
     {
       "id": "s-soiree"

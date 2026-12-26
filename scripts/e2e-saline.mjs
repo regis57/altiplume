@@ -167,8 +167,9 @@ try {
 
   // Le cas du 31 octobre : deux Grives au hangar à deux places, le pré fauché, la Forêt
   // ouverte. Pour Marais-Blanc, le cap désignait le Martinet (5 500 F en tout, alors) ; il dit
-  // maintenant le Pic et l'atelier, chaque prix et le total, avec les chiffres que le
-  // navigateur reçoit du serveur — et ne propose plus de pilote qu'on ne choisit pas.
+  // maintenant le remède le moins cher, chaque prix et le total, avec les chiffres que le
+  // navigateur reçoit du serveur : le Pic et sa place jusqu'au 26 décembre, puis l'atelier
+  // et un réservoir d'aile pour la Grive. Et il ne propose plus de pilote qu'on ne choisit pas.
   db.exec("INSERT INTO company_planes (id, company_id, model, wear, acquired_at) SELECT 'grive-2', id, 'grive', 10, 0 FROM companies");
   db.exec("UPDATE company_zones SET level = 2 WHERE zone = 'hangar'");
   db.exec("INSERT OR IGNORE INTO company_regions (company_id, region, opened_at) SELECT id, 'cuivre', founded_at FROM companies");
@@ -176,9 +177,9 @@ try {
   await page.waitForSelector('#aerodrome:not(.cache)');
   const capPrix = (await page.textContent('#cap')).replace(/\s+/g, ' ');
   assert(capPrix.includes('Prochaine route : Archipel des Lanternes')
-    && capPrix.includes("Marais-Blanc : hors de portée de la flotte. Il y faut une place de plus au hangar (1 400 F) et un avion qui porte plus loin (Pic P-1, 3 150 F d'occasion) — 4 550 F en tout.")
-    && capPrix.includes("La place d'abord : un avion ne passe dans les cartes qu'une fois sa place prête."),
-    `le cap dit le Pic, ses prix et le total (${capPrix})`);
+    && capPrix.includes("Marais-Blanc : hors de portée de la flotte. Il y faut l'atelier (1 200 F) et un réservoir d'aile (Grive G-2, 450 F) — 1 650 F en tout.")
+    && !capPrix.includes("La place d'abord"),
+    `le cap dit le réservoir, ses prix et le total (${capPrix})`);
   assert(!capPrix.includes('Martinet') && !capPrix.includes('Longues routes'), `ni Martinet ni pilote à choisir (${capPrix})`);
 
   // Et en anglais.
@@ -187,12 +188,11 @@ try {
   await page.waitForSelector('#aerodrome:not(.cache)');
   assert((await page.textContent('#routes')).includes('Saltshore') && (await page.textContent('#routes')).includes('Route open'), 'routes en anglais');
   const capEn = (await page.textContent('#cap')).replace(/\s+/g, ' ');
-  assert(capEn.includes("Whitefen: beyond the fleet's range. That takes another hangar bay (1,400 F) and a longer-range plane (Woodpecker W-1, 3,150 F second-hand) — 4,550 F all told.")
-    && capEn.includes('Make room first: a plane only turns up in the cards once its place is ready.'),
+  assert(capEn.includes("Whitefen: beyond the fleet's range. That takes the workshop (1,200 F) and a wing tank (Thrush G-2, 450 F) — 1,650 F all told."),
     `le cap en anglais, ses prix et le total (${capEn})`);
 
   // Céder la Grive de trop (26 décembre) : le bouton dit le prix, puis demande ; « non »
-  // ne change rien, « oui » rend la place et les francs, et le cap n'a plus de place à bâtir.
+  // ne change rien, « oui » rend la place et les francs.
   const till = () => db.prepare('SELECT francs FROM companies').get().francs;
   const before = till();
   const spare = page.locator('#avions > li').filter({ hasText: 'Thrush G-2' }).last();
@@ -207,7 +207,7 @@ try {
   assert((await page.textContent('#jeu-message')).includes('left for its new aerodrome'), 'le message le dit');
   assert((await page.textContent('#bord')).includes('Let go: Thrush G-2'), 'le livre de bord aussi');
   const capAfter = (await page.textContent('#cap')).replace(/\s+/g, ' ');
-  assert(!capAfter.includes('hangar bay') && capAfter.includes('Woodpecker W-1, 3,150 F second-hand'), `le cap n'a plus de place à bâtir (${capAfter})`);
+  assert(!capAfter.includes('hangar bay') && capAfter.includes('a wing tank (Thrush G-2, 450 F)'), `le cap ne demande pas de place, et garde le chemin le moins cher (${capAfter})`);
   if (shots) await page.screenshot({ path: join(shots, 'e2e-saline-4-cession.png'), fullPage: true });
   db.close();
   process.stdout.write('e2e saline : tout est passé.\n');

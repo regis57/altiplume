@@ -198,7 +198,7 @@ export interface OpportunityCard {
 
 export type Card = ContractCard | EventCard | OpportunityCard;
 
-export type ZoneId = 'runway' | 'hangar' | 'ponton' | 'tour' | 'cafe';
+export type ZoneId = 'runway' | 'hangar' | 'ponton' | 'tour' | 'cafe' | 'atelier';
 
 export interface ZoneLevel {
   readonly level: number;
@@ -219,6 +219,23 @@ export interface ZoneLevel {
   readonly candidates?: number;
   /** Le café : au retour d'un vol, un pilote dont le moral est plus bas en regagne un point. */
   readonly comfort?: number;
+  /** L'atelier : les pièces qu'on sait y monter. Dès qu'il y en a une, on y remet aussi un avion en état. */
+  readonly parts?: readonly PartId[];
+}
+
+export type PartId = 'moteur' | 'reservoir' | 'soute' | 'instruments';
+
+/** Une pièce de l'atelier : ce qu'elle coûte (une part du prix de l'avion) et ce qu'elle change. */
+export interface PartDef {
+  readonly id: PartId;
+  readonly name: Text;
+  readonly description: Text;
+  readonly share: number;
+  readonly speed?: number;
+  readonly range?: number;
+  readonly bags?: number;
+  readonly incidents?: number;
+  readonly weather?: number;
 }
 
 /** Une soirée au café : une histoire à plusieurs voix, qui s'ouvre comme une scène de pilote. */
@@ -285,6 +302,7 @@ export interface World {
   readonly stamps: readonly Stamp[];
   readonly seasons: readonly SeasonDef[];
   readonly evenings: readonly Evening[];
+  readonly parts: readonly PartDef[];
   /** Ce avec quoi on commence. */
   readonly start: { readonly francs: number; readonly stamps: number; readonly planes: readonly string[]; readonly pilots: readonly string[] };
 }
