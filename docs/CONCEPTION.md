@@ -64,21 +64,22 @@ Les noms de lieux sont en français dans la version française et ont des équiv
 ## 4. Systèmes
 
 ### 4.1 L'aérodrome
-Des zones à restaurer, chacune débloquant une capacité. Quatre existent dans le jeu (leurs niveaux et leurs prix sont dans le [Monde](Monde)) ; le café et l'atelier viendront plus tard :
+Des zones à restaurer, chacune débloquant une capacité. Cinq existent dans le jeu (leurs niveaux et leurs prix sont dans le [Monde](Monde)) ; l'atelier viendra ensuite :
 - **La piste** : longueur = types d'avions utilisables.
 - **Le hangar** : nombre d'avions, qualité de l'entretien. Son troisième niveau s'appelle déjà « Atelier » : une place de plus, un entretien moins cher et plus rapide, rien d'autre.
 - **Le ponton** : les hydravions s'y amarrent, et partent pour la Côte et l'Archipel.
 - **La tour** : météo visible, vols de nuit.
-- **Le café** (plus tard) : recrutement des pilotes, moral, lieu des histoires. Aujourd'hui, ce n'est pas une zone : les pilotes viennent par la carte « pilote de passage » (§4.2), et les tables du café sont une décoration.
+- **Le café** (26 décembre 2026) : recrutement des pilotes, moral, lieu des histoires. La carte « pilote de passage » (§4.2) reste ce qui fait venir quelqu'un ; le café fixe entre combien de pilotes on choisit (un, deux, puis trois). Au retour d'un vol, il rend un point de moral à qui en manque, jusqu'à 12 au comptoir et 16 dans la salle du soir : une aide pour ceux qui rentrent, jamais une corvée quotidienne. Et il ouvre les **soirées** (§4.2). Les tables du café restent une décoration.
 - **L'atelier** (plus tard) : améliorations d'avions, réparations rapides. Aujourd'hui, aucun avion ne s'améliore, et l'usure ne s'efface qu'au sol, avec le temps (§4.3).
 
 Puis la décoration pure : fleurs, bancs, drapeaux, enseigne, peintures du hangar. Sans effet sur le jeu, sauf un léger bonus de moral des pilotes. C'est le Stardew en nous.
 
 ### 4.2 Les pilotes
-- Des pilotes passent au café ; on les recrute avec une carte « pilote de passage », toujours le suivant d'une liste fixe (voir le [Monde](Monde)). Un pilote ne mène qu'un avion à la fois : tant qu'un avion attend le sien, cette carte vient en tête du tirage (§4.4, « Le hangar attend son pilote »).
+- Des pilotes passent au café ; on les recrute avec une carte « pilote de passage ». Ils passent dans l'ordre d'une liste fixe (voir le [Monde](Monde)) ; selon le niveau du café, on choisit entre le premier, les deux premiers ou les trois premiers qui restent. On voit avant d'embaucher ce que font leurs traits et ce qu'ils coûtent par vol. Un pilote ne mène qu'un avion à la fois : tant qu'un avion attend le sien, cette carte vient en tête du tirage (§4.4, « Le hangar attend son pilote »).
 - **Traits** (deux par pilote, huit en tout) : Nocturne, Économe, Tête brûlée, Météo dans la peau, Mains d'or, Longues routes, Cœur de village, Porte-bonheur.
 - **Fatigue** et **moral** : un pilote fatigué ne vole pas moins bien : après huit heures de vol, il se repose au sol jusqu'à pouvoir repartir ; un pilote heureux casse moins (un quart d'incidents en moins à 20 de moral, un quart de plus à 0). La chance, qui fait venir plus d'opportunités, vient des traits, pas du moral.
 - **Affinité** : grandit à chaque vol. Des paliers débloquent des **histoires personnelles** en quelques écrans dialogués. C'est le contenu émotionnel du jeu, celui qu'on écrira avec le plus de soin.
+- **Soirées** (26 décembre 2026) : au café, dès le comptoir, deux pilotes se parlent, et leurs histoires se répondent. Il faut que les deux soient dans la compagnie et sept vols avec chacun. Une dernière, *La grande tablée*, réunit six pilotes dans la salle du soir. La première soirée et la grande tablée collent chacune une page à l'album. Les soirées de pilotes qu'on n'a pas encore rencontrés ne se nomment pas : l'écran dit seulement qu'il y en a d'autres.
 - Les pilotes ont des noms natifs selon la locale du joueur, et des origines réparties dans les sept régions du monde inventé.
 
 ### 4.3 Les avions
@@ -417,6 +418,9 @@ demandés, l'objectif est donc dépassé (deux autres viendront avec les région
 manquantes : le planeur postal et le long-courrier terrestre) ; 10 pilotes sur 20, à
 compléter par paires pour que la parité tienne à chaque palier ; 4 musiques de saison.
 Ces nombres ne changent pas : la v1.0 reste définie par eux.
+
+**Le 26 décembre 2026, l'auteur y ajoute deux zones** : le café (recrutement, moral,
+histoires), qui est dans le jeu, et l'atelier qui améliore les avions, qui reste à faire.
 
 **Deux conditions s'y ajoutent, qui ne sont pas du contenu.** « 1.0 » veut dire que le
 jeu sort d'essai (`stage` ne dira plus « essai » sur `/v1/version`), et on n'en sort pas

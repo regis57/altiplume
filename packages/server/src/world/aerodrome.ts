@@ -44,6 +44,17 @@ export const ZONES: readonly Zone[] = [
       { level: 3, cost: 3000, weather: 0.75, night: 0.7, name: { fr: 'La tour et son feu', en: 'The tower and its beacon' }, description: { fr: "Une vraie tour, une pièce vitrée en haut, et un feu tournant qui balaie la vallée la nuit. On rentre de nuit en visant la Croisette : les vols de nuit cassent près d'un tiers moins.", en: 'A real tower, a glazed room at the top, and a turning beacon that sweeps the valley at night. You come home in the dark aiming for Crosslet: night flights break down almost a third less often.' } },
     ],
   },
+  {
+    // Le café : le lieu que les histoires racontaient déjà. On y choisit qui on embauche,
+    // on s'y remet d'un mauvais vol, et le soir, les pilotes s'y parlent (soirees.ts).
+    id: 'cafe',
+    name: { fr: 'Le café', en: 'The café' },
+    levels: [
+      { level: 1, cost: 0, candidates: 1, name: { fr: 'Une cafetière', en: 'A coffee pot' }, description: { fr: "Un réchaud, une cafetière cabossée, une planche sur deux tonneaux. On appelle ça le café, par politesse. Il y passe un pilote à la fois.", en: 'A stove, a dented coffee pot, a plank across two barrels. People call it the café, to be polite. Pilots drop by one at a time.' } },
+      { level: 2, cost: 600, candidates: 2, comfort: 12, name: { fr: 'Le comptoir', en: 'The counter' }, description: { fr: "Quatre murs, un vrai comptoir, du café chaud à toute heure. Deux pilotes de passage s'y arrêtent, et vous choisissez. Au retour d'un vol, celui qui n'a pas le moral en regagne un peu, jusqu'à 12. Et le soir, on y parle.", en: 'Four walls, a proper counter, hot coffee at all hours. Two passing pilots stop by, and you choose. After a flight, anyone low on morale gets a little back, up to 12. And in the evenings, people talk.' } },
+      { level: 3, cost: 1600, candidates: 3, comfort: 16, name: { fr: 'La salle du soir', en: 'The evening room' }, description: { fr: "Une salle de plus, un poêle, des tables qu'on peut pousser les unes contre les autres. Vous choisissez entre trois pilotes, le moral remonte jusqu'à 16 au fil des retours, et il y a enfin de la place pour tout le monde.", en: 'Another room, a stove, tables you can push together. You choose between three pilots, morale climbs back up to 16 flight by flight, and at last there is room for everyone.' } },
+    ],
+  },
 ];
 
 export const DECORATIONS: readonly Decoration[] = [
@@ -78,6 +89,8 @@ export const STAMPS: readonly Stamp[] = [
   { id: 's-nuit', name: { fr: 'Vol de nuit', en: 'Night flight' }, description: { fr: "Un atterrissage aux lanternes, après le coucher du soleil.", en: 'A landing by lantern light, after sunset.' } },
   { id: 's-delai', name: { fr: 'À l\'heure', en: 'On time' }, description: { fr: "Dix délais souples tenus. On commence à compter sur vous.", en: 'Ten soft deadlines met. People are starting to count on you.' } },
   { id: 's-histoire', name: { fr: 'Une histoire', en: 'A story' }, description: { fr: "Un pilote vous a raconté sa première histoire.", en: 'A pilot told you their first story.' } },
+  { id: 's-soiree', name: { fr: 'Une soirée au café', en: 'An evening at the café' }, description: { fr: "Deux pilotes se parlaient, et vous étiez à leur table.", en: 'Two pilots were talking, and you were at their table.' } },
+  { id: 's-grande-tablee', name: { fr: 'La grande tablée', en: 'The long table' }, description: { fr: "Un soir, toutes les tasses y étaient.", en: 'One evening, all the cups were there.' } },
   { id: 's-vallee', name: { fr: 'Toute la vallée', en: 'The whole valley' }, description: { fr: "Les six villages des Vallées de Brume ont reçu votre courrier. Deux routes attendent : la Côte de Saline et la Forêt de Cuivre.", en: 'All six villages of Mistvale have had your mail. Two roads now await you: Saltshore and Copperwood.' } },
   // La Côte de Saline
   { id: 's-route-saline', name: { fr: 'La route de la Côte', en: 'The Shore road' }, description: { fr: "Une carte marine, un bail sur un bout de quai : la Côte de Saline est ouverte.", en: 'A sea chart, a lease on a bit of quay: Saltshore is open.' } },

@@ -1,0 +1,103 @@
+/**
+ * Les soirées au café : des histoires à plusieurs voix.
+ *
+ * Chaque pilote a la sienne (pilots.ts) ; ici, deux pilotes se parlent, et leurs
+ * histoires se répondent. Une soirée s'ouvre quand le café a son comptoir, que ceux
+ * qu'elle réunit sont dans la compagnie, et qu'on a assez volé avec chacun. Comme les
+ * scènes des pilotes, elles ne sont pas dans le catalogue public : elles se gagnent.
+ */
+import type { Evening } from './types.ts';
+
+/** Le nombre de vols faits avec chacun des pilotes d'une soirée : celui de leur deuxième scène. */
+export const EVENING_AFFINITY = 7;
+
+export const EVENINGS: readonly Evening[] = [
+  {
+    id: 'so-sur-dix', pilots: ['prosper', 'garance'], level: 2, crew: 2,
+    title: { fr: 'Sur dix', en: 'Out of ten' },
+    lines: [
+      { who: 'narrator', text: { fr: "Il est tard. Garance a posé ses lunettes sur le comptoir, Prosper son blouson sur la chaise d'à côté. Personne n'a l'intention de rentrer.", en: "It's late. Garance has put her goggles on the counter, Prosper his jacket on the next chair. Nobody has any intention of going home." } },
+      { who: 'prosper', text: { fr: "Sur ton quai, gamine. Tu notais les atterrissages. Les miens aussi, je suppose.", en: "On that quay of yours, kid. You used to mark the landings. Mine too, I suppose." } },
+      { who: 'garance', text: { fr: "Surtout les vôtres. Les jours de brume, il n'y avait que vous.", en: "Yours most of all. On foggy days there was nobody else." } },
+      { who: 'prosper', text: { fr: "Et alors ?", en: "Well?" } },
+      { who: 'garance', text: { fr: "Sept. Souvent sept. Huit, le jour de la foire.", en: "Seven. Mostly seven. Eight, the day of the fair." } },
+      { who: 'narrator', text: { fr: "Prosper regarde le fond de sa tasse. Vous, vous regardez ailleurs.", en: "Prosper looks into the bottom of his cup. You look somewhere else." } },
+      { who: 'prosper', text: { fr: "Le jour de la foire, j'avais une oie à bord. J'ai fait attention à l'oie.", en: "The day of the fair, I had a goose on board. I was being careful for the goose." } },
+      { who: 'garance', text: { fr: "Je sais. On l'entendait du quai. C'est pour ça, le huit.", en: "I know. You could hear it from the quay. That's what the eight was for." } },
+      { who: 'narrator', text: { fr: "Il rit — un petit bruit sec, qu'il garde d'habitude pour lui. Puis il demande, l'air de rien, combien elle mettrait à celui de ce matin.", en: "He laughs — a short dry sound he usually keeps to himself. Then he asks, as if it hardly mattered, what she'd give this morning's." } },
+      { who: 'garance', text: { fr: "Neuf. Mais vous aviez touché la croix. Ça compte dans la note.", en: "Nine. But you'd touched the cross. That goes into the mark." } },
+    ],
+  },
+  {
+    id: 'so-l-huile', pilots: ['ilias', 'yse'], level: 2, crew: 2,
+    title: { fr: "L'huile des lampes", en: 'Lamp oil' },
+    lines: [
+      { who: 'narrator', text: { fr: "Ilias a ouvert son carnet entre deux tasses. Il compte la paie, les bougies de la Grive, l'huile des lampes. Il s'arrête sur l'huile.", en: "Ilias has opened his account book between two cups. He goes through the wages, the Thrush's spark plugs, the lamp oil. He stops at the oil." } },
+      { who: 'ilias', text: { fr: "Quatre litres ce mois-ci. Pour deux lampes.", en: "Four litres this month. For two lamps." } },
+      { who: 'yse', text: { fr: "Trois, avec celle que je laisse à la fenêtre.", en: "Three, with the one I leave in the window." } },
+      { who: 'ilias', text: { fr: "Pour qui ? Tout le monde est rentré.", en: "Who for? Everyone's home." } },
+      { who: 'yse', text: { fr: "Hier, vous êtes rentré à la nuit. Vous avez visé quoi ?", en: "You came in after dark yesterday. What did you aim for?" } },
+      { who: 'narrator', text: { fr: "Ilias ouvre la bouche, puis la referme. Il feuillette le carnet en arrière, jusqu'à la veille.", en: "Ilias opens his mouth, then shuts it again. He leafs back through the book, to the day before." } },
+      { who: 'ilias', text: { fr: "Vingt minutes de mieux que prévu. J'avais écrit : bon vent.", en: "Twenty minutes better than planned. I'd put it down to a good wind." } },
+      { who: 'yse', text: { fr: "C'était l'huile.", en: "It was the oil." } },
+      { who: 'narrator', text: { fr: "Il raye « huile » dans la colonne des dépenses. Il réfléchit, puis il l'écrit de l'autre côté, avec ce qui rapporte.", en: "He crosses “oil” out of the spending column. He thinks it over, then writes it on the other side, with the things that pay." } },
+    ],
+  },
+  {
+    id: 'so-a-l-oreille', pilots: ['aurele', 'solenn'], level: 2, crew: 2,
+    title: { fr: "À l'oreille", en: 'By ear' },
+    lines: [
+      { who: 'narrator', text: { fr: "Un moteur passe au-dessus de la vallée, loin, dans le noir. Aurèle et Solenn lèvent la tête en même temps.", en: "An engine goes over the valley, far off, in the dark. Aurèle and Solenn look up at the same moment." } },
+      { who: 'aurele', text: { fr: "Quatre cylindres. Il y en a un qui boite.", en: "Four cylinders. One of them's limping." } },
+      { who: 'solenn', text: { fr: "Le troisième. Et il a soif.", en: "The third. And it's thirsty." } },
+      { who: 'aurele', text: { fr: "Un moteur n'a pas soif. Il a un carburateur mal réglé.", en: "Engines don't get thirsty. They get badly set carburettors." } },
+      { who: 'solenn', text: { fr: "C'est ce que je dis.", en: "That's what I said." } },
+      { who: 'you', text: { fr: "Vous arrivez au même endroit, alors ?", en: "So you end up in the same place?" } },
+      { who: 'aurele', text: { fr: "Au même écrou. Elle en l'écoutant, moi en démontant tout. Sauf qu'à moi, il reste toujours une vis.", en: "At the same nut. She gets there by listening, I get there by taking it all apart. Only I always have a screw left over." } },
+      { who: 'solenn', text: { fr: "Mon père disait qu'il faut être deux. Un qui écoute, un qui ouvre. Il a cherché l'autre toute sa vie.", en: "My father used to say it takes two. One to listen, one to open it up. He spent his whole life looking for the other one." } },
+      { who: 'narrator', text: { fr: "Le bruit s'éloigne vers Pont-de-Brume. Aurèle pousse sur la table son rouleau de fil de fer, comme on offre du tabac. Solenn en coupe un bout, et le met dans sa poche.", en: "The sound fades towards Mistbridge. Aurèle slides his roll of wire across the table, the way you'd offer someone tobacco. Solenn cuts herself a length and puts it in her pocket." } },
+    ],
+  },
+  {
+    id: 'so-la-carte-trop-petite', pilots: ['teodor', 'hedda'], level: 2, crew: 2,
+    title: { fr: 'La carte trop petite', en: 'The map that was too small' },
+    lines: [
+      { who: 'narrator', text: { fr: "Teodor et Hedda ont étalé la carte sur deux tables. Elle n'est pas assez grande : le désert sort par le bas, le Grand Blanc par le haut.", en: "Teodor and Hedda have spread the map over two tables. It isn't big enough: the desert runs off the bottom, the Great White off the top." } },
+      { who: 'hedda', text: { fr: "Un quart de plus que ce qu'il faut. Jamais davantage.", en: "A quarter more than you need. Never more than that." } },
+      { who: 'teodor', text: { fr: "Chez nous, un tiers. Le sable vous fait faire des détours.", en: "A third, where I come from. Sand sends you the long way round." } },
+      { who: 'hedda', text: { fr: "La glace aussi. Mais elle prévient.", en: "So does ice. But ice gives you warning." } },
+      { who: 'you', text: { fr: "Et ici ? Combien ?", en: "And here? How much?" } },
+      { who: 'narrator', text: { fr: "Ils se regardent. On ne leur avait jamais posé la question à tous les deux.", en: "They look at each other. No one had ever put the question to both of them at once." } },
+      { who: 'teodor', text: { fr: "Ici, de quoi aller et de quoi rentrer. Le reste, je le garde pour m'arrêter en chemin.", en: "Here, enough to get there and enough to get back. Whatever's left, I keep for stopping on the way." } },
+      { who: 'hedda', text: { fr: "Tous ces villages. Autant d'endroits où quelqu'un vous donnerait de la soupe.", en: "All these villages. Every one of them a place where somebody would give you soup." } },
+      { who: 'narrator', text: { fr: "Elle replie la carte. Un instant, le désert et la glace se touchent, bord contre bord. Puis elle la range.", en: "She folds the map up. For a moment the desert and the ice touch, edge to edge. Then she puts it away." } },
+    ],
+  },
+  {
+    id: 'so-le-jeudi', pilots: ['gaspard', 'rosalie'], level: 2, crew: 2,
+    title: { fr: 'Le jeudi', en: 'Thursdays' },
+    lines: [
+      { who: 'narrator', text: { fr: "On est jeudi. Gaspard a gardé l'habitude d'être attendu quelque part le jeudi ; ce soir, c'est au café.", en: "It's Thursday. Gaspard has never lost the habit of being expected somewhere on a Thursday; tonight it's the café." } },
+      { who: 'rosalie', text: { fr: "Ma grand-mère ne frappait jamais le cuivre le jeudi. À Villechaudron, elle disait : sinon, on n'entend pas venir le facteur.", en: "My grandmother never beat copper on a Thursday. In Kettleby, she used to say, you'd miss the postman coming." } },
+      { who: 'gaspard', text: { fr: "Une maison basse, au bout de la rue ? Avec un banc devant ?", en: "A low house, at the end of the street? With a bench out front?" } },
+      { who: 'rosalie', text: { fr: "Elle l'a laissé en partant. Trop lourd.", en: "She left it behind when they moved. Too heavy." } },
+      { who: 'gaspard', text: { fr: "Je m'y asseyais pour relacer mes souliers. Une dame m'apportait un verre d'eau, sans rien dire. Un jour, elle a pris ma besace, et elle me l'a rendue avec une boucle neuve. Elle n'a pas voulu d'argent.", en: "I used to sit on it to do up my boots. A lady would bring me a glass of water and not say a word. One day she took my satchel, and gave it back with a new buckle on it. She wouldn't take any money." } },
+      { who: 'narrator', text: { fr: "Il pose la besace sur la table et la tourne vers la lampe. Sur la boucle, presque effacés : un marteau et une étoile.", en: "He sets the satchel on the table and turns it to the lamp. On the buckle, almost worn away: a hammer and a star." } },
+      { who: 'narrator', text: { fr: "Rosalie ne dit rien. Elle frotte la boucle avec sa manche, doucement, jusqu'à ce que l'étoile revienne.", en: "Rosalie says nothing. She rubs the buckle with her sleeve, gently, until the star comes back." } },
+    ],
+  },
+  {
+    id: 'so-grande-tablee', pilots: ['prosper'], level: 3, crew: 6,
+    title: { fr: 'La grande tablée', en: 'The long table' },
+    lines: [
+      { who: 'narrator', text: { fr: "On a poussé les tables les unes contre les autres. Il manquait des chaises : quelqu'un a pris une échelle, quelqu'un d'autre une caisse de pommes.", en: "The tables have been pushed together. There weren't enough chairs: somebody fetched a ladder, somebody else an apple crate." } },
+      { who: 'prosper', text: { fr: "Du temps de Bastien, on était deux. On appelait déjà ça une tablée.", en: "In Bastien's day there were two of us. We called that a full table." } },
+      { who: 'you', text: { fr: "Et maintenant ?", en: "And now?" } },
+      { who: 'prosper', text: { fr: "Maintenant, il faut lever la voix pour avoir le sel.", en: "Now you have to raise your voice to get the salt." } },
+      { who: 'narrator', text: { fr: "On parle du vent, de la soupe, d'un chien des Tilleuls qui attend l'avion de dix heures. Personne ne parle de moteurs avant le fromage, et c'est un record.", en: "They talk about the wind, the soup, a dog in Lindenhollow that waits for the ten o'clock plane. Nobody mentions engines until the cheese, which is a record." } },
+      { who: 'narrator', text: { fr: "Quand la cafetière est vide, personne ne se lève. Prosper compte les tasses, à voix basse. Il recompte.", en: "When the coffee pot is empty, nobody gets up. Prosper counts the cups under his breath. He counts them again." } },
+      { who: 'prosper', text: { fr: "Elles y sont toutes.", en: "They're all here." } },
+      { who: 'narrator', text: { fr: "Dehors, la lampe du hangar est restée allumée. Ce soir, elle n'attend personne.", en: "Outside, the hangar lamp has been left burning. Tonight it isn't waiting for anyone." } },
+    ],
+  },
+];

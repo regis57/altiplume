@@ -198,7 +198,7 @@ export interface OpportunityCard {
 
 export type Card = ContractCard | EventCard | OpportunityCard;
 
-export type ZoneId = 'runway' | 'hangar' | 'ponton' | 'tour';
+export type ZoneId = 'runway' | 'hangar' | 'ponton' | 'tour' | 'cafe';
 
 export interface ZoneLevel {
   readonly level: number;
@@ -215,6 +215,23 @@ export interface ZoneLevel {
   readonly weather?: number;
   /** La tour : multiplie le risque d'incident des vols de nuit. */
   readonly night?: number;
+  /** Le café : parmi combien de pilotes de passage on choisit. */
+  readonly candidates?: number;
+  /** Le café : au retour d'un vol, un pilote dont le moral est plus bas en regagne un point. */
+  readonly comfort?: number;
+}
+
+/** Une soirée au café : une histoire à plusieurs voix, qui s'ouvre comme une scène de pilote. */
+export interface Evening {
+  readonly id: string;
+  readonly title: Text;
+  /** Ceux qui parlent : ils doivent être dans la compagnie, et avoir assez volé avec le joueur. */
+  readonly pilots: readonly string[];
+  /** Le niveau du café à partir duquel elle peut s'ouvrir. */
+  readonly level: number;
+  /** Combien de pilotes la compagnie doit compter. */
+  readonly crew: number;
+  readonly lines: readonly { readonly who: string; readonly text: Text }[];
 }
 
 export interface Zone {
@@ -267,6 +284,7 @@ export interface World {
   readonly decorations: readonly Decoration[];
   readonly stamps: readonly Stamp[];
   readonly seasons: readonly SeasonDef[];
+  readonly evenings: readonly Evening[];
   /** Ce avec quoi on commence. */
   readonly start: { readonly francs: number; readonly stamps: number; readonly planes: readonly string[]; readonly pilots: readonly string[] };
 }

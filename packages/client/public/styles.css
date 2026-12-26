@@ -638,8 +638,8 @@ input[aria-invalid='true'] { border-color: var(--erreur); }
 .scene .drapeau .vert { fill: #6e8b7a; }
 .scene .drapeau .bleu { fill: #2f4f7a; }
 .scene .drapeau .plume { fill: #f6f1e7; }
-.scene .cafe .parasol { fill: #b23a2f; }
-.scene .cafe .parasol-clair { fill: #f6f1e7; }
+.scene .cafe .parasol, .scene .comptoir .parasol { fill: #b23a2f; }
+.scene .cafe .parasol-clair, .scene .comptoir .parasol-clair { fill: #f6f1e7; }
 .scene .cafe .table { fill: #8a6a3a; }
 .scene .cafe .pied, .scene .cafe .chaise { fill: #3f4b45; }
 
@@ -668,6 +668,15 @@ input[aria-invalid='true'] { border-color: var(--erreur); }
 @keyframes balayer { 0%, 45% { fill: #f3dc8a; } 50%, 95% { fill: #3a3a38; } 100% { fill: #f3dc8a; } }
 [data-moment='nuit'] .scene .feu, [data-moment='crepuscule'] .scene .feu { animation: balayer 2.4s steps(1) infinite; }
 [data-moment='nuit'] .scene .tour-vitre { fill: #f3dc8a; }
+.scene .cafe-toit { fill: #8a5a3a; } .scene .cafe-toit-clair { fill: #a5714c; } .scene .cafe-mur { fill: #e6dac0; }
+.scene .cafe-vitre { fill: #a9c8de; } .scene .cafe-porte { fill: #3f6b5c; } .scene .cafe-poignee { fill: #d8b25a; }
+.scene .cafe-planche { fill: #c9a063; } .scene .cafe-bois { fill: #7a5530; } .scene .cafe-bois-clair { fill: #8f6740; }
+.scene .cafe-pot { fill: #5b6a70; } .scene .cafe-tonneau { fill: #6b4a2a; } .scene .cafe-vapeur { fill: #f6f1e7; opacity: 0.7; }
+.scene .cafe-ampoule { fill: #d8b25a; } .scene .comptoir .cheminee { fill: #3a3a38; }
+[data-moment='nuit'] .scene .cafe-vitre, [data-moment='crepuscule'] .scene .cafe-vitre { fill: #f3dc8a; }
+[data-moment='nuit'] .scene .cafe-ampoule, [data-moment='crepuscule'] .scene .cafe-ampoule { fill: #ffe9a0; }
+[data-moment='nuit'] .scene .cafe-mur { fill: #9a9484; } [data-moment='nuit'] .scene .cafe-toit { fill: #5c3f2c; } [data-moment='nuit'] .scene .cafe-toit-clair { fill: #6d4c37; }
+[data-moment='nuit'] .scene .comptoir .parasol-clair { fill: #c9c4b8; }
 .scene .pigeonnier-mur { fill: #f1ece0; } .scene .pigeonnier-trou { fill: #2a2f33; } .scene .pigeon { fill: #9aa3a8; }
 .scene .paille { fill: #c9a24a; } .scene .paille-clair { fill: #e0bf6a; } .scene .ruche-entree { fill: #3a2a1a; } .scene .abeille { fill: #f3d24a; }
 .scene .place .modele { display: none; }
@@ -835,6 +844,16 @@ input[aria-invalid='true'] { border-color: var(--erreur); }
 .replique.narrator { font-style: italic; color: var(--encre-douce); }
 .replique .qui { display: block; font-weight: 700; font-size: 0.9rem; color: var(--laiton); }
 .replique.you .qui { color: var(--avion-bleu); }
+
+/* ---- Le café : qui passe, et les soirées ---- */
+.candidats { list-style: none; padding: 0; margin: 0 0 0.6rem; display: grid; gap: 0.7rem; }
+.candidats li { border: 1px dashed var(--papier-ombre); border-radius: var(--rayon); padding: 0.8rem; }
+.candidats h4 { font-family: var(--police-titre); font-weight: 600; font-size: 1.1rem; margin: 0 0 0.2rem; }
+.candidats p { margin: 0 0 0.4rem; }
+.soirees-cafe { margin-top: 1.2rem; }
+.soirees-cafe h3 { font-family: var(--police-titre); font-weight: 600; font-size: 1.2rem; margin: 0 0 0.4rem; }
+.soirees { list-style: none; padding: 0; margin: 0 0 0.6rem; display: grid; gap: 0.7rem; }
+.soirees p { margin: 0.25rem 0 0; }
 
 /* ---- Le courrier ---- */
 

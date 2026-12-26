@@ -13,10 +13,10 @@ import { isLocale, type Locale } from '../auth/validation.ts';
 import { gameDayIndex } from '../sim/day.ts';
 import { seasonOf } from '../sim/saison.ts';
 import { deriveSeed } from '../sim/rng.ts';
-import { findCard, findPilot, localizeScene } from '../world/index.ts';
+import { findCard, findEvening, findPilot, localizeEvening, localizeScene } from '../world/index.ts';
 import { cleanCompanyName, suggestNames } from '../world/names.ts';
 import {
-  busyUntil, currentFatigue, discardCard, dispatch, fatiguePoints, listFlights, listHand, listLedger, openRegion, pendingEvent, placeDecoration, planDispatch, playCard, restedAt, runwayClosedUntil, settle, unlockedRegions, upgradeZone, type News,
+  busyUntil, candidates, currentFatigue, discardCard, dispatch, eveningOpen, fatiguePoints, hearEvening, heardEvenings, listFlights, listHand, listLedger, openRegion, pendingEvent, placeDecoration, planDispatch, playCard, restedAt, runwayClosedUntil, settle, unlockedRegions, upgradeZone, type News,
 } from './sim.ts';
 import type { Database } from '../db/database.ts';
 
@@ -36,6 +36,11 @@ const sceneSchema = {
   params: { type: 'object', required: ['pilot', 'index'], properties: { pilot: { type: 'string', maxLength: 32 }, index: { type: 'string', pattern: '^[0-9]$' } } },
   // La langue de la page, pas celle de l'inscription : on peut changer de langue après coup.
   querystring: { type: 'object', additionalProperties: false, properties: { locale: { type: 'string', maxLength: 5 } } },
+} as const;
+
+const eveningSchema = {
+  params: { type: 'object', required: ['evening'], properties: { evening: { type: 'string', maxLength: 40 } } },
+  querystring: sceneSchema.querystring,
 } as const;
 
 const dispatchSchema = {
@@ -104,6 +109,9 @@ function view(db: Database, state: CompanyState, now: number, news: News[] = [])
     album: state.stamps.map((s) => ({ id: s.stamp, earnedAt: s.earnedAt })),
     hand: listHand(db, state.company.id),
     pendingEvent: pendingEvent(db, state.company),
+    // Le café : qui passe en ce moment, et les soirées déjà passées.
+    candidates: candidates(db, state.company.id).map((p) => p.id),
+    evenings: heardEvenings(db, state.company.id),
     runwayClosedUntil: ((t) => (t !== null && t > now ? t : null))(runwayClosedUntil(db, state.company.id)),
     flights,
     logbook: listLedger(db, state.company.id),
@@ -297,5 +305,16 @@ export function registerGameRoutes(app: FastifyInstance, ctx: AppContext): void 
     // colle qu'une fois.
     if (i === 0) awardStamp(ctx.db, company.id, 's-histoire', ctx.now());
     return localizeScene(template, i, localeOf(request, request.query as { locale?: string }));
+  });
+
+  /** Une soirée au café, si ceux qu'elle réunit sont là et que le café peut les recevoir. */
+  app.get('/v1/company/evenings/:evening', { schema: eveningSchema, preHandler: requirePlayer }, async (request, reply) => {
+    const company = findCompanyByPlayer(ctx.db, request.player!.id);
+    if (!company) return reply.code(404).send({ error: 'no_company' });
+    const evening = findEvening((request.params as { evening: string }).evening);
+    if (!evening) return reply.code(404).send({ error: 'not_found' });
+    if (!eveningOpen(ctx.db, company.id, evening)) return reply.code(403).send({ error: 'evening_locked' });
+    hearEvening(ctx.db, company.id, evening, ctx.now());
+    return localizeEvening(evening, localeOf(request, request.query as { locale?: string }));
   });
 }

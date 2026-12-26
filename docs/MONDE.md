@@ -267,7 +267,9 @@ engagés, elles ne sortent plus du paquet. Les effets mesurés sont dans la
 
 Prosper est là dès le premier jour. Les autres passent au café et se recrutent
 avec une carte « pilote de passage », ou ses cousines de la Forêt (une lettre de
-candidature) et de l'Archipel (un pilote qui attend près du hangar). **Bastien**,
+candidature) et de l'Archipel (un pilote qui attend près du hangar). Ils passent dans
+l'ordre du tableau : un à la fois devant la cafetière, deux au comptoir, trois dans la
+salle du soir, et le joueur choisit parmi ceux-là (26 décembre 2026). **Bastien**,
 l'ancien propriétaire, est mort avant le début du jeu ; il n'apparaît que dans ce
 que les autres en disent.
 
@@ -305,6 +307,21 @@ reste vrai quand on en ajoute.
   enfants comptent les hublots. Rosalie et le vieux frère Anselme veulent en couler une
   à Sonnefeuille — et elle ne tiendra pas dans un seul avion. C'est la porte du fret
   lourd.
+
+### Les soirées au café
+
+Dès que le café a son comptoir, deux pilotes engagés se parlent devant le joueur, quand
+il a fait sept vols avec chacun (`packages/server/src/world/soirees.ts`). Chaque pilote a
+la sienne, toujours un homme et une femme.
+
+| Soirée | Qui | Ce qui s'y dit |
+|---|---|---|
+| *Sur dix* | Prosper et Garance | Les notes qu'elle mettait aux atterrissages, depuis son quai ; et le huit du jour de l'oie |
+| *L'huile des lampes* | Ilias et Ysé | Il compte l'huile, elle lui montre ce qu'elle rapporte |
+| *À l'oreille* | Aurèle et Solenn | Deux façons d'entendre un moteur qui boite, et le même écrou au bout |
+| *La carte trop petite* | Teodor et Hedda | Le désert et la glace, et combien de carburant garder ici |
+| *Le jeudi* | Gaspard et Rosalie | Le banc de Villechaudron, une boucle de besace, le poinçon de la grand-mère |
+| *La grande tablée* | Prosper et tous les autres | Salle du soir, six pilotes. Du temps de Bastien, on était deux |
 
 ## Les traits
 
@@ -392,7 +409,7 @@ pas plus courte que d'un cran que celle qu'il demande.
 
 ## L'aérodrome
 
-Quatre zones à restaurer (le café et l'atelier de peinture viendront peut-être) :
+Cinq zones à restaurer :
 
 - **La piste** : pré fauché → piste roulée (900 F, le Martinet se pose) → grande piste
   (2 400 F, le Héron se pose).
@@ -414,6 +431,13 @@ Quatre zones à restaurer (le café et l'atelier de peinture viendront peut-êtr
   quart moins souvent) → la tour et son feu (3 000 F : un feu tournant balaie la
   vallée la nuit, et les vols de nuit ont près d'un tiers d'incidents en moins : 30 %). Le feu
   clignote dans la scène au crépuscule et la nuit.
+- **Le café** (26 décembre 2026) : une cafetière sur une planche, entre deux tonneaux (un
+  pilote passe à la fois) → le comptoir (600 F : on choisit entre deux pilotes, et au
+  retour d'un vol, qui a moins de 12 de moral en regagne un point) → la salle du soir
+  (1 600 F : on choisit entre trois, et le moral remonte jusqu'à 16). Rien à faire
+  chaque jour : le café console ceux qui rentrent, il ne réclame pas de visite. Dans la
+  scène, il est à gauche de la tour ; ses fenêtres s'allument le soir, et la salle du
+  soir tend une guirlande jusqu'aux tables. Les tables, elles, restent une décoration.
 
 **Les avions sont sur le terrain.** Chaque avion au repos a sa place et son dessin :
 la Grive en biplan, le Martinet en monoplan rouge, le Héron en trimoteur de tôle
@@ -485,7 +509,7 @@ route de la Côte, une par escale, Sur l'eau, Toute la Côte. Huit pour l'Archip
 route des îles, une par île, Tout l'Archipel. Neuf pour la forêt : La route de la
 forêt, une par escale, Dans la clairière, Toute la forêt. Trois pour le fret lourd :
 Le premier convoi, La coulée, La cloche de Sainte-Lueur. Cinq pour l'année : une par
-saison, et Une année. Une collection, pas un classement.
+saison, et Une année. Deux pour le café : Une soirée au café, La grande tablée. Une collection, pas un classement.
 
 **Ce que vaut une page.** Chaque page vaut **un cachet** ; une première livraison
 lointaine en vaut deux ou trois (chaque région le précise plus haut). Les cachets ne se
@@ -493,7 +517,7 @@ dépensent qu'à ouvrir une route, et une route demande deux choses : son prix e
 cachets, et la page « toute la région » de la précédente. Une route fermée dit les
 deux, chacune avec son état, et nomme les escales qui restent à livrer. Dans l'album,
 chaque page porte sa valeur en coin (+1, +2, +3), et l'album affiche la somme : « 10
-pages sur 46 · 13 cachets gagnés ».
+pages sur 48 · 13 cachets gagnés ».
 
 ## Ce qui viendra (prévu, pas encore écrit)
 

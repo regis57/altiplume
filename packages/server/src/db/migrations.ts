@@ -380,4 +380,19 @@ export const MIGRATIONS: readonly Migration[] = [
       );
     `,
   },
+  {
+    version: 18,
+    name: 'le-cafe',
+    sql: `
+      -- Le café (26/12) : une cinquième zone à restaurer. Chaque compagnie a sa cafetière.
+      INSERT OR IGNORE INTO company_zones (company_id, zone, level) SELECT id, 'cafe', 1 FROM companies;
+      -- Les soirées qu'on y a passées : une ligne par soirée, à la première écoute.
+      CREATE TABLE company_evenings (
+        company_id  TEXT NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+        evening     TEXT NOT NULL,
+        heard_at    INTEGER NOT NULL,
+        PRIMARY KEY (company_id, evening)
+      );
+    `,
+  },
 ];
