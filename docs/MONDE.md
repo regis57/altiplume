@@ -369,6 +369,12 @@ sections.
   vraiment la piste** le nombre d'heures écrit sur le bouton ; la carte dit jusqu'à
   quelle heure. Avant, l'attente visait un vol en l'air, et s'il n'y en avait aucun, on
   repartait aussitôt — « Dormir sur place », puis un vol dans la minute.
+  **Piste fermée, on prépare quand même ses vols** (règle du 26/12) : l'avion et le pilote
+  sont retenus, les frais payés, et le vol décolle de lui-même à la réouverture. Avant,
+  l'envoi était refusé jusque-là : pour qui passe vingt minutes par jour, attendre deux
+  heures coûtait la visite entière. Le délai du contrat, la nuit, la saison, la fatigue et l'usure se
+  comptent depuis le décollage. Si un autre imprévu fait attendre encore, les vols retenus
+  au sol attendent d'autant.
 - **6 opportunités** : un Martinet d'occasion, une Grive d'occasion, le Héron des
   Messageries, un pilote de passage, la fête des Tilleuls, la vieille carte de Bastien.
   (Jusqu'au 12/10, aucune carte ne vendait le Héron ni une seconde Grive : la grande

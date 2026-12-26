@@ -113,11 +113,14 @@ describe("l'aide dit vrai sur les imprévus", () => {
     expect(aide.en).toContain('<strong>Waiting closes the runway</strong> for as long as the answer says');
   });
 
-  it("« Expédier » grisé : un imprévu à trancher, ou une piste fermée parce qu'on a choisi d'attendre", () => {
+  it("« Expédier » grisé : un imprévu à trancher ; piste fermée, le vol se prépare et part à la réouverture", () => {
     expect(aide.fr).not.toContain('Tranchez-le, la piste se libère');
     expect(aide.en).not.toContain('Decide it, and the runway clears');
-    expect(aide.fr).toContain("Si vous avez choisi d'attendre, la piste reste fermée jusqu'à l'heure écrite sur vos cartes");
-    expect(aide.en).toContain('If you chose to wait, the runway stays closed until the time shown on your cards');
+    // Tenu par le serveur : imprevus.test.ts.
+    expect(aide.fr).toContain("le vol se prépare, et décolle quand la piste rouvre, à l'heure écrite sur vos cartes");
+    expect(aide.en).toContain('the flight gets ready, and takes off when the runway reopens, at the time shown on your cards');
+    expect(aide.fr).toContain("préparez vos vols tout de suite, ils partiront d'eux-mêmes à la réouverture");
+    expect(aide.en).toContain("get your flights ready straight away, and they'll leave by themselves when the runway reopens");
   });
 });
 

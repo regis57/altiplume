@@ -512,7 +512,7 @@ export function settle(db: Database, company: Company, playerId: string, now: nu
 
 export type DispatchError =
   | 'card_unknown' | 'card_not_contract' | 'plane_unknown' | 'pilot_unknown' | 'plane_busy' | 'pilot_busy' | 'pilot_tired'
-  | 'plane_too_small' | 'runway_too_short' | 'home_runway_too_short' | 'needs_seaplane' | 'needs_water' | 'needs_clearing_plane' | 'out_of_range' | 'not_enough_francs' | 'event_pending' | 'runway_closed' | 'region_locked'
+  | 'plane_too_small' | 'runway_too_short' | 'home_runway_too_short' | 'needs_seaplane' | 'needs_water' | 'needs_clearing_plane' | 'out_of_range' | 'not_enough_francs' | 'event_pending' | 'region_locked'
   | 'convoy_not_needed' | 'convoy_same';
 
 /** Un équipage : un avion, un pilote, ce qu'ils coûtent et ce qu'ils mettent pour l'aller. */
@@ -526,6 +526,8 @@ export interface Crew {
 export interface DispatchPlan extends Crew {
   readonly card: ContractCard;
   readonly destination: Destination;
+  /** L'heure du décollage : tout de suite, ou à la réouverture de la piste si elle est fermée. */
+  readonly departsAt: number;
   /** Ce que la tour de la Croisette fait au temps et à la nuit ; 1 = rien. */
   readonly tower?: { readonly weather: number; readonly night: number };
   /** Le fuseau du joueur : la nuit aux lanternes se compte à son heure. */
@@ -584,6 +586,12 @@ function checkCrew(
 /**
  * Vérifie une intention d'expédition et calcule ce qu'elle coûtera et durera.
  *
+ * Quand on a choisi d'attendre, la piste est fermée le temps annoncé : le vol se prépare
+ * quand même, et décolle de lui-même à la réouverture (`departsAt`). Jusqu'au 26 décembre,
+ * l'envoi était refusé jusque-là : pour qui passe vingt minutes par jour, « Attendre (2 h) »
+ * coûtait la visite entière, et non deux heures. L'avion et le pilote doivent être au sol
+ * maintenant ; le repos, l'usure et la saison se lisent à l'heure du décollage.
+ *
  * `wing` : le second équipage d'un convoi. Il n'est accepté que si un seul avion
  * ne suffit pas (sinon `convoy_not_needed`), et les deux réunis doivent porter
  * tous les sacs.
@@ -599,21 +607,20 @@ export function planDispatch(
   if (!inHand) return { ok: false, error: 'card_unknown' };
   // Un imprévu en main, c'est une vache sur la piste : rien ne décolle tant qu'on n'a pas tranché.
   if (pendingEvent(db, company)) return { ok: false, error: 'event_pending' };
-  // Et quand on a choisi d'attendre, la piste reste fermée le temps annoncé.
-  const closed = runwayClosedUntil(db, company.id);
-  if (closed !== null && closed > now) return { ok: false, error: 'runway_closed' };
+  // Et quand on a choisi d'attendre, la piste reste fermée le temps annoncé : le vol part ensuite.
+  const departsAt = Math.max(now, runwayClosedUntil(db, company.id) ?? 0);
   const destination = findDestination(card.destination);
   if (!destination) return { ok: false, error: 'card_unknown' };
   if (!unlockedRegions(db, company.id).includes(destination.region)) return { ok: false, error: 'region_locked' };
 
   const busy = db.prepare('SELECT plane_id, pilot_id FROM flights WHERE company_id = ? AND departed_at + 2 * duration_ms > ?').all(company.id, now) as { plane_id: string; pilot_id: string }[];
-  const lead = checkCrew(db, company, destination, planeId, pilotId, busy, now, wing ? undefined : card.bags);
+  const lead = checkCrew(db, company, destination, planeId, pilotId, busy, departsAt, wing ? undefined : card.bags);
   if (!lead.ok) return lead;
   let second: Crew | undefined;
   if (wing) {
     if (lead.crew.model.capacity >= card.bags) return { ok: false, error: 'convoy_not_needed' };
     if (wing.plane === planeId || wing.pilot === pilotId) return { ok: false, error: 'convoy_same' };
-    const w = checkCrew(db, company, destination, wing.plane, wing.pilot, busy, now);
+    const w = checkCrew(db, company, destination, wing.plane, wing.pilot, busy, departsAt);
     if (!w.ok) return w;
     if (lead.crew.model.capacity + w.crew.model.capacity < card.bags) return { ok: false, error: 'plane_too_small' };
     second = w.crew;
@@ -627,7 +634,7 @@ export function planDispatch(
   const towerLevel = (db.prepare("SELECT level FROM company_zones WHERE company_id = ? AND zone = 'tour'").get(company.id) as { level: number } | undefined)?.level ?? 1;
   const towerDef = WORLD.zones.find((z) => z.id === 'tour')?.levels.find((l) => l.level === towerLevel);
   const tower = { weather: towerDef?.weather ?? 1, night: towerDef?.night ?? 1 };
-  return { ok: true, plan: { ...lead.crew, card, destination, durationMs, cost, tower, timezone: companyTimezone(db, company.id), ...(second ? { wing: second } : {}) } };
+  return { ok: true, plan: { ...lead.crew, card, destination, durationMs, cost, departsAt, tower, timezone: companyTimezone(db, company.id), ...(second ? { wing: second } : {}) } };
 }
 
 /**
@@ -652,6 +659,9 @@ export function incidentRisk(plan: Pick<DispatchPlan, 'destination' | 'model' | 
 
 /**
  * Expédie : débite le coût, fatigue le pilote, tire l'aléa du vol, enregistre le vol.
+ * Tout ce qui tient au vol (la nuit, la saison, le délai, la fatigue, l'usure) se compte
+ * depuis son décollage, qui peut attendre la réouverture de la piste (`plan.departsAt`) ;
+ * les francs, eux, sortent de la caisse au moment où on l'envoie.
  *
  * Un convoi s'enregistre en deux lignes de vol partis ensemble : celle de tête
  * porte la récompense ; celle de l'ailier ne porte rien, mais occupe son avion et
@@ -661,32 +671,33 @@ export function incidentRisk(plan: Pick<DispatchPlan, 'destination' | 'model' | 
  */
 export function dispatch(db: Database, company: Company, playerId: string, plan: DispatchPlan, now: number): FlightRow {
   return transaction(db, () => {
+    const at = Math.max(now, plan.departsAt);
     const row = db.prepare('SELECT flights_count FROM companies WHERE id = ?').get(company.id) as { flights_count: number };
     const rng = makeRng(deriveSeed(playerId, row.flights_count, 'flight'));
-    const leadIncident = rng() > 1 - incidentRisk(plan, now);
+    const leadIncident = rng() > 1 - incidentRisk(plan, at);
     let durationMs = plan.durationMs;
     // La saison pèse sur le temps qu'il fait : l'été chasse la brume et le vent de mer, l'automne ramène la brume.
     // Et la vigie de la tour, qui a regardé le ciel avant le départ.
     const lookout = plan.tower?.weather ?? 1;
-    if (plan.destination.hazard === 'fog' && rng() < 0.5 * traitFactor(plan.template, 'fogRisk') * seasonEffect(now, 'fogRisk') * lookout) durationMs += FOG_DELAY_MS;
-    if (plan.destination.hazard === 'seawind' && rng() < 0.4 * traitFactor(plan.template, 'fogRisk') * seasonEffect(now, 'seawindRisk') * lookout) durationMs += SEAWIND_DELAY_MS;
+    if (plan.destination.hazard === 'fog' && rng() < 0.5 * traitFactor(plan.template, 'fogRisk') * seasonEffect(at, 'fogRisk') * lookout) durationMs += FOG_DELAY_MS;
+    if (plan.destination.hazard === 'seawind' && rng() < 0.4 * traitFactor(plan.template, 'fogRisk') * seasonEffect(at, 'seawindRisk') * lookout) durationMs += SEAWIND_DELAY_MS;
     // L'ailier a son propre moteur, et donc son propre aléa ; le convoi attend le plus lent.
-    const wingIncident = plan.wing ? rng() > 1 - incidentRisk({ ...plan.wing, destination: plan.destination, durationMs: plan.durationMs, ...(plan.timezone ? { timezone: plan.timezone } : {}), ...(plan.tower ? { tower: plan.tower } : {}) }, now) : false;
+    const wingIncident = plan.wing ? rng() > 1 - incidentRisk({ ...plan.wing, destination: plan.destination, durationMs: plan.durationMs, ...(plan.timezone ? { timezone: plan.timezone } : {}), ...(plan.tower ? { tower: plan.tower } : {}) }, at) : false;
     if (leadIncident || wingIncident) durationMs = Math.round(durationMs * INCIDENT_DELAY_FACTOR);
 
     // Ligne régulière : rien au départ, le tarif moins l'avance à l'arrivée — et jamais moins que zéro.
     const advanced = plan.card.standing === true;
     const debit = advanced ? 0 : plan.cost;
     // L'hiver, le courrier vaut plus cher : la prime de froid s'ajoute au tarif (pas à la prime de délai).
-    const tariff = Math.round(plan.card.reward * seasonEffect(now, 'reward'));
+    const tariff = Math.round(plan.card.reward * seasonEffect(at, 'reward'));
     const reward = advanced ? Math.max(0, tariff - plan.cost) : tariff;
     const id = newId();
-    const deadline = now + plan.card.softDeadlineHours * 3_600_000;
+    const deadline = at + plan.card.softDeadlineHours * 3_600_000;
     const insert = db.prepare(`INSERT INTO flights (id, company_id, card, plane_id, pilot_id, destination, departed_at, duration_ms, deadline_at, reward, bonus, incident, convoy)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
-    insert.run(id, company.id, plan.card.id, plan.plane.id, plan.pilot.id, plan.destination.id, now, durationMs, deadline, reward, plan.card.bonus, leadIncident ? 1 : 0, plan.wing ? id : null);
+    insert.run(id, company.id, plan.card.id, plan.plane.id, plan.pilot.id, plan.destination.id, at, durationMs, deadline, reward, plan.card.bonus, leadIncident ? 1 : 0, plan.wing ? id : null);
     if (plan.wing) {
-      insert.run(newId(), company.id, plan.card.id, plan.wing.plane.id, plan.wing.pilot.id, plan.destination.id, now, durationMs, deadline, 0, 0, wingIncident ? 1 : 0, id);
+      insert.run(newId(), company.id, plan.card.id, plan.wing.plane.id, plan.wing.pilot.id, plan.destination.id, at, durationMs, deadline, 0, 0, wingIncident ? 1 : 0, id);
     }
     db.prepare('DELETE FROM company_hand WHERE company_id = ? AND card = ?').run(company.id, plan.card.id);
     db.prepare('UPDATE companies SET francs = francs - ?, flights_count = flights_count + 1 WHERE id = ?').run(debit, company.id);
@@ -697,9 +708,9 @@ export function dispatch(db: Database, company: Company, playerId: string, plan:
       const wear = Math.round((FLIGHT_WEAR + (incident ? INCIDENT_WEAR : 0)) * traitFactor(crew.template, 'wear'));
       const fatigueGain = Math.max(1, Math.round(((2 * durationMs) / 60_000) * fatigueFactor(crew.template, plan.destination)));
       db.prepare('UPDATE company_planes SET wear = ?, wear_at = ? WHERE id = ?')
-        .run(Math.min(100, crew.plane.wear + wear), busyUntil({ departed_at: now, duration_ms: durationMs }), crew.plane.id);
+        .run(Math.min(100, crew.plane.wear + wear), busyUntil({ departed_at: at, duration_ms: durationMs }), crew.plane.id);
       db.prepare('UPDATE company_pilots SET fatigue = ?, fatigue_at = ? WHERE id = ?')
-        .run(Math.min(FATIGUE_MAX_MIN, currentFatigue(crew.pilot, now) + fatigueGain), busyUntil({ departed_at: now, duration_ms: durationMs }), crew.pilot.id);
+        .run(Math.min(FATIGUE_MAX_MIN, currentFatigue(crew.pilot, at) + fatigueGain), busyUntil({ departed_at: at, duration_ms: durationMs }), crew.pilot.id);
     }
     ledger(db, company.id, now, 'flight.departed', -debit, plan.destination.id);
     return db.prepare('SELECT * FROM flights WHERE id = ?').get(id) as unknown as FlightRow;
@@ -744,9 +755,15 @@ export function playCard(db: Database, company: Company, cardId: string, choiceI
         // Attendre, c'est attendre : la piste reste fermée le nombre d'heures annoncé
         // (règle du 14/10 ; avant, le « retard » visait un vol en l'air, et s'il n'y en
         // avait aucun, on pouvait repartir tout de suite après « dormir sur place »).
-        // Les vols déjà en l'air, eux, ne sont pas concernés.
-        const until = Math.max(now, runwayClosedUntil(db, company.id) ?? 0) + e.waitHours * 3_600_000;
+        // Les vols déjà en l'air, eux, ne sont pas concernés ; ceux qu'une attente précédente
+        // retenait au sol attendent d'autant plus.
+        const longer = e.waitHours * 3_600_000;
+        const until = Math.max(now, runwayClosedUntil(db, company.id) ?? 0) + longer;
         db.prepare('UPDATE companies SET runway_closed_until = ? WHERE id = ?').run(until, company.id);
+        for (const [table, column, key] of [['company_planes', 'wear_at', 'plane_id'], ['company_pilots', 'fatigue_at', 'pilot_id']] as const) {
+          db.prepare(`UPDATE ${table} SET ${column} = ${column} + ? WHERE id IN (SELECT ${key} FROM flights WHERE company_id = ? AND departed_at > ?)`).run(longer, company.id, now);
+        }
+        db.prepare('UPDATE flights SET departed_at = departed_at + ?, deadline_at = deadline_at + ? WHERE company_id = ? AND departed_at > ?').run(longer, longer, company.id, now);
         effects['waitHours'] = e.waitHours;
       }
       if (e.stamps) { db.prepare('UPDATE companies SET stamps = stamps + ? WHERE id = ?').run(e.stamps, company.id); effects['stamps'] = e.stamps; }

@@ -65,7 +65,8 @@ function view(db: Database, state: CompanyState, now: number, news: News[] = [])
   const all = rows.map((f) => {
     const arrivesAt = f.departed_at + f.duration_ms;
     const back = busyUntil(f);
-    const status = now >= back ? 'done' : now >= arrivesAt ? 'returning' : 'en_route';
+    // « waiting » : la piste est fermée, le vol est prêt et décolle à la réouverture.
+    const status = now >= back ? 'done' : now >= arrivesAt ? 'returning' : now >= f.departed_at ? 'en_route' : 'waiting';
     return {
       id: f.id, card: f.card, destination: f.destination, plane: f.plane_id, pilot: f.pilot_id,
       departedAt: f.departed_at, arrivesAt, busyUntil: back, deadlineAt: f.deadline_at, reward: f.reward, bonus: f.bonus,

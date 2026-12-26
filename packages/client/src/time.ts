@@ -72,8 +72,8 @@ export function nextDrawText(now: number, locale: Locale, timeZone?: string): st
 /**
  * Les heures où l'écran doit redemander l'état, en plus des vols : la fin du repos d'un
  * pilote au sol, la réouverture de la piste après un imprévu. Sans elles, l'option du
- * pilote et le bouton « Expédier » restaient grisés jusqu'au filet de deux minutes
- * (ou jusqu'au retour sur l'onglet), alors que le serveur acceptait déjà.
+ * pilote restait grisée, et les vols préparés piste fermée restaient au sol à l'écran,
+ * jusqu'au filet de deux minutes (ou jusqu'au retour sur l'onglet).
  */
 export function waitsOf(c: {
   readonly now: number;

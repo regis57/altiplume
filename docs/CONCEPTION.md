@@ -99,7 +99,7 @@ Le moteur de variété du jeu, et l'héritage des démos de Tarot et de 8 améri
 
 - **Main de 5**, tirage de 3 par jour (jour = 24 h réelles). Les jours d'absence tirent aussi leurs cartes, au retour, du plus ancien au plus récent : seules se perdent celles qui n'ont pas la place dans la main (deux jours suffisent à remplir une main vide).
 - **Contrats** : une destination, un chargement, un délai souple, une récompense. Le délai souple donne un bonus s'il est tenu, jamais de pénalité s'il ne l'est pas.
-- **Imprévus** : météo, panne, pilote malade, grève du bac. Ils se résolvent par un choix (payer, attendre, risquer).
+- **Imprévus** : météo, panne, pilote malade, grève du bac. Ils se résolvent par un choix (payer, attendre, risquer). Attendre ferme la piste, mais n'arrête plus la visite (26 décembre 2026) : les vols se préparent quand même et partent d'eux-mêmes à la réouverture, avec un délai compté à partir de là. Avant, attendre une heure coûtait toute la séance à qui joue vingt minutes.
 - **Opportunités** : un avion d'occasion, un pilote de passage, une fête au village.
 - **Histoires** : pas de carte. Les trois scènes d'un pilote s'ouvrent par l'affinité, à 3, 7 et 12 vols faits ensemble.
 
