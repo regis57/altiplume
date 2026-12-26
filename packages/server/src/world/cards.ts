@@ -1,7 +1,7 @@
 /**
  * Les cartes : le moteur de variété du jeu.
  *
- * Trois par jour, dans une main de cinq. Les contrats ont un délai souple :
+ * Quatre par jour, dans une main de sept. Les contrats ont un délai souple :
  * tenu, il rapporte un bonus ; dépassé, il ne coûte rien. Les imprévus se
  * résolvent par un choix. Les opportunités, on les saisit ou on les laisse.
  */

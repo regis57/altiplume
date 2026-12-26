@@ -105,7 +105,7 @@ describe("la carte d'un avion dit qu'il lui faudra un pilote, et d'où il viendr
   });
 
   it("la main pleine, l'achat libère la place de la carte : le pilote vient au prochain tirage", () => {
-    const pleine = { ...grive, hand: [{ card: 'o-grive' }, { card: 'c-lettres-pont' }, { card: 'c-farine' }, { card: 'c-semences' }, { card: 'o-fete' }] };
+    const pleine = { ...grive, hand: [{ card: 'o-grive' }, { card: 'c-lettres-pont' }, { card: 'c-farine' }, { card: 'c-semences' }, { card: 'o-fete' }, { card: 'c-journal' }, { card: 'c-miel' }] };
     expect(pleine.hand).toHaveLength(HAND_SIZE);
     expect(planeOffer(world, pleine, 'grive', 1500).pilot).toBe('nextDraw');
   });
@@ -153,7 +153,7 @@ describe("le cap : un avion de plus que de pilotes attend le sien", () => {
   });
 
   it("la main pleine : au premier tirage qui y trouvera une place", () => {
-    const pleine = [{ card: 'c-lettres-pont' }, { card: 'c-farine' }, { card: 'c-semences' }, { card: 'c-pressoir' }, { card: 'o-fete' }];
+    const pleine = [{ card: 'c-lettres-pont' }, { card: 'c-farine' }, { card: 'c-semences' }, { card: 'c-pressoir' }, { card: 'o-fete' }, { card: 'c-journal' }, { card: 'c-miel' }];
     expect(awaitedPilot(world, { ...deuxGrives, hand: pleine })).toBe('handFull');
   });
 

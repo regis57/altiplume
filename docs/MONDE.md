@@ -325,7 +325,8 @@ bout (règle du 14/10).
 
 ## Les cartes
 
-Trois par jour, dans une main de cinq, y compris les jours où le joueur ne vient pas. Tirage déterministe (graine par joueur et par
+Quatre par jour, dans une main de sept, y compris les jours où le joueur ne vient pas
+(règle du 26 décembre 2026 ; trois et cinq jusque-là). Tirage déterministe (graine par joueur et par
 jour) : rejouable, auditable, impossible à manipuler depuis le navigateur.
 
 Le monde compte **105 cartes qui se tirent** (compté sur le monde chargé, le 18 octobre
@@ -338,8 +339,7 @@ vallée, 2 pour la Côte, 2 pour l'Archipel, 3 pour la forêt).
 **Chaque contrat paie un quart de plus** (règle du 31/10) : la récompense et le bonus
 des 72 contrats qui se tirent — toutes régions, fret lourd et saisons compris — sont
 multipliés par 1,25 et arrondis au franc ; le journal du matin passe de 33 F + 8 à
-41 F + 10. Le tirage, lui, ne change pas : trois cartes par jour, cinq en main au plus ;
-c'est chaque carte qui vaut plus. La ligne régulière reste à 25 F sans bonus. Un vol
+41 F + 10. Le tirage, lui, n'avait pas changé ce jour-là : c'est chaque carte qui vaut plus. La ligne régulière reste à 25 F sans bonus. Un vol
 déjà parti garde le tarif de son départ.
 
 La liste ci-dessous est celle de la vallée, hors fret lourd et saisons, qui ont leurs
@@ -466,9 +466,9 @@ au pied du pommier.
   et × 1,5 avec l'atelier, jamais sous zéro (règle du 18/10 ; avant, elle ne
   redescendait jamais). Un avion usé jusqu'à 100 est remis à neuf en dix heures, en six
   heures quarante à l'atelier. L'écran affiche l'usure à jour à chaque visite.
-- **Cartes** : trois par jour de jeu (minuit UTC), dans la place qui reste d'une main
-  de cinq. Les jours d'absence tirent aussi les leurs, au retour, du plus ancien au
-  plus récent (le serveur ne remonte que deux jours : 3 + 3 remplissent une main
+- **Cartes** : quatre par jour de jeu (minuit UTC), dans la place qui reste d'une main
+  de sept. Les jours d'absence tirent aussi les leurs, au retour, du plus ancien au
+  plus récent (le serveur ne remonte que deux jours : 4 + 4 remplissent une main
   vide) ; une compagnie neuve ne tire que le jour de sa fondation. Ce qu'on n'a pas
   la place de prendre, quelqu'un d'autre l'a porté : ce n'est pas une perte. Une
   carte défaussée ne revient pas le jour même.

@@ -36,8 +36,8 @@ export interface OfferCompany {
   readonly zones: Readonly<Record<string, number>>;
 }
 
-/** La main : cinq cartes au plus, comme au serveur (sim.ts, `HAND_SIZE`) ; un test les compare. */
-export const HAND_SIZE = 5;
+/** La main : sept cartes au plus, comme au serveur (sim.ts, `HAND_SIZE`) ; un test les compare. */
+export const HAND_SIZE = 7;
 
 /**
  * D'où viendra le pilote d'un avion qui n'en a pas. Un pilote ne mène qu'un avion à la
