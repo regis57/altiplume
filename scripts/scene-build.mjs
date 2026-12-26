@@ -207,6 +207,7 @@ const HANGAR_ART = `
 // 1 — la porte de travers : de la rouille sur la tôle, la porte qui bâille, une planche qui manque ;
 // 2 — un appentis contre le mur gauche, avec l'établi derrière la fenêtre ;
 // 3 — l'atelier à toit en dents de scie sur la droite, et sa cheminée qui fume.
+// 4 — le toit relevé d'un étage, sa rangée de vitres, et la cheminée qui a suivi.
 // Tout est dans le groupe du hangar : la peinture (d-peinture) repeint aussi les ajouts.
 const HANGAR_LEGEND = {
   r: 'toit', R: 'toit-clair', w: 'mur', W: 'mur-clair', d: 'porte', D: 'porte-clair', v: 'vitre', c: 'cheminee', b: 'bardage', s: 'seuil',
@@ -244,10 +245,30 @@ wWwwwWwwdDDDDdwwWwwwWwwwwWw
 wWwwwWwwdDDDDdwwWwwwWwwwwWw
 sssssssssssssssssssssssssss
 `;
-const hangarWorkshop = g('class="niveau-3-seul"', sprite(291, 85, HANGAR_LEGEND, WORKSHOP)
+const hangarWorkshop = g('class="niveau-3-plus"', sprite(291, 85, HANGAR_LEGEND, WORKSHOP)
   + rect(312, 78, 2, 7, 'cheminee')
   + g('class="fumee"', rect(312, 74, 2, 2, 'fumee-a') + rect(314, 70, 3, 2, 'fumee-b') + rect(311, 66, 2, 2, 'fumee-a')));
-const hangar = g('class="hangar" id="scene-hangar"', sprite(222, 70, HANGAR_LEGEND, HANGAR_ART) + hangarRust + hangarLeanTo + hangarWorkshop);
+// La neige sur le toit du hangar : la pente entière, tirée du dessin même du toit
+// (lignes 2 à 10), avec une colonne d'ombre toutes les cinq.
+const snowRoof = g('class="saisonnier hiver-seul"', sprite(222, 70, { n: 'neige', N: 'neige-ombre' },
+  HANGAR_ART.split('\n').map((line, i) => (i >= 3 && i <= 11 ? line.replace(/[Rr]/g, (_, x) => (x % 5 === 0 ? 'N' : 'n')) : line.replace(/[^.]/g, '.'))).join('\n')));
+const RAISED = `
+..........cc....................
+..........cc....................
+........RRRRRRRRRRRRRRRR........
+.....RRRrrrrRrrrrRrrrrRrRRR.....
+..RRRrrrrRrrrrRrrrrRrrrrRrrrRRR.
+RRrrrrRrrrrRrrrrRrrrrRrrrrRrrrRR
+.wWwwwwWwwwwWwwwwWwwwwWwwwwWwww.
+.wvvvvwvvvvwvvvvwvvvvwvvvvwvvvw.
+.wvvvvwvvvvwvvvvwvvvvwvvvvwvvvw.
+.wWwwwwWwwwwWwwwwWwwwwWwwwwWwww.
+.wWwwwwWwwwwWwwwwWwwwwWwwwwWwww.
+`;
+// Le toit relevé se dessine après la neige du grand toit, et porte la sienne.
+const hangarRaised = g('class="niveau-4-seul"', sprite(244, 65, HANGAR_LEGEND, RAISED)
+  + g('class="saisonnier hiver-seul"', sprite(244, 65, { n: 'neige', N: 'neige-ombre' }, RAISED.split('\n').map((line, i) => (i >= 3 && i <= 6 ? line.replace(/[Rr]/g, (_, x) => (x % 5 === 0 ? 'N' : 'n')) : line.replace(/[^.]/g, '.'))).join('\n'))));
+const hangar = g('class="hangar" id="scene-hangar"', sprite(222, 70, HANGAR_LEGEND, HANGAR_ART) + hangarRust + hangarLeanTo + hangarWorkshop + snowRoof + hangarRaised);
 
 // L'enseigne : une planche au-dessus de la porte, le nom peint dessus.
 const sign = g('class="enseigne cache" id="scene-enseigne"',
@@ -635,10 +656,6 @@ ssss.ssss.
 `));
 
 // ---- Les saisons : ce qui n'apparaît qu'en leur temps (data-saison sur la page) ----
-// La neige sur le toit du hangar : la pente entière, tirée du dessin même du toit
-// (lignes 2 à 10), avec une colonne d'ombre toutes les cinq.
-const snowRoof = g('class="saisonnier hiver-seul"', sprite(222, 70, { n: 'neige', N: 'neige-ombre' },
-  HANGAR_ART.split('\n').map((line, i) => (i >= 3 && i <= 11 ? line.replace(/[Rr]/g, (_, x) => (x % 5 === 0 ? 'N' : 'n')) : line.replace(/[^.]/g, '.'))).join('\n')));
 // Des flocons, en deux nappes qui ne tombent pas à la même vitesse.
 const flake = (x, y) => rect(x, y, 1, 1, 'flocon');
 const flakes = g('class="saisonnier hiver-seul flocons"',
@@ -674,7 +691,6 @@ ${runway}
 ${runwayLong}
 ${tower}
 ${hangar}
-${snowRoof}
 ${sign}
 ${flowers}
 ${flag}

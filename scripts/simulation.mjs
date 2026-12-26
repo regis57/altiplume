@@ -268,11 +268,15 @@ function playOne(n, o) {
     return owned < places ? null : { zone, level: lvl + 1, cost: zoneCost(zone, lvl + 1) };
   }
 
-  /** Prendre ce modèle ne laisserait plus de place à la cible, même la zone bâtie jusqu'au bout. */
+  /**
+   * Prendre ce modèle ne laisserait plus de place à la cible, même la zone bâtie jusqu'au
+   * troisième niveau. Le toit relevé du hangar (2 800 F, 26 décembre) ne compte pas : qui
+   * vise un avion lui garde une place, plutôt que d'en payer presque le prix une fois de plus.
+   */
   function lastPlace(model, wanted) {
     const water = findPlane(wanted).runway === 'water';
     if ((findPlane(model).runway === 'water') !== water) return false;
-    const levels = WORLD.zones.find((z) => z.id === (water ? 'ponton' : 'hangar')).levels;
+    const levels = WORLD.zones.find((z) => z.id === (water ? 'ponton' : 'hangar')).levels.filter((l) => l.level <= 3);
     const most = Math.max(...levels.map((l) => (water ? l.seaplanes : l.planes) ?? 0));
     return models().filter((m) => (findPlane(m).runway === 'water') === water).length + 1 >= most;
   }

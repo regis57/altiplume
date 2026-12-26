@@ -148,10 +148,19 @@ describe('le cap dit ce qui manque à la flotte', () => {
     });
   });
 
-  it("un hangar à son dernier niveau, et plein : aucun avion ne viendra, le cap n'en promet pas", () => {
-    // Le serveur ne tire pas de carte d'avion sans place libre (drawCards), et il n'y en aura plus.
-    const cap = route({ ...apresForet, planes: [{ model: 'grive' }, { model: 'grive' }, { model: 'grive' }], zones: { hangar: 3 } });
-    expect(cap.blockers[0]).toEqual({ need: 'range', plane: null, price: 0, works: [], total: 0, stops: ['marais-blanc'] });
+  const grives = (n: number) => Array.from({ length: n }, () => ({ model: 'grive' }));
+
+  it("trois Grives au troisième niveau : le hangar peut encore grandir, le cap dit à quel prix", () => {
+    // Jusqu'au 26 décembre, il s'arrêtait là : le cap ne promettait plus rien, et la région restait fermée.
+    const cap = route({ ...apresForet, planes: grives(3), zones: { hangar: 3 } });
+    expect(cap.blockers[0]).toEqual({ need: 'range', plane: 'pic', price: 3150, works: [{ work: 'hangar', cost: 2800 }], total: 5950, stops: ['marais-blanc'] });
+  });
+
+  it("un hangar à son dernier niveau, et plein : il n'y a plus rien à bâtir, le cap dit de céder un avion", () => {
+    const cap = route({ ...apresForet, planes: grives(6), zones: { hangar: 4 } });
+    expect(cap.blockers[0]).toEqual({ need: 'range', plane: 'pic', price: 3150, works: [{ work: 'cede', cost: 0 }], total: 3150, stops: ['marais-blanc'] });
+    // La carte de l'avion ne vient qu'une fois sa place libre : le cap le rappelle aussi dans ce cas.
+    expect(roomFirst(cap.blockers)).toBe(true);
   });
 });
 

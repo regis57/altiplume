@@ -190,6 +190,25 @@ try {
   assert(capEn.includes("Whitefen: beyond the fleet's range. That takes another hangar bay (1,400 F) and a longer-range plane (Woodpecker W-1, 3,150 F second-hand) — 4,550 F all told.")
     && capEn.includes('Make room first: a plane only turns up in the cards once its place is ready.'),
     `le cap en anglais, ses prix et le total (${capEn})`);
+
+  // Céder la Grive de trop (26 décembre) : le bouton dit le prix, puis demande ; « non »
+  // ne change rien, « oui » rend la place et les francs, et le cap n'a plus de place à bâtir.
+  const till = () => db.prepare('SELECT francs FROM companies').get().francs;
+  const before = till();
+  const spare = page.locator('#avions > li').filter({ hasText: 'Thrush G-2' }).last();
+  await spare.getByRole('button', { name: 'Let Thrush G-2 go for 900 F' }).click();
+  await spare.getByRole('button', { name: 'No, it stays' }).click();
+  assert(await page.locator('#avions > li').count() === 3 && till() === before, 'non : rien ne change');
+  await spare.getByRole('button', { name: 'Let Thrush G-2 go for 900 F' }).click();
+  assert((await spare.textContent()).includes("It won't be coming back"), 'la question dit que c\'est pour de bon');
+  await spare.getByRole('button', { name: 'Yes, let it go' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('#avions > li').length === 2);
+  assert(till() === before + 900, `900 F de plus en caisse (${before} → ${till()})`);
+  assert((await page.textContent('#jeu-message')).includes('left for its new aerodrome'), 'le message le dit');
+  assert((await page.textContent('#bord')).includes('Let go: Thrush G-2'), 'le livre de bord aussi');
+  const capAfter = (await page.textContent('#cap')).replace(/\s+/g, ' ');
+  assert(!capAfter.includes('hangar bay') && capAfter.includes('Woodpecker W-1, 3,150 F second-hand'), `le cap n'a plus de place à bâtir (${capAfter})`);
+  if (shots) await page.screenshot({ path: join(shots, 'e2e-saline-4-cession.png'), fullPage: true });
   db.close();
   process.stdout.write('e2e saline : tout est passé.\n');
 } finally {

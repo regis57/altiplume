@@ -66,7 +66,7 @@ Les noms de lieux sont en français dans la version française et ont des équiv
 ### 4.1 L'aérodrome
 Des zones à restaurer, chacune débloquant une capacité. Cinq existent dans le jeu (leurs niveaux et leurs prix sont dans le [Monde](Monde)) ; l'atelier viendra ensuite :
 - **La piste** : longueur = types d'avions utilisables.
-- **Le hangar** : nombre d'avions, qualité de l'entretien. Son troisième niveau s'appelle déjà « Atelier » : une place de plus, un entretien moins cher et plus rapide, rien d'autre.
+- **Le hangar** : nombre d'avions, qualité de l'entretien. Son troisième niveau s'appelle déjà « Atelier » : une place de plus, un entretien moins cher et plus rapide, rien d'autre. Son quatrième, le toit relevé (26 décembre 2026), porte le hangar à six places, une par avion de terre prévu au jeu. Un avion se **cède** aussi, pour la moitié de son prix neuf (§4.3).
 - **Le ponton** : les hydravions s'y amarrent, et partent pour la Côte et l'Archipel.
 - **La tour** : météo visible, vols de nuit.
 - **Le café** (26 décembre 2026) : recrutement des pilotes, moral, lieu des histoires. La carte « pilote de passage » (§4.2) reste ce qui fait venir quelqu'un ; le café fixe entre combien de pilotes on choisit (un, deux, puis trois). Au retour d'un vol, il rend un point de moral à qui en manque, jusqu'à 12 au comptoir et 16 dans la salle du soir : une aide pour ceux qui rentrent, jamais une corvée quotidienne. Et il ouvre les **soirées** (§4.2). Les tables du café restent une décoration.
@@ -94,6 +94,10 @@ Cinq archétypes au lancement complet, trois dans la première version :
 | Long-courrier | très longue | moyenne | moyenne | fragile | Grand Blanc, Désert |
 
 Usure à chaque vol, entretien au hangar : au sol, l'usure redescend de dix points par heure, une fois et quart plus vite avec l'établi, une fois et demie avec l'atelier (règle du 18 octobre 2026 ; un avion usé ne le reste pas, l'absence répare). Plus tard, des pièces améliorables à l'atelier (moteur, réservoir, soute, instruments) : rien de tel dans le jeu aujourd'hui (§4.1).
+
+**Le hangar ne ferme aucune région** (26 décembre 2026). Chaque région demande son avion : la Forêt a des clairières où seul le Pic se pose, l'Archipel des îles que seul le Goéland atteint. Or le hangar s'arrêtait à trois places, le ponton à deux, et un avion ne se cédait pas : une place mal employée l'était pour toujours. Compté sur le monde de ce jour, Grive de départ comprise : sur les 10 façons de remplir un hangar à trois places, 6 rendaient la Forêt impossible à finir ; deux Sternes au ponton fermaient l'Archipel. Deux règles y répondent :
+- le hangar a un quatrième niveau (2 800 F), à **six places** : autant que le jeu prévoit d'avions de terre. Un test compare les places aux avions du monde, pour ceux qui viendront ;
+- un avion se **cède**, pour la moitié de son prix neuf, à dix francs près. C'est toujours moins que sa carte d'occasion : on ne gagne rien à acheter pour céder. Le jeu refuse de laisser partir le dernier avion capable de faire la ligne régulière, celle qui garantit qu'une compagnie sans un franc vole encore, et un avion en vol. Quand tout est bâti et plein, le cap dit de céder un avion.
 
 ### 4.4 Les cartes
 Le moteur de variété du jeu, et l'héritage des démos de Tarot et de 8 américain.

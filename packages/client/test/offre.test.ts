@@ -75,16 +75,17 @@ describe("une carte d'avion trop chère peut attendre dans la main, et le dit", 
     expect(planeOffer(vrai, { ...grive, francs: 6000 }, 'heron', 5600)).toMatchObject({ runway: false, canBuy: true, canWait: false });
   });
 
-  it("l'atelier plein, trois avions : la place ne viendra jamais, la carte ne dit pas d'attendre", () => {
-    const pleine: OfferCompany = { ...grive, planes: [{ model: 'grive' }, { model: 'grive' }, { model: 'pic' }], zones: { hangar: 3 } };
-    expect(planeOffer(vrai, pleine, 'grive', 1500)).toMatchObject({ money: false, place: false, canWait: false });
-    expect(planeOffer(vrai, { ...pleine, francs: 6000 }, 'grive', 1500)).toMatchObject({ money: true, place: false, canBuy: false, canWait: false });
+  it("le hangar plein, même au bout de ses travaux : un avion cédé fera la place, la carte peut attendre", () => {
+    // Jusqu'au 26 décembre, un avion ne se cédait pas : la place ne venait jamais.
+    const pleine: OfferCompany = { ...grive, planes: Array.from({ length: 6 }, () => ({ model: 'grive' })), zones: { hangar: 4 } };
+    expect(planeOffer(vrai, pleine, 'grive', 1500)).toMatchObject({ money: false, place: false, canWait: true });
+    expect(planeOffer(vrai, { ...pleine, francs: 6000 }, 'grive', 1500)).toMatchObject({ money: true, place: false, canBuy: false, canWait: true });
   });
 
-  it("un hydravion attend le ponton ; le double ponton plein, plus rien à attendre", () => {
+  it("un hydravion attend le ponton ; le double ponton plein, il attend qu'on en cède un", () => {
     expect(planeOffer(vrai, { ...grive, francs: 5000 }, 'sterne', 3850)).toMatchObject({ place: false, canBuy: false, canWait: true });
     const quai: OfferCompany = { ...grive, francs: 5000, planes: [{ model: 'grive' }, { model: 'sterne' }, { model: 'goeland' }], zones: { ponton: 3 } };
-    expect(planeOffer(vrai, quai, 'sterne', 3850)).toMatchObject({ place: false, canBuy: false, canWait: false });
+    expect(planeOffer(vrai, quai, 'sterne', 3850)).toMatchObject({ place: false, canBuy: false, canWait: true });
   });
 });
 

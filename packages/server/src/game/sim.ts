@@ -904,6 +904,55 @@ export function openRegion(db: Database, company: Company, regionId: string, now
   });
 }
 
+// ---- Céder un avion ----
+
+/**
+ * Ce que rapporte un avion qu'on cède : la moitié de son prix neuf, à dix francs près.
+ * Toujours moins que sa carte d'occasion : on ne gagne rien à acheter pour céder.
+ */
+export function resaleValue(model: PlaneModel): number {
+  return Math.round(model.price / 20) * 10;
+}
+
+/** Cet avion fait-il la ligne régulière, au départ d'ici ? C'est elle qui garantit qu'une compagnie sans un franc vole encore. */
+function fliesTheRegularRun(model: PlaneModel, home: Runway): boolean {
+  return WORLD.cards.some((c) => {
+    const stop = c.kind === 'contract' && c.standing ? findDestination(c.destination) : undefined;
+    return stop !== undefined && canLand(model, stop) && stop.distance <= model.range && RUNWAY_ORDER[model.runway] <= RUNWAY_ORDER[home];
+  });
+}
+
+/** Les avions que la compagnie peut céder : tous, tant qu'il en reste un pour la ligne régulière. */
+export function cedable(db: Database, companyId: string): Set<string> {
+  const level = (db.prepare("SELECT level FROM company_zones WHERE company_id = ? AND zone = 'runway'").get(companyId) as { level: number } | undefined)?.level ?? 1;
+  const home = WORLD.zones.find((z) => z.id === 'runway')!.levels.find((l) => l.level === level)?.runway ?? 'short';
+  const planes = (db.prepare('SELECT id, model FROM company_planes WHERE company_id = ?').all(companyId) as { id: string; model: string }[])
+    .map((p) => { const m = findPlane(p.model); return { id: p.id, regular: m !== undefined && fliesTheRegularRun(m, home) }; });
+  return new Set(planes.filter((p) => planes.some((other) => other.id !== p.id && other.regular)).map((p) => p.id));
+}
+
+export type CedeError = 'plane_unknown' | 'plane_busy' | 'last_plane';
+
+/**
+ * Céder un avion : il quitte le hangar ou le ponton, et sa place se libère. Une place
+ * prise par un avion de trop fermait une région pour toujours (constat du 26 décembre :
+ * un hangar plein sans Pic ne finissait jamais la Forêt).
+ */
+export function cedePlane(db: Database, company: Company, planeId: string, now: number): { ok: true; model: string; francs: number } | { ok: false; error: CedeError } {
+  return transaction(db, () => {
+    const row = db.prepare('SELECT model FROM company_planes WHERE id = ? AND company_id = ?').get(planeId, company.id) as { model: string } | undefined;
+    const model = row ? findPlane(row.model) : undefined;
+    if (!model) return { ok: false as const, error: 'plane_unknown' as const };
+    if (db.prepare('SELECT 1 FROM flights WHERE plane_id = ? AND departed_at + 2 * duration_ms > ?').get(planeId, now)) return { ok: false as const, error: 'plane_busy' as const };
+    if (!cedable(db, company.id).has(planeId)) return { ok: false as const, error: 'last_plane' as const };
+    const francs = resaleValue(model);
+    db.prepare('DELETE FROM company_planes WHERE id = ?').run(planeId);
+    db.prepare('UPDATE companies SET francs = francs + ? WHERE id = ?').run(francs, company.id);
+    ledger(db, company.id, now, 'cede.plane', francs, model.id);
+    return { ok: true as const, model: model.id, francs };
+  });
+}
+
 // ---- Restaurer et décorer ----
 
 export type BuildError = 'zone_unknown' | 'zone_max' | 'zone_changed' | 'decoration_unknown' | 'decoration_owned' | 'not_enough_francs';

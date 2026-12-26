@@ -13,10 +13,10 @@ import { isLocale, type Locale } from '../auth/validation.ts';
 import { gameDayIndex } from '../sim/day.ts';
 import { seasonOf } from '../sim/saison.ts';
 import { deriveSeed } from '../sim/rng.ts';
-import { findCard, findEvening, findPilot, localizeEvening, localizeScene } from '../world/index.ts';
+import { findCard, findEvening, findPilot, findPlane, localizeEvening, localizeScene } from '../world/index.ts';
 import { cleanCompanyName, suggestNames } from '../world/names.ts';
 import {
-  busyUntil, candidates, currentFatigue, discardCard, dispatch, eveningOpen, fatiguePoints, hearEvening, heardEvenings, listFlights, listHand, listLedger, openRegion, pendingEvent, placeDecoration, planDispatch, playCard, restedAt, runwayClosedUntil, settle, unlockedRegions, upgradeZone, type News,
+  cedable, cedePlane, resaleValue, busyUntil, candidates, currentFatigue, discardCard, dispatch, eveningOpen, fatiguePoints, hearEvening, heardEvenings, listFlights, listHand, listLedger, openRegion, pendingEvent, placeDecoration, planDispatch, playCard, restedAt, runwayClosedUntil, settle, unlockedRegions, upgradeZone, type News,
 } from './sim.ts';
 import type { Database } from '../db/database.ts';
 
@@ -86,6 +86,7 @@ function view(db: Database, state: CompanyState, now: number, news: News[] = [])
   });
   // Mais les deux avions et les deux pilotes sont occupés.
   const busyPlanes = new Map(all.filter((f) => f.status !== 'done').map((f) => [f.plane, f.busyUntil]));
+  const letGo = cedable(db, state.company.id);
   const busyPilots = new Map(all.filter((f) => f.status !== 'done').map((f) => [f.pilot, f.busyUntil]));
   return {
     name: state.company.name,
@@ -93,7 +94,8 @@ function view(db: Database, state: CompanyState, now: number, news: News[] = [])
     stamps: state.company.stamps,
     foundedAt: state.company.foundedAt,
     now,
-    planes: state.planes.map((p) => ({ id: p.id, model: p.model, wear: p.wear, busyUntil: busyPlanes.get(p.id) ?? null })),
+    // `resale` : ce que le joueur en tirerait ; `null` pour le dernier à faire la ligne régulière.
+    planes: state.planes.map((p) => ({ id: p.id, model: p.model, wear: p.wear, busyUntil: busyPlanes.get(p.id) ?? null, resale: letGo.has(p.id) ? resaleValue(findPlane(p.model)!) : null })),
     pilots: state.pilots.map((p) => {
       const minutes = currentFatigue({ fatigue: p.fatigue, fatigue_at: p.fatigueAt }, now);
       return {
@@ -211,6 +213,23 @@ export function registerGameRoutes(app: FastifyInstance, ctx: AppContext): void 
     const result = upgradeZone(ctx.db, c.company, zone, now, level);
     if (!result.ok) return refuse(reply, result.error === 'zone_unknown' ? 404 : result.error === 'zone_changed' ? 409 : 400, result.error, c.news);
     audit(ctx.db, 'company.built', playerId, { zone, level: result.level }, now);
+    const state = loadCompanyState(ctx.db, findCompanyByPlayer(ctx.db, playerId)!);
+    return reply.code(200).send(view(ctx.db, state, now, c.news));
+  });
+
+  /** Céder un avion : sa place se libère. Une requête rejouée ne trouve plus l'avion, et ne paie rien. */
+  app.post('/v1/company/planes/:plane/cede', {
+    schema: { params: { type: 'object', required: ['plane'], properties: { plane: { type: 'string', maxLength: 40 } } }, body: { type: 'object', additionalProperties: false, properties: {} } },
+    preHandler: requirePlayer, config: { rateLimit: { max: 30, timeWindow: '15 minutes' } },
+  }, async (request, reply) => {
+    const now = ctx.now();
+    const playerId = request.player!.id;
+    const c = current(playerId, now);
+    if (!c) return reply.code(404).send({ error: 'no_company' });
+    const { plane } = request.params as { plane: string };
+    const result = cedePlane(ctx.db, c.company, plane, now);
+    if (!result.ok) return refuse(reply, result.error === 'plane_unknown' ? 404 : 409, result.error, c.news);
+    audit(ctx.db, 'company.ceded', playerId, { model: result.model }, now);
     const state = loadCompanyState(ctx.db, findCompanyByPlayer(ctx.db, playerId)!);
     return reply.code(200).send(view(ctx.db, state, now, c.news));
   });
