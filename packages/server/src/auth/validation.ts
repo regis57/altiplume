@@ -24,8 +24,12 @@ export type Locale = (typeof SUPPORTED_LOCALES)[number];
 export const NICKNAME_MIN = 3;
 export const NICKNAME_MAX = 20;
 
-/** Version courante des CGU ; à incrémenter à chaque changement substantiel. */
-export const TERMS_VERSION = '2026-10-11';
+/**
+ * La version des CGU acceptée à l'inscription : la date écrite en tête de `/cgu`. Elle
+ * est notée avec le compte ; rien ne la relit ensuite, donc la page ne promet pas de
+ * redemander l'accord quand le texte change (décision du 27 décembre 2026).
+ */
+export const TERMS_VERSION = '2026-12-27';
 
 /**
  * Normalise une adresse : minuscules, espaces retirés. On ne « corrige » rien

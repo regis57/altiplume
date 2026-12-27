@@ -50,4 +50,4 @@ scanner automatique sans démonstration d'impact, et l'ingénierie sociale.
 
 ## Versions suivies
 
-Le projet est en pré-alpha : seule la branche `main` est suivie.
+Le jeu est en essai : seule la branche `main` est suivie.

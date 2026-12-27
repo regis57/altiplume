@@ -450,8 +450,20 @@ Cible : OWASP ASVS niveau 2.
 - **Conservation** : compte inactif supprimé après 24 mois, avec deux avertissements par email.
 - **Mineurs** : âge minimum 15 ans (France), déclaration à l'inscription, langage adapté à tous les âges dans le jeu.
 - **Sous-traitants** listés dans la politique de confidentialité : Cloudflare, Brevo. Transferts hors UE documentés. Aucune régie publicitaire.
-- **Documents** : mentions légales, CGU, politique de confidentialité, politique cookies, tous en FR et EN, relus par un professionnel avant lancement.
+- **Documents** : mentions légales, CGU, politique de confidentialité (cookies compris), tous en FR et EN. Aucun professionnel du droit ne les a relus, et chaque page le dit (décision de l'auteur, le 27 décembre 2026).
 - **Statut** : micro-entreprise dès les premiers revenus.
+
+**Le suivi des textes juridiques.** Chaque changement se note ici, avec sa raison. La politique de confidentialité tient en plus la liste de ses versions, en tête de la page.
+
+| Date | Page | Ce qui change | Pourquoi |
+|---|---|---|---|
+| 27 décembre 2026 | Les trois | L'annonce d'une relecture par un professionnel, avant l'ouverture publique, devient « Ce texte n'a pas été relu par un professionnel du droit » | Le jeu est ouvert depuis le 12 octobre, et cette relecture n'a pas eu lieu |
+| 27 décembre 2026 | CGU, confidentialité | « Pré-alpha » disparaît | Le jeu est en essai, et l'étiquette en haut de chaque page le dit déjà |
+| 27 décembre 2026 | CGU | La promesse de redemander l'accord des joueurs après un changement est retirée | Le jeu ne l'a jamais fait : il note la version acceptée à l'inscription, et ne la relit pas |
+| 27 décembre 2026 | CGU | Le renvoi vers la plateforme européenne de règlement en ligne des litiges est retiré | Elle est fermée depuis le 20 juillet 2025 ([règlement (UE) 2024/3228](https://eur-lex.europa.eu/eli/reg/2024/3228/oj/fra)) |
+| 27 décembre 2026 | Mentions légales | Le champ resté vide est rempli : l'adresse postale n'est pas publiée, Cloudflare la détient | Décision de l'auteur : ce serait l'adresse de son domicile. Le nom de domaine est enregistré chez Cloudflare, qui examine les [demandes motivées](https://developers.cloudflare.com/registrar/whoisrequests/) |
+
+La version des CGU acceptée à l'inscription est notée avec le compte ; un test vérifie que c'est la date écrite en tête de la page.
 
 ---
 
