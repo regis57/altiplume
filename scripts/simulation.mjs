@@ -80,7 +80,24 @@ import { seasonOf } from '../packages/server/src/sim/saison.ts';
 const H = 3_600_000, MIN = 60_000, DAY = 24 * H;
 
 /** Une option refusée : l'outil le dit en une ligne, sans pile d'appels. */
-class OptionInvalide extends Error {}
+export class OptionInvalide extends Error {}
+export function entier(nom, v, defaut) {
+  const x = v ?? defaut;
+  if (!Number.isInteger(x) || x < 1) throw new OptionInvalide(`${nom} : un nombre entier, au moins 1 (reçu : ${v})`);
+  return x;
+}
+/** Le premier jour, à minuit UTC : les passages se placent ensuite à l'heure de Paris. */
+export function premierJour(jour = '2026-11-02') {
+  const debut = Date.parse(`${jour}T00:00:00Z`);
+  if (!Number.isFinite(debut) || new Date(debut).toISOString().slice(0, 10) !== jour) throw new OptionInvalide(`début : une date AAAA-MM-JJ (reçu : ${jour})`);
+  return debut;
+}
+/** Le rang `p` parmi tous les joueurs : celui qui n'y est pas arrivé compte parmi les plus lents (`null`). */
+export function quantile(xs, p) {
+  const v = xs.map((x) => x ?? Infinity).sort((a, b) => a - b);
+  const x = v[Math.min(v.length - 1, Math.floor(p * v.length))];
+  return x === Infinity ? null : x;
+}
 
 const PARIS = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Europe/Paris', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric',
@@ -102,6 +119,7 @@ export const PROFILS = {
   'deux-passages': { nom: '8 h et 18 h, dix minutes chacun', visites: [[8, 10], [18, 10]] },
   'un-passage': { nom: '18 h, vingt minutes', visites: [[18, 20]] },
   'une-heure': { nom: '18 h, une heure', visites: [[18, 60]] },
+  soir: { nom: '21 h, vingt minutes', visites: [[21, 20]] },
   realiste: {
     nom: '9 h dix minutes (manqué deux jours sur trois), 18 h vingt minutes ; ligne régulière une fois par passage, vol le plus proche d\'abord',
     visites: [[9, 10, 0.67], [18, 20, 0]],
@@ -421,29 +439,18 @@ export function simuler(options = {}) {
   const inconnue = pieces.find((p) => !findPart(p));
   if (inconnue !== undefined) throw new OptionInvalide(`pièce inconnue : ${inconnue}`);
   if (pieces.length > 0 && !scen.figee) throw new OptionInvalide('--pieces ne se lit que sur une flotte figée');
-  const entier = (nom, v, defaut) => {
-    const x = v ?? defaut;
-    if (!Number.isInteger(x) || x < 1) throw new OptionInvalide(`${nom} : un nombre entier, au moins 1 (reçu : ${v})`);
-    return x;
-  };
-  // Le premier jour, à minuit UTC : les passages se placent ensuite à l'heure de Paris.
-  const jour = options.debut ?? '2026-11-02';
-  const debut = Date.parse(`${jour}T00:00:00Z`);
-  if (!Number.isFinite(debut) || new Date(debut).toISOString().slice(0, 10) !== jour) {
-    throw new OptionInvalide(`début : une date AAAA-MM-JJ (reçu : ${options.debut})`);
-  }
+  const debut = premierJour(options.debut);
   const o = {
     profil, scen, pol, jeu: { ligne: 'toujours', choix: 'meilleur', ...(profil.jeu ?? {}) },
     joueurs: entier('joueurs', options.joueurs, 60), jours: entier('jours', options.jours, 45), graine: options.graine ?? 'joueur', debut, pieces: [...new Set(pieces)],
   };
   const runs = Array.from({ length: o.joueurs }, (_, n) => playOne(n, o));
   const N = o.joueurs, D = o.jours;
-  const pct = (xs, p) => { const v = xs.map((x) => x ?? Infinity).sort((a, b) => a - b); const x = v[Math.min(v.length - 1, Math.floor(p * v.length))]; return x === Infinity ? null : x; };
   const sum = (f) => runs.reduce((a, r) => a + f(r), 0);
   const perDay = (f, digits = 2) => +(sum(f) / N / D).toFixed(digits);
   const milestone = (k) => {
     const xs = runs.map((r) => r.jalons[k]);
-    return { atteint: `${xs.filter((x) => x !== null).length}/${N}`, p10: pct(xs, 0.1), mediane: pct(xs, 0.5), p90: pct(xs, 0.9) };
+    return { atteint: `${xs.filter((x) => x !== null).length}/${N}`, p10: quantile(xs, 0.1), mediane: quantile(xs, 0.5), p90: quantile(xs, 0.9) };
   };
   const contrats = {};
   for (const c of runs.flatMap((r) => r.contracts)) {
@@ -487,7 +494,7 @@ export function simuler(options = {}) {
     gainNetParJourSelonFlotte: Object.fromEntries(Object.entries(byFleet).sort((a, b) => b[1].jours - a[1].jours).map(([k, t]) => [k, { joursObserves: t.jours, gainNetMoyen: Math.round(t.net / t.jours) }])),
     joursAvecAvionSansPilote: +(sum((r) => r.idlePlaneDays) / N).toFixed(1),
     cartesPiloteJeteesMainPleine: +(sum((r) => r.lostPilotCards) / N).toFixed(2),
-    patrimoineMedian: Object.fromEntries(marks.map((d) => [`jour${d}`, pct(runs.map((r) => r.wealthAt[d] ?? null), 0.5)])),
+    patrimoineMedian: Object.fromEntries(marks.map((d) => [`jour${d}`, quantile(runs.map((r) => r.wealthAt[d] ?? null), 0.5)])),
     controle: { tiragesRejouesDifferents: sum((r) => r.drawMismatch) },
   };
 }

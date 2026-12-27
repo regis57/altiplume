@@ -164,7 +164,7 @@ Mesuré par le robot du §4.5, compagnie neuve, 60 joueurs sur 45 jours, avant �
 | Deux passages de dix minutes | 14 → 10 | 28 → 12 | 59 → 60 sur 60 | 0,1 → 0,0 | 348 → 365 F (+5 %) |
 | Un passage de vingt minutes | 24 → 15 | plus de 45 → 17 | 52 → 60 sur 60 | 1,3 → 0,8 | 200 → 236 F (+18 %) |
 
-Et sur une partie entière. Un second robot, qui n'est pas dans le dépôt, suit « Le cap » du premier jour au dernier : douze joueurs, 240 jours. Jour médian où tout est livré, avant → après :
+Et sur une partie entière. Un second robot, `scripts/partie.mjs`, suit « Le cap » de la fondation à la dernière escale, en ne voyant du jeu que ce que la page reçoit : douze joueurs. Jour médian où tout est livré, avant → après (la seconde valeur se rejoue avec `npm run partie -- --profil un-passage`, puis `--profil deux-passages`) :
 
 | Tout est livré | Un passage de vingt minutes | Deux passages de dix minutes |
 |---|---|---|
@@ -178,6 +178,8 @@ Et sur une partie entière. Un second robot, qui n'est pas dans le dépôt, suit
 | Les quarante-deux escales, le plus lent des douze joueurs | 208 → 141 | 210 → 116 |
 
 Ce que la règle retire, c'est l'attente sans rien à faire et l'écart entre un joueur chanceux et un autre ; ce qu'il faut gagner pour chaque avion n'a pas bougé d'un franc.
+
+**Une partie entière à chaque changement** (27 décembre 2026) : ce robot est aussi un test du dépôt. Un joueur du soir, vingt minutes par jour, va de la fondation aux 76 pages de l'album ; la dernière est celle de l'été, et la première livraison d'été ne peut pas venir avant le 21 juin. À chaque geste, le test compare ce que l'écran annonce (un prix, une durée, un retour, une carte promise pour le lendemain) à ce que le serveur fait. Il échoue si les deux ne disent plus la même chose, ou s'il faut plus de 160 jours pour livrer les quarante-deux escales.
 
 ### 4.5 L'économie
 Deux monnaies, deux rôles distincts :
