@@ -8,7 +8,7 @@
 import { formatDate, formatNumber, getLocale, placeAfter, plural, t, translatePage } from './i18n.ts';
 import { convoyState } from './convoi.ts';
 import { cedeFrees, nextCap, worksFirst, type Blocker } from './cap.ts';
-import { ablePlanes, bagsTo, bestFreeReach, bonusOutlook, carriesAlone, carriesCan, crewEstimate, crewProblem, isResting, pickPlane, pilotFree, pilotReach, planeOf, WEATHER_DELAY_MIN } from './envoi.ts';
+import { ablePlanes, bagsTo, bestFreeReach, bonusOutlook, carriesAlone, carriesCan, crewEstimate, crewProblem, isResting, pickPilot, pickPlane, pilotFree, pilotReach, planeOf, WEATHER_DELAY_MIN } from './envoi.ts';
 import { foundingRefusal } from './fondation.ts';
 import { awaitedPilot, awaitedPlane, canAfford, planeOffer, secondPlaneHint, type AwaitedPilot } from './offre.ts';
 import { formatRemaining, waitsOf } from './time.ts';
@@ -1079,7 +1079,8 @@ function dispatchForm(api: Api, setMessage: SetMessage, world: WorldView, c: Com
       select.append(o);
     }
     if ([...select.options].some((o) => o.value === keep && !o.disabled)) select.value = keep;
-    else select.value = [...select.options].find((o) => !o.disabled)?.value ?? '';
+    // Sinon, le pilote reposé avec qui on a le moins volé : chacun son tour, et les histoires s'ouvrent.
+    else select.value = pickPilot(world, c, dest, takeOff(), exclude ? { pilotId: exclude, planeId: planeSelect.value } : undefined) ?? '';
   };
   const field = (label: string, id: string, select: HTMLSelectElement) => {
     const f = el('div', 'champ');
@@ -1090,7 +1091,7 @@ function dispatchForm(api: Api, setMessage: SetMessage, world: WorldView, c: Com
 
   const planeSelect = el('select'); planeSelect.name = 'plane';
   const pilotSelect = el('select'); pilotSelect.name = 'pilot';
-  pilotOptions(pilotSelect); planeOptions(planeSelect, reachOf(''));
+  pilotOptions(pilotSelect); planeOptions(planeSelect, reachOf(pilotSelect.value));
   // Le convoi : caché tant qu'un seul avion suffit, et tant qu'aucun avion n'est choisi.
   const convoy = el('fieldset', 'convoi cache');
   const legend = el('legend', undefined, t('card.convoy'));

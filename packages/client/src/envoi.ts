@@ -12,6 +12,8 @@
  *    se poser là-bas : une Grive pour un contrat sur l'eau, d'où un « trop lourd » ou
  *    un convoi que le serveur refusait ensuite (« il faut un hydravion »).
  *
+ * Et depuis le 27 décembre 2026, il propose le pilote avec qui on a le moins volé.
+ *
  * Fonctions pures, avec les règles et l'ordre des refus du serveur.
  */
 
@@ -32,7 +34,7 @@ export interface EnvoiWorld {
 export interface EnvoiCompany {
   /** Un avion équipé à l'atelier a ses chiffres à lui ; sans eux, ceux de son modèle. */
   readonly planes: readonly { readonly id: string; readonly model: string; readonly busyUntil: number | null; readonly speed?: number; readonly range?: number; readonly capacity?: number; readonly tank?: boolean }[];
-  readonly pilots: readonly { readonly id: string; readonly pilot: string; readonly busyUntil: number | null; readonly restedAt: number | null }[];
+  readonly pilots: readonly { readonly id: string; readonly pilot: string; readonly affinity: number; readonly busyUntil: number | null; readonly restedAt: number | null }[];
   readonly zones: Readonly<Record<string, number>>;
   readonly season: { readonly id: string };
 }
@@ -141,6 +143,21 @@ export function pickPlane(world: EnvoiWorld, c: EnvoiCompany, stop: Stop, reach:
 /** Les avions libres qui peuvent faire ce vol : ceux qui comptent pour un convoi. */
 export function ablePlanes(world: EnvoiWorld, c: EnvoiCompany, stop: Stop, reach: number): number {
   return c.planes.filter((p) => p.busyUntil === null && crewProblem(world, c, p.id, reach, stop) === null).length;
+}
+
+/**
+ * Le pilote à présélectionner (27 décembre 2026, décision de Régis) : celui avec qui on a le
+ * moins volé, parmi ceux qui sont au sol et reposés à l'instant `at` (le décollage). Un pilote
+ * qu'aucun avion libre ne peut porter jusque-là ne se propose que faute de mieux. À égalité, le
+ * premier engagé. Avant, c'était toujours lui : les histoires des autres ne s'ouvraient pas.
+ * `lead` : l'équipage de tête, quand on choisit le pilote de l'escorte.
+ */
+export function pickPilot(world: EnvoiWorld, c: EnvoiCompany, stop: Stop, at: number, lead?: { readonly pilotId: string; readonly planeId: string }): string | null {
+  const free = c.pilots.filter((p) => p.id !== lead?.pilotId && pilotFree(p, at));
+  const planes = c.planes.filter((p) => p.id !== lead?.planeId && p.busyUntil === null);
+  const able = free.filter((p) => planes.some((x) => crewProblem(world, c, x.id, pilotReach(world, c, p.id), stop) === null));
+  const [first, ...others] = able.length > 0 ? able : free;
+  return first ? others.reduce((best, p) => (p.affinity < best.affinity ? p : best), first).id : null;
 }
 
 /**
