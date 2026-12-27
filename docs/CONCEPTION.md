@@ -534,7 +534,11 @@ sur un compte de régions :
    personnes concernées. C'est la seule ligne encore vide du tableau de [Sécurité](Securite).
 2. **Une partie jouée de bout en bout sans trouver de mécanisme qui ment** : c'est le
    crible du jour 4 appliqué à la partie entière, et c'est ce que l'auteur fait depuis
-   le jour 5 — le cap et la carte du Héron en sont sortis.
+   le jour 5 — le cap et la carte du Héron en sont sortis. Depuis le 27 décembre 2026, un
+   robot joue aussi cette partie entière à chaque changement (§4.4).
+
+**Décidé par l'auteur le 27 décembre 2026** : il joue d'abord, quelques jours ou quelques
+semaines, puis confirme la v1.0. D'ici là, le jeu reste en essai.
 
 **Après la v1.0 : les grands travaux** (décidé par l'auteur le 27 décembre 2026). Une fois
 les sept régions livrées, l'aérodrome bâti et le hangar plein, l'argent s'accumule sans
