@@ -2,18 +2,27 @@
  * Les cartes : le moteur de variété du jeu.
  *
  * Quatre par jour, dans une main de sept. Les contrats ont un délai souple :
- * tenu, il rapporte un bonus ; dépassé, il ne coûte rien. Les imprévus se
- * résolvent par un choix. Les opportunités, on les saisit ou on les laisse.
+ * tenu, il rapporte un bonus ; dépassé, il ne coûte rien. Il est large, sauf pour
+ * les contrats urgents. Les imprévus se résolvent par un choix. Les opportunités,
+ * on les saisit ou on les laisse.
  */
 import type { CargoKind, ContractCard, EventCard, OpportunityCard, Season, Text } from './types.ts';
 
-function contract(id: string, destination: string, cargo: CargoKind, bags: number, reward: number, softDeadlineHours: number, bonus: number, weight: 1 | 2 | 3, title: Text, text: Text): ContractCard {
-  return { kind: 'contract', id, destination, cargo, bags, reward, softDeadlineHours, bonus, weight, title, text };
+/**
+ * Le délai d'un contrat, compté depuis le décollage. En heures, il est large : aucun vol ne le
+ * manque. En minutes, le contrat est urgent (27/12/2026, décision de Régis) : l'avion qu'on
+ * choisit décide de la prime, et parfois le temps qu'il fait. Son texte dit le même délai.
+ */
+type Deadline = number | { readonly min: number };
+
+function contract(id: string, destination: string, cargo: CargoKind, bags: number, reward: number, deadline: Deadline, bonus: number, weight: 1 | 2 | 3, title: Text, text: Text): ContractCard {
+  const due = typeof deadline === 'number' ? { deadlineMin: deadline * 60 } : { deadlineMin: deadline.min, urgent: true as const };
+  return { kind: 'contract', id, destination, cargo, bags, reward, ...due, bonus, weight, title, text };
 }
 
 /** Un contrat qui ne se tire qu'en sa saison. */
-function seasonal(season: Season, id: string, destination: string, cargo: CargoKind, bags: number, reward: number, softDeadlineHours: number, bonus: number, weight: 1 | 2 | 3, title: Text, text: Text): ContractCard {
-  return { ...contract(id, destination, cargo, bags, reward, softDeadlineHours, bonus, weight, title, text), season };
+function seasonal(season: Season, id: string, destination: string, cargo: CargoKind, bags: number, reward: number, deadline: Deadline, bonus: number, weight: 1 | 2 | 3, title: Text, text: Text): ContractCard {
+  return { ...contract(id, destination, cargo, bags, reward, deadline, bonus, weight, title, text), season };
 }
 
 /**
@@ -21,8 +30,8 @@ function seasonal(season: Season, id: string, destination: string, cargo: CargoK
  * seul. Il part en convoi — deux avions, deux pilotes, deux salaires — et paie en
  * conséquence. Il peut coller une page d'album, ou en attendre une pour se tirer.
  */
-function heavy(id: string, destination: string, cargo: CargoKind, bags: number, reward: number, softDeadlineHours: number, bonus: number, weight: 1 | 2 | 3, title: Text, text: Text, extra: { stamp?: string; requires?: string } = {}): ContractCard {
-  return { ...contract(id, destination, cargo, bags, reward, softDeadlineHours, bonus, weight, title, text), heavy: true, ...extra };
+function heavy(id: string, destination: string, cargo: CargoKind, bags: number, reward: number, deadline: Deadline, bonus: number, weight: 1 | 2 | 3, title: Text, text: Text, extra: { stamp?: string; requires?: string } = {}): ContractCard {
+  return { ...contract(id, destination, cargo, bags, reward, deadline, bonus, weight, title, text), heavy: true, ...extra };
 }
 
 /**
@@ -94,9 +103,9 @@ export const CONTRACTS: readonly ContractCard[] = ([
   contract('c-outils', 'haut-ferrand', 'parcels', 2, 80, 36, 14, 1,
     { fr: 'Outils neufs', en: 'New tools' },
     { fr: "Des outils forgés à Haut-Ferrand, pour les fermes de la vallée. On monte à vide, on redescend plein.", en: 'Tools forged in Ferncrest for the valley farms. Up empty, down full.' }),
-  contract('c-urgent-ferrand', 'haut-ferrand', 'urgent', 1, 101, 3, 35, 2,
+  contract('c-urgent-ferrand', 'haut-ferrand', 'urgent', 1, 101, { min: 15 }, 35, 2,
     { fr: 'Le télégramme', en: 'The telegram' },
-    { fr: "Un télégramme pour Haut-Ferrand, qui n'a pas le télégraphe. Trois heures, dit l'étiquette. Le vent dira le reste.", en: 'A telegram for Ferncrest, which has no telegraph. Three hours, says the label. The wind will say the rest.' }),
+    { fr: "Un télégramme pour Haut-Ferrand, qui n'a pas le télégraphe. Un quart d'heure, dit l'étiquette. Le vent dira le reste.", en: 'A telegram for Ferncrest, which has no telegraph. A quarter of an hour, says the label. The wind will say the rest.' }),
   // Lanterne-du-Val — le soir
   contract('c-amour', 'lanterne-du-val', 'loveletters', 1, 94, 12, 24, 2,
     { fr: "Lettres d'amour", en: 'Love letters' },
@@ -108,15 +117,15 @@ export const CONTRACTS: readonly ContractCard[] = ([
     { fr: 'La poste du soir', en: 'The evening post' },
     { fr: "Le courrier de Lanterne-du-Val part à la nuit tombée, c'est la tradition. Les lanternes seront allumées pour vous.", en: 'Lanternhollow\'s mail goes out at nightfall, by tradition. The lanterns will be lit for you.' }),
   // Combe-aux-Rosées — le bout de la vallée
-  contract('c-medicaments', 'combe-aux-rosees', 'medicine', 1, 156, 6, 53, 2,
+  contract('c-medicaments', 'combe-aux-rosees', 'medicine', 1, 156, { min: 30 }, 53, 2,
     { fr: 'Médicaments pour le dispensaire', en: 'Medicine for the clinic' },
-    { fr: "Le dispensaire de Combe-aux-Rosées a besoin de sérum. Six heures, et la route des plateaux est coupée. Il n'y a que le ciel.", en: 'The Dewcombe clinic needs serum. Six hours, and the plateau road is cut. There is only the sky.' }),
+    { fr: "Le dispensaire de Combe-aux-Rosées a besoin de sérum. Une demi-heure, et la route des plateaux est coupée. Il n'y a que le ciel.", en: 'The Dewcombe clinic needs serum. Half an hour, and the plateau road is cut. There is only the sky.' }),
   contract('c-nouvelles', 'combe-aux-rosees', 'letters', 3, 146, 48, 21, 1,
     { fr: 'Nouvelles du bout du monde', en: 'News from the end of the world' },
     { fr: "Trois sacs pour Combe-aux-Rosées, qui n'a vu personne depuis dix jours. Les gens y lisent les lettres sur le pas de la porte.", en: 'Three bags for Dewcombe, which has seen no one for ten days. People there read their letters on the doorstep.' }),
-  contract('c-urgent-combe', 'combe-aux-rosees', 'urgent', 1, 166, 4, 63, 3,
+  contract('c-urgent-combe', 'combe-aux-rosees', 'urgent', 1, 166, { min: 25 }, 63, 3,
     { fr: 'Le pli du préfet', en: 'The prefect\'s dispatch' },
-    { fr: "Un pli cacheté pour le maire de Combe-aux-Rosées. Quatre heures. On ne vous dit pas ce qu'il y a dedans ; on vous dit que c'est important.", en: 'A sealed dispatch for the mayor of Dewcombe. Four hours. They won\'t tell you what\'s inside; they tell you it matters.' }),
+    { fr: "Un pli cacheté pour le maire de Combe-aux-Rosées. Vingt-cinq minutes. On ne vous dit pas ce qu'il y a dedans ; on vous dit que c'est important.", en: 'A sealed dispatch for the mayor of Dewcombe. Twenty-five minutes. They won\'t tell you what\'s inside; they tell you it matters.' }),
   contract('c-colis-combe', 'combe-aux-rosees', 'parcels', 2, 135, 48, 18, 1,
     { fr: 'Provisions pour la Combe', en: 'Supplies for the Combe' },
     { fr: "Du sel, du café, du fil, des aiguilles. Tout ce qui manque au bout de la vallée quand la route est fermée.", en: 'Salt, coffee, thread, needles. Everything the end of the valley runs out of when the road is closed.' }),
@@ -129,9 +138,9 @@ export const CONTRACTS: readonly ContractCard[] = ([
   heavy('c-sel-gris', 'port-sel', 'salt', 3, 413, 48, 50, 1,
     { fr: 'Sel pour les quais', en: 'Salt for the quays' },
     { fr: "Trois sacs de sel gris des Œillets à porter au port, où les saleurs de poisson l'attendent. Lourd, et sans aucune urgence.", en: "Three sacks of Panbrook grey salt for the harbour, where the fish-salters are waiting. Heavy, and in no hurry at all." }),
-  contract('c-urgent-port', 'port-sel', 'urgent', 1, 188, 3, 63, 2,
+  contract('c-urgent-port', 'port-sel', 'urgent', 1, 188, { min: 35 }, 63, 2,
     { fr: "Le pli de l'armateur", en: "The shipowner's letter" },
-    { fr: "Un armateur de Port-Sel doit signer dans les trois heures : à la marée suivante, le bateau part sans sa cargaison. Un seul pli, qui vaut un bateau.", en: 'A Saltharbour shipowner must sign within three hours: on the next tide, the boat sails without its cargo. One letter, worth a ship.' }),
+    { fr: "Un armateur de Port-Sel doit signer dans les trente-cinq minutes : ensuite la marée baisse, et le bateau part sans sa cargaison. Un seul pli, qui vaut un bateau.", en: 'A Saltharbour shipowner must sign within thirty-five minutes: after that the tide turns, and the boat sails without its cargo. One letter, worth a ship.' }),
   // Les Œillets — les salines
   contract('c-semences-jardin', 'les-oeillets', 'seeds', 2, 170, 36, 21, 1,
     { fr: 'Semences pour les jardins de sel', en: 'Seeds for the salt gardens' },
@@ -143,9 +152,9 @@ export const CONTRACTS: readonly ContractCard[] = ([
     { fr: 'La fleur de sel', en: 'The salt flower' },
     { fr: "De la fleur de sel cueillie à la main sur les œillets, dans des boîtes de bois, pour la table d'un notable de Pont-de-Brume. Elle doit arriver sèche.", en: "Salt flower skimmed by hand off the pans, in wooden boxes, for a Mistbridge notable's table. It must arrive dry." }),
   // Marais-Blanc — les pilotis
-  contract('c-dispensaire', 'marais-blanc', 'medicine', 1, 205, 6, 63, 2,
+  contract('c-dispensaire', 'marais-blanc', 'medicine', 1, 205, { min: 60 }, 63, 2,
     { fr: 'Le dispensaire du marais', en: 'The fen clinic' },
-    { fr: "La fièvre des marais est revenue avec la brume. Le dispensaire de Marais-Blanc a besoin de quinine dans les six heures.", en: 'The fen fever has come back with the mist. The Whitefen clinic needs quinine within six hours.' }),
+    { fr: "La fièvre des marais est revenue avec la brume. Le dispensaire de Marais-Blanc a besoin de quinine dans l'heure.", en: 'The fen fever has come back with the mist. The Whitefen clinic needs quinine within the hour.' }),
   // Deux sacs depuis le 12/10 : à trois, aucun avion qui se pose au marais ne les portait.
   contract('c-pilotis', 'marais-blanc', 'parcels', 2, 198, 48, 21, 1,
     { fr: 'Colis pour les pilotis', en: 'Parcels for the stilts' },
@@ -193,9 +202,9 @@ export const CONTRACTS: readonly ContractCard[] = ([
   contract('c-ecole', 'sainte-lueur', 'newspapers', 2, 403, 48, 24, 1,
     { fr: "Les journaux de l'école", en: "The school's newspapers" },
     { fr: "La maîtresse de Sainte-Lueur apprend à lire dans le journal de Pont-de-Brume. Deux sacs, et les enfants qui comptent les hublots.", en: 'The Glimmerkirk schoolmistress teaches reading from the Mistbridge paper. Two bags, and the children counting the portholes.' }),
-  contract('c-quinine-lueur', 'sainte-lueur', 'medicine', 1, 424, 6, 84, 2,
+  contract('c-quinine-lueur', 'sainte-lueur', 'medicine', 1, 424, { min: 75 }, 84, 2,
     { fr: 'La fièvre de Sainte-Lueur', en: 'The Glimmerkirk fever' },
-    { fr: "Trois enfants malades, un dispensaire sans quinine, et six heures pour l'y porter. On vise la lanterne de la chapelle.", en: 'Three sick children, a clinic without quinine, and six hours to bring it. You aim for the chapel lantern.' }),
+    { fr: "Trois enfants malades, un dispensaire sans quinine, et une heure et quart pour l'y porter. On vise la lanterne de la chapelle.", en: 'Three sick children, a clinic without quinine, and an hour and a quarter to bring it. You aim for the chapel lantern.' }),
   // Le Rocher-Noir
   contract('c-guetteurs', 'le-rocher-noir', 'newspapers', 1, 434, 48, 24, 1,
     { fr: 'Les nouvelles du rocher', en: 'News for the rock' },
@@ -229,9 +238,9 @@ export const CONTRACTS: readonly ContractCard[] = ([
   contract('c-cuivre-mine', 'villechaudron', 'copper', 2, 183, 48, 24, 1,
     { fr: 'Le cuivre de la mine', en: 'Copper from the mine' },
     { fr: "Deux sacs de cuivre en feuilles, sortis de Vert-de-Gris, pour les chaudronniers. La route des charrettes est défoncée depuis l'automne ; le ciel, lui, ne l'est pas.", en: 'Two sacks of copper sheet out of Verdigris, for the smiths. The cart road has been ruined since autumn; the sky has not.' }),
-  contract('c-receveur', 'villechaudron', 'urgent', 1, 195, 4, 53, 2,
+  contract('c-receveur', 'villechaudron', 'urgent', 1, 195, { min: 40 }, 53, 2,
     { fr: 'Le pli du receveur', en: "The postmaster's packet" },
-    { fr: "Un pli recommandé pour le receveur de Villechaudron : le cadastre de la forêt, signé à Pont-de-Brume, qu'il attend dans les quatre heures.", en: 'A registered packet for the Kettleby postmaster: the forest survey, signed at Mistbridge, which he expects within four hours.' }),
+    { fr: "Un pli recommandé pour le receveur de Villechaudron : le cadastre de la forêt, signé à Pont-de-Brume, qu'il attend dans les quarante minutes.", en: 'A registered packet for the Kettleby postmaster: the forest survey, signed at Mistbridge, which he expects within forty minutes.' }),
   // Les Scieries
   contract('c-courroie', 'les-scieries', 'parts', 2, 190, 8, 41, 2,
     { fr: 'La courroie de la grande roue', en: "The big wheel's belt" },
@@ -247,9 +256,9 @@ export const CONTRACTS: readonly ContractCard[] = ([
     { fr: 'La cire pour le moule', en: 'Wax for the mould' },
     { fr: "Pour couler une cloche, on la modèle d'abord en cire. Une caisse de cire d'abeille de Lanterne-du-Val, calée dans le foin, qui ne doit ni chauffer ni geler.", en: 'To cast a bell, you first model it in wax. A crate of Lanternhollow beeswax, packed in hay, that must neither warm up nor freeze.' }),
   // Vert-de-Gris
-  contract('c-mineurs', 'vert-de-gris', 'medicine', 1, 240, 6, 63, 2,
+  contract('c-mineurs', 'vert-de-gris', 'medicine', 1, 240, { min: 60 }, 63, 2,
     { fr: 'La toux des mineurs', en: "The miners' cough" },
-    { fr: "La poussière verte finit toujours par entrer dans les poitrines. Le médecin de Villechaudron envoie ce qu'il faut, et il le faut dans les six heures.", en: "The green dust always gets into chests in the end. The Kettleby doctor is sending what's needed, and it's needed within six hours." }),
+    { fr: "La poussière verte finit toujours par entrer dans les poitrines. Le médecin de Villechaudron envoie ce qu'il faut, et il le faut dans l'heure.", en: "The green dust always gets into chests in the end. The Kettleby doctor is sending what's needed, and it's needed within the hour." }),
   contract('c-lampes-mine', 'vert-de-gris', 'parts', 2, 258, 24, 35, 1,
     { fr: 'Les lampes de la mine', en: 'Lamps for the pit' },
     { fr: "Deux caisses de lampes de mineur, des mèches et des verres. Au fond, on ne voit que la lumière qu'on emporte.", en: 'Two crates of miners\' lamps, wicks and glasses. Down there, you only see the light you bring with you.' }),
@@ -265,9 +274,9 @@ export const CONTRACTS: readonly ContractCard[] = ([
   contract('c-muletiers', 'pied-du-col', 'letters', 2, 188, 36, 24, 1,
     { fr: 'Le courrier des muletiers', en: "The muleteers' mail" },
     { fr: "Deux sacs de lettres pour ceux qui montent et ceux qui redescendent. Au Pied-du-Col, on trie le courrier par lacet : ceux du douzième sont toujours servis en dernier.", en: "Two bags of letters for those going up and those coming down. At Passfoot they sort the mail by hairpin: the people on the twelfth are always last." }),
-  contract('c-sage-femme', 'pied-du-col', 'urgent', 1, 213, 4, 55, 2,
+  contract('c-sage-femme', 'pied-du-col', 'urgent', 1, 213, { min: 45 }, 55, 2,
     { fr: 'Un mot pour la sage-femme', en: 'Word for the midwife' },
-    { fr: "La sage-femme du Pied-du-Col doit monter ce soir, et il lui faut savoir dans quel hameau. Un pli, quatre heures, et quelqu'un là-haut qui compte les minutes.", en: "The Passfoot midwife has to go up tonight, and she needs to know which hamlet. One letter, four hours, and somebody up there counting the minutes." }),
+    { fr: "La sage-femme du Pied-du-Col doit monter ce soir, et il lui faut savoir dans quel hameau. Un pli, trois quarts d'heure, et quelqu'un là-haut qui compte les minutes.", en: "The Passfoot midwife has to go up tonight, and she needs to know which hamlet. One letter, three quarters of an hour, and somebody up there counting the minutes." }),
   // Roussière
   contract('c-ocre-volets', 'roussiere', 'ochre', 2, 219, 48, 26, 1,
     { fr: "L'échange des ocres", en: 'The ochre exchange' },
@@ -425,9 +434,9 @@ export const CONTRACTS: readonly ContractCard[] = ([
     { fr: 'Un brin de bonheur', en: 'A sprig of luck' },
     { fr: "À Lanterne-du-Val, au printemps, on s'offre des clochettes blanches pour porter bonheur. Une caisse fraîchement cueillie, qui fanera en quelques heures.", en: 'In Lanternhollow, come spring, they give each other little white bells for luck. A freshly picked crate, wilting within hours.' }),
   // Été
-  seasonal('ete', 'c-glace', 'port-sel', 'urgent', 1, 175, 3, 63, 2,
+  seasonal('ete', 'c-glace', 'port-sel', 'urgent', 1, 175, { min: 40 }, 63, 2,
     { fr: 'La glace des poissonniers', en: "The fishmongers' ice" },
-    { fr: "La glacière de Port-Sel est à sec en pleine chaleur. Un pain de glace dans la sciure, et toute la pêche du matin qui attend sur le quai.", en: "Saltharbour's ice house has run dry in the heat. A block of ice packed in sawdust, and the whole morning's catch waiting on the quay." }),
+    { fr: "La glacière de Port-Sel est à sec en pleine chaleur. Un pain de glace dans la sciure, qui tient quarante minutes, et toute la pêche du matin qui attend sur le quai.", en: "Saltharbour's ice house has run dry in the heat. A block of ice packed in sawdust, good for forty minutes, and the whole morning's catch waiting on the quay." }),
   seasonal('ete', 'c-cartes-postales', 'ile-sainte-ambre', 'letters', 2, 295, 48, 28, 1,
     { fr: "Les cartes postales de l'été", en: 'Summer postcards' },
     { fr: "L'été, Sainte-Ambre a des visiteurs, et les visiteurs écrivent. Deux sacs de cartes postales : la chapelle, la plage, la chapelle encore.", en: 'In summer Amber Holm has visitors, and visitors write. Two bags of postcards: the chapel, the beach, the chapel again.' }),

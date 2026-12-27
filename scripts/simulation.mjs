@@ -261,6 +261,9 @@ function playOne(n, o) {
     if (actual.length !== kept.length || actual.some((c) => !kept.includes(c))) r.drawMismatch += 1;
   }
 
+  // Un contrat urgent que cet équipage livrerait trop tard, même par temps clair, vaut sa prime de moins.
+  const missed = (k, plan) => (k.urgent && plan.durationMs > k.deadlineMin * MIN ? k.bonus : 0);
+
   // Les vols possibles (simples ou en convoi), et ce que chacun rapporte net.
   function candidates(now) {
     const company = co();
@@ -273,12 +276,12 @@ function playOne(n, o) {
       for (const pl of planes) for (const pi of pilots) {
         const p = planDispatch(db, company, card, pl.id, pi.id, now);
         if (p.ok) {
-          out.push({ standing: !!k.standing, net: k.standing ? Math.max(0, k.reward - p.plan.cost) : k.reward - p.plan.cost, crews: 1, plan: p.plan, dist: p.plan.destination.distance, age: hand.indexOf(card) });
+          out.push({ standing: !!k.standing, net: k.standing ? Math.max(0, k.reward - p.plan.cost) : k.reward - missed(k, p.plan) - p.plan.cost, crews: 1, plan: p.plan, dist: p.plan.destination.distance, age: hand.indexOf(card) });
         } else if (!k.standing && k.heavy && p.error === 'plane_too_small') {
           for (const pl2 of planes) for (const pi2 of pilots) {
             if (pl2.id === pl.id || pi2.id === pi.id) continue;
             const q = planDispatch(db, company, card, pl.id, pi.id, now, { plane: pl2.id, pilot: pi2.id });
-            if (q.ok) out.push({ standing: false, net: k.reward - q.plan.cost, crews: 2, plan: q.plan, dist: q.plan.destination.distance, age: hand.indexOf(card) });
+            if (q.ok) out.push({ standing: false, net: k.reward - missed(k, q.plan) - q.plan.cost, crews: 2, plan: q.plan, dist: q.plan.destination.distance, age: hand.indexOf(card) });
           }
         }
       }

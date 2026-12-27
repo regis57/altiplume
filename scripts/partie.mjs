@@ -32,7 +32,8 @@
  * CE QU'IL VÉRIFIE (`controle`, vide si tout va bien ; sinon l'outil sort en erreur). Le
  * serveur ne refuse aucun geste que l'écran propose. Chaque geste coûte et rapporte ce qui
  * était annoncé. Un vol ne dure ni moins que l'estimation, ni plus que ce que le temps et un
- * incident peuvent y ajouter, et il est rentré à l'heure dite. Les cartes viennent à l'heure
+ * incident peuvent y ajouter, et il est rentré à l'heure dite. La prime est versée quand l'écran
+ * l'avait annoncée, sauf incident sur un contrat urgent. Les cartes viennent à l'heure
  * dite, avec le pilote et l'avion que l'écran a promis pour ce tirage. Tant qu'une escale
  * attend, le cap dit quoi faire. Le livre de bord fait le compte de la caisse, et l'album
  * celui des cachets.
@@ -50,7 +51,7 @@ import { createSession } from '../packages/server/src/db/repos/sessions.ts';
 import { ConsoleMailer } from '../packages/server/src/mail/mailer.ts';
 import { localizeWorld } from '../packages/server/src/world/index.ts';
 import { nextCap } from '../packages/client/src/cap.ts';
-import { crewEstimate, crewProblem, pilotFree, pilotReach, WEATHER_DELAY_MIN } from '../packages/client/src/envoi.ts';
+import { bonusOutlook, crewEstimate, crewProblem, pilotFree, pilotReach, WEATHER_DELAY_MIN } from '../packages/client/src/envoi.ts';
 import { awaitedPilot, canAfford, HAND_SIZE, planeOffer, secondPlaneHint } from '../packages/client/src/offre.ts';
 import { nextDrawAt } from '../packages/client/src/time.ts';
 import { deriveSeed, makeRng } from '../packages/server/src/sim/rng.ts';
@@ -113,9 +114,9 @@ export async function jouerPartie(n, { profil, jours, graine = 'partie', debut =
   const lignes = monde.cards.filter((k) => k.standing);
   const valeur = new Map(monde.stamps.map((s) => [s.id, s.value]));
 
-  const r = { routes: {}, avions: {}, pages: {}, vols: 0, convois: 0, ecarts: [] };
+  const r = { routes: {}, avions: {}, pages: {}, vols: 0, convois: 0, urgents: 0, primesManquees: 0, ecarts: [] };
   let jour = 0, c = null, promesse = null, cachetsDesCartes = 0;
-  const enVol = new Map();
+  const enVol = new Map(), primes = new Map();
   const ecart = (quoi, detail) => r.ecarts.push({ joueur: n, jour, quoi, detail });
   const page = (id) => c.album.some((p) => p.id === id);
   const toutLivre = () => monde.destinations.every((d) => page(`s-${d.id}`));
@@ -131,6 +132,12 @@ export async function jouerPartie(n, { profil, jours, graine = 'partie', debut =
       const vol = enVol.get(x.flightId);
       const du = vol.reward + (x.bonus ? vol.bonus : 0);
       if (x.francs !== du || vol.arrivesAt > table.horloge.t) ecart('arrivée', { vol, nouvelle: x });
+      // Ce que le formulaire disait de la prime. Seul un contrat urgent peut la manquer.
+      const k = carte(vol.card), dite = primes.get(x.flightId);
+      const sure = !k.urgent || (dite === 'inTime' && !x.incident), perdue = k.urgent && dite === 'late';
+      if (!k.standing && ((sure && !x.bonus) || (perdue && x.bonus) || (x.late === true) === x.bonus)) ecart('prime', { vol, dite, nouvelle: x });
+      if (k.urgent) r.urgents += 1;
+      if (x.late) r.primesManquees += 1;
       enVol.delete(x.flightId);
     }
     for (const f of vue.flights) {
@@ -286,7 +293,9 @@ export async function jouerPartie(n, { profil, jours, graine = 'partie', debut =
       const equipages = avions.flatMap((avion) => pilotes.map((pilote) => ({ avion, pilote, ...estimer(avion, pilote, ou) }))).filter((e) => e.cost !== undefined);
       const vol = (tete, ailier) => {
         const prix = tete.cost + (ailier?.cost ?? 0), duree = Math.max(tete.durationMs, ailier?.durationMs ?? 0);
-        const net = k.standing ? Math.max(0, tarif - prix) : tarif + k.bonus - prix;
+        // La prime ne compte que si l'écran dit que cet équipage arrivera à temps.
+        const prime = bonusOutlook(duree, ou.hazard, k.deadlineMin) === 'late' ? 0 : k.bonus;
+        const net = k.standing ? Math.max(0, tarif - prix) : tarif + prime - prix;
         return { k, ou, tete, ailier, prix, duree, recette: k.standing ? net : tarif, valeur: (net + premiere) / (ailier ? 2 : 1) };
       };
       const seuls = equipages.filter((e) => e.capacity >= k.bags);
@@ -320,6 +329,7 @@ export async function jouerPartie(n, { profil, jours, graine = 'partie', debut =
       if (v.ailier) r.convois += 1;
       // La durée : au moins l'estimation ; au plus, le mauvais temps que l'écran a dit, et un incident.
       const vol = c.flights.find((f) => f.id === fait.flight);
+      primes.set(vol.id, bonusOutlook(v.duree, v.ou.hazard, v.k.deadlineMin));
       const temps = (WEATHER_DELAY_MIN[v.ou.hazard] ?? 0) * MIN, blizzard = v.ou.hazard === 'blizzard';
       const pire = Math.round((v.duree + (blizzard ? 0 : temps)) * INCIDENT) + (blizzard ? temps : 0);
       const duree = vol.arrivesAt - vol.departedAt;
@@ -437,6 +447,7 @@ export async function mesurer(options = {}) {
       francs: quantile(parties.map((p) => p.fin.francs), 0.5), cachets: quantile(parties.map((p) => p.fin.cachets), 0.5),
       pages: quantile(parties.map((p) => p.fin.pages), 0.5), pagesQuiManquent: manquent,
     },
+    contratsUrgents: { livres: quantile(parties.map((p) => p.urgents), 0.5), primesManquees: quantile(parties.map((p) => p.primesManquees), 0.5) },
     controle: { ecarts: ecarts.length, exemples: ecarts.slice(0, 5) },
   };
 }

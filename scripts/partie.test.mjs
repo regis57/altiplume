@@ -17,6 +17,9 @@ describe('une partie entière', () => {
     // Fondée un 2 novembre, la compagnie attend la page de l'été jusqu'au 21 juin : 231 jours.
     expect(p.albumComplet).toBeGreaterThanOrEqual(231);
     expect(p.fin).toMatchObject({ manquent: [], pages: 76 });
+    // Des contrats urgents livrés à temps, d'autres trop tard : l'écran l'avait dit à chaque fois.
+    expect(p.primesManquees).toBeGreaterThan(0);
+    expect(p.urgents).toBeGreaterThan(2 * p.primesManquees);
     // Chaque avion a son pilote.
     expect(p.fin.pilotes).toBeGreaterThanOrEqual(p.fin.avions.length);
   });

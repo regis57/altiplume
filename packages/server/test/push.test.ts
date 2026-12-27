@@ -219,6 +219,22 @@ describe('notifications — le courrier se pose', () => {
     await t.app.close();
   });
 
+  it('un contrat urgent livré trop tard : la notification dit pourquoi la prime manque', async () => {
+    for (const [locale, attendu] of [
+      ['fr', "Prosper Chickenman s'est posé à Combe-aux-Rosées. +166 F · trop tard pour la prime."],
+      ['en', 'Prosper Chickenman has landed at Dewcombe. +166 F · too late for the bonus.'],
+    ] as const) {
+      const t = await pushApp();
+      await t.app.inject({ method: 'PATCH', url: '/v1/account', headers: { 'content-type': 'application/json', cookie: t.cookie }, payload: JSON.stringify({ locale }) });
+      // Le pli du préfet, vingt-cinq minutes : la Grive en met trente.
+      const { flight } = await flying(t, 'c-urgent-combe');
+      t.advance(flight.arrivesAt - flight.departedAt + 1);
+      expect(await notifyArrivals(t.ctx)).toBe(1);
+      expect(t.push.sent[0]!.message.body).toBe(attendu);
+      await t.app.close();
+    }
+  });
+
   it('retire un abonnement mort, et ne réveille pas pour un vol posé depuis longtemps', async () => {
     const t = await pushApp();
     const { flight } = await flying(t);

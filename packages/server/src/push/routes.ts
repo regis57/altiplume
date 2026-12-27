@@ -113,10 +113,10 @@ function arrivalMessage(row: ArrivalRow): PushMessage {
   const place = findDestination(row.destination)?.name[locale] ?? row.destination;
   // La ligne régulière n'a pas de délai : jamais « délai tenu ».
   const onTime = !isStanding(findCard(row.card)) && row.arrives_at <= row.deadline_at;
-  const francs = row.reward + (onTime ? row.bonus : 0);
+  const francs = row.reward + (onTime ? row.bonus : 0), late = !onTime && row.bonus > 0;
   return locale === 'en'
-    ? { title: 'Your mail has arrived', body: `${pilot} has landed at ${place}. +${francs} F${onTime ? ' · deadline met' : ''}.`, url: '/aerodrome', tag: 'courrier' }
-    : { title: 'Votre courrier est arrivé', body: `${pilot} s'est posé${e} ${aLieu(place)}. +${francs} F${onTime ? ' · délai tenu' : ''}.`, url: '/aerodrome', tag: 'courrier' };
+    ? { title: 'Your mail has arrived', body: `${pilot} has landed at ${place}. +${francs} F${onTime ? ' · deadline met' : late ? ' · too late for the bonus' : ''}.`, url: '/aerodrome', tag: 'courrier' }
+    : { title: 'Votre courrier est arrivé', body: `${pilot} s'est posé${e} ${aLieu(place)}. +${francs} F${onTime ? ' · délai tenu' : late ? ' · trop tard pour la prime' : ''}.`, url: '/aerodrome', tag: 'courrier' };
 }
 
 /**

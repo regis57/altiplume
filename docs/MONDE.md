@@ -595,6 +595,33 @@ rechange, le cœur du four ; dans le Grand Blanc, la laine rouge, la moufle gauc
 la lettre de trois ans, le piano. Les autres parlent de ce qui recommence : du courrier, des
 denrées, une pièce qui casse, une noce. Chaque escale en garde au moins une toute l'année.
 
+**Les contrats urgents** (règle du 27/12). Dix contrats ont un délai court : la carte porte « Contrat
+urgent », et son texte dit le délai. Il se compte depuis le décollage : une carte attend en main sans
+rien perdre. Livré trop tard, le contrat paie toute sa récompense, sans la prime. Les délais des autres
+contrats vont de deux heures à quatre jours : aucun vol ne les manque, même le plus lent, l'hiver, par
+gros temps et avec un incident. Durées de l'aller par temps clair, hors hiver, sans pièce de l'atelier et
+avec un pilote qui n'est pas « Tête brûlée » :
+
+| Contrat | Escale | Délai | Récompense + prime | À temps par tous les temps | À temps, sauf vent de mer ou brume | Trop lent |
+|---|---|---|---|---|---|---|
+| Le télégramme | Haut-Ferrand | 15 min | 101 F + 35 F | Pic 13 min, Grive 14 min | — | Milan 16 min |
+| Médicaments pour le dispensaire | Combe-aux-Rosées | 30 min | 156 F + 53 F | Martinet 15 min, Bernache 20 min, Héron 24 min, Pic 28 min, Grive 30 min | — | Milan 33 min |
+| Le pli du préfet | Combe-aux-Rosées | 25 min | 166 F + 63 F | Martinet 15 min, Bernache 20 min, Héron 24 min | — | Pic 28 min, Grive 30 min, Milan 33 min |
+| Le pli de l'armateur | Port-Sel | 35 min | 188 F + 63 F | Martinet 19 min | Pic 35 min | Grive 38 min, Milan 41 min |
+| Le dispensaire du marais | Marais-Blanc | 1 h | 205 F + 63 F | Martinet 24 min | Pic 45 min, Milan 53 min | — |
+| La fièvre de Sainte-Lueur | Sainte-Lueur | 1 h 15 | 424 F + 84 F | Goéland 60 min | — | — |
+| Le pli du receveur | Villechaudron | 40 min | 195 F + 53 F | Martinet 20 min, Pic 37 min, Grive 40 min | — | Milan 44 min |
+| La toux des mineurs | Vert-de-Gris | 1 h | 240 F + 63 F | Pic 51 min | — | — |
+| Un mot pour la sage-femme | Le Pied-du-Col | 45 min | 213 F + 55 F | Martinet 24 min, Pic 43 min | — | Milan 51 min |
+| La glace des poissonniers | Port-Sel | 40 min | 175 F + 63 F | Martinet 19 min | Pic 35 min, Grive 38 min | Milan 41 min |
+
+Le vent de mer ajoute un quart d'heure (Port-Sel), la brume vingt minutes (Marais-Blanc). L'hiver
+rallonge chaque vol de 15 % : la Grive manque alors le télégramme, les médicaments et le pli du
+receveur ; un moteur réalésé lui rend le premier. Un incident rallonge de 30 % : lui seul fait manquer
+la toux des mineurs, et la fièvre de Sainte-Lueur quand un Goéland porte la quinine. Avec un réservoir
+d'aile, la Sterne va aussi à Sainte-Lueur (69 minutes, trop tard l'hiver), et la Grive au Marais-Blanc
+(48 minutes, à temps sauf brume).
+
 La liste ci-dessous est celle de la vallée, hors fret lourd et saisons, qui ont leurs
 sections.
 

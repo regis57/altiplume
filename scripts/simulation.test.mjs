@@ -19,16 +19,16 @@ describe('la simulation de l\'économie', () => {
   it('fige trois joueurs neufs sur sept jours, une heure par jour (règles du 27 décembre 2026)', () => {
     const r = simuler(court);
     expect(r.parJour).toEqual({
-      contratsTires: 2.33, recettesDesVols: 242.7, fraisDesContrats: 25.7, imprevusFrancs: -1, gainNetDesVols: 217,
+      contratsTires: 2.33, recettesDesVols: 239.7, fraisDesContrats: 25.7, imprevusFrancs: -1, gainNetDesVols: 214,
       imprevus: 0.9, attentesChoisies: 0.1, visitesSansDepart: 0, cartesPerduesMainPleine: 0,
     });
     expect(r.contratsParRegionEtAvion).toEqual({
-      'brume / Grive': { parJour: 1.86, netMoyen: 93, allerRetourMin: 29, netParHeure: 190 },
+      'brume / Grive': { parJour: 1.86, netMoyen: 91, allerRetourMin: 29, netParHeure: 187 },
       'saline / Grive': { parJour: 0.19, netMoyen: 205, allerRetourMin: 82, netParHeure: 149 },
     });
     // La ligne régulière : 25 F moins l'avance (14 F, 13 F avec l'établi du hangar).
     expect(r.ligneReguliere).toEqual({ parJour: 0.43, netMoyen: 12 });
-    expect(r.patrimoineMedian).toEqual({ jour7: 1860 });
+    expect(r.patrimoineMedian).toEqual({ jour7: 1858 });
   });
 
   it('une autre graine, d\'autres joueurs', () => {

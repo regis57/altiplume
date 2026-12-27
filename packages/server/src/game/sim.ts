@@ -65,7 +65,7 @@ export const WEAR_RECOVERY_PER_HOUR = 10;
 export type News =
   | { kind: 'cards.drawn'; count: number }
   | { kind: 'cards.released'; count: number }
-  | { kind: 'flight.arrived'; flightId: string; destination: string; pilot: string; plane: string; francs: number; bonus: boolean; incident: boolean; storm?: true; wing?: { pilot: string; plane: string } }
+  | { kind: 'flight.arrived'; flightId: string; destination: string; pilot: string; plane: string; francs: number; bonus: boolean; late?: true; incident: boolean; storm?: true; wing?: { pilot: string; plane: string } }
   | { kind: 'stamp'; stamp: string };
 
 export interface PilotRow { id: string; pilot: string; affinity: number; morale: number; fatigue: number; fatigue_at: number; scenes_seen: number }
@@ -560,7 +560,7 @@ export function settle(db: Database, company: Company, playerId: string, now: nu
         ? db.prepare('SELECT p.pilot AS pilot, pl.model AS plane, f.incident AS incident FROM flights f JOIN company_pilots p ON p.id = f.pilot_id JOIN company_planes pl ON pl.id = f.plane_id WHERE f.convoy = ? AND f.id != ?').get(f.id, f.id) as { pilot: string; plane: string; incident: number } | undefined
         : undefined;
       news.push({
-        kind: 'flight.arrived', flightId: f.id, destination: f.destination, pilot: pilot?.pilot ?? '', plane: plane?.model ?? '', francs, bonus: onTime,
+        kind: 'flight.arrived', flightId: f.id, destination: f.destination, pilot: pilot?.pilot ?? '', plane: plane?.model ?? '', francs, bonus: onTime, ...(!onTime && f.bonus > 0 ? { late: true as const } : {}),
         incident: f.incident === 1 || wingRow?.incident === 1, ...(f.storm === 1 ? { storm: true as const } : {}), ...(wingRow ? { wing: { pilot: wingRow.pilot, plane: wingRow.plane } } : {}),
       });
 
@@ -834,7 +834,7 @@ export function dispatch(db: Database, company: Company, playerId: string, plan:
     const tariff = Math.round(plan.card.reward * seasonEffect(at, 'reward'));
     const reward = advanced ? Math.max(0, tariff - plan.cost) : tariff;
     const id = newId();
-    const deadline = at + plan.card.softDeadlineHours * 3_600_000;
+    const deadline = at + plan.card.deadlineMin * 60_000;
     const insert = db.prepare(`INSERT INTO flights (id, company_id, card, plane_id, pilot_id, destination, departed_at, duration_ms, deadline_at, reward, bonus, incident, convoy, storm)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
     insert.run(id, company.id, plan.card.id, plan.plane.id, plan.pilot.id, plan.destination.id, at, durationMs, deadline, reward, plan.card.bonus, leadIncident ? 1 : 0, plan.wing ? id : null, storm ? 1 : 0);

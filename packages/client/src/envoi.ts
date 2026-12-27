@@ -125,11 +125,17 @@ export function crewProblem(world: EnvoiWorld, c: EnvoiCompany, planeId: string,
 /**
  * L'avion à présélectionner : le premier libre qui peut y aller avec l'allonge donnée ;
  * à défaut, le premier libre (le formulaire dira pourquoi il ne part pas). `exclude` :
- * l'avion de tête, quand on choisit l'escorte.
+ * l'avion de tête, quand on choisit l'escorte. `urgent` : pour un contrat urgent, on propose
+ * d'abord un avion qui arrivera à temps avec ce pilote, si possible par tous les temps.
  */
-export function pickPlane(world: EnvoiWorld, c: EnvoiCompany, stop: Stop, reach: number, exclude?: string): string | null {
+export function pickPlane(world: EnvoiWorld, c: EnvoiCompany, stop: Stop, reach: number, exclude?: string, urgent?: { readonly pilotId: string; readonly deadlineMin: number }): string | null {
   const free = c.planes.filter((p) => p.busyUntil === null && p.id !== exclude);
-  return (free.find((p) => crewProblem(world, c, p.id, reach, stop) === null) ?? free[0])?.id ?? null;
+  const able = free.filter((p) => crewProblem(world, c, p.id, reach, stop) === null);
+  const arrives = (p: { readonly id: string }) => {
+    const e = urgent ? crewEstimate(world, c, p.id, urgent.pilotId, stop) : null;
+    return e && urgent ? bonusOutlook(e.durationMs, stop.hazard, urgent.deadlineMin) : 'late';
+  };
+  return (able.find((p) => arrives(p) === 'inTime') ?? able.find((p) => arrives(p) === 'weather') ?? able[0] ?? free[0])?.id ?? null;
 }
 
 /** Les avions libres qui peuvent faire ce vol : ceux qui comptent pour un convoi. */
@@ -159,4 +165,16 @@ export function crewEstimate(world: EnvoiWorld, c: EnvoiCompany, planeId: string
   const baseMs = Math.round((stop.distance / (model.speed * traitFactor(world, tpl.traits, 'speed'))) * 3_600_000);
   const thinAir = stop.hazard === 'altitude' && !model.engineless ? THIN_AIR_FACTOR : 1;
   return { durationMs: Math.round(baseMs * slower * thinAir), cost, capacity: bagsTo(model, stop) };
+}
+
+/**
+ * La prime d'un contrat urgent, au vu de l'estimation : `late`, trop lent même par temps clair ;
+ * `weather`, à temps, sauf si le temps s'en mêle ; `inTime`, à temps par tous les temps. Un
+ * incident, lui, peut toujours arriver. Le serveur tranche à l'arrivée (`settle`, dans sim.ts).
+ */
+export type BonusOutlook = 'inTime' | 'weather' | 'late';
+export function bonusOutlook(durationMs: number, hazard: string | undefined, deadlineMin: number): BonusOutlook {
+  const spare = deadlineMin * 60_000 - durationMs;
+  if (spare < 0) return 'late';
+  return spare < (WEATHER_DELAY_MIN[hazard ?? ''] ?? 0) * 60_000 ? 'weather' : 'inTime';
 }

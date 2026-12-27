@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ablePlanes, bagsTo, carriesAlone, carriesCan, crewEstimate, crewProblem, isResting, pickPlane, planeOf, type EnvoiCompany, type EnvoiWorld } from '../src/envoi.ts';
+import { ablePlanes, bagsTo, bonusOutlook, carriesAlone, carriesCan, crewEstimate, crewProblem, isResting, pickPlane, planeOf, type EnvoiCompany, type EnvoiWorld } from '../src/envoi.ts';
 import { convoyState } from '../src/convoi.ts';
 
 /** Le vrai monde (copie vérifiée par `packages/server/test/world.test.ts`). */
@@ -119,5 +119,38 @@ describe('le bidon du retour', () => {
     // Le cœur du four, cinq sacs : le Héron en porte cinq ailleurs, quatre ici ; il faut un convoi.
     expect(carriesAlone(world, c, 5, stop('la-soufflerie'))).toBe(false);
     expect(carriesAlone(world, c, 5, stop('derniere-fontaine'))).toBe(true);
+  });
+});
+
+describe('un contrat urgent (27 décembre 2026)', () => {
+  const MIN = 60_000;
+
+  it("dit avant l'envoi si la prime se gagne : à la minute près, et selon le temps qu'il fait", () => {
+    expect(bonusOutlook(30 * MIN, undefined, 30)).toBe('inTime');
+    expect(bonusOutlook(30 * MIN + 1, undefined, 30)).toBe('late');
+    // Le vent de mer peut ajouter un quart d'heure : à 20 minutes il ne change rien, à 21 il décide.
+    expect(bonusOutlook(20 * MIN, 'seawind', 35)).toBe('inTime');
+    expect(bonusOutlook(21 * MIN, 'seawind', 35)).toBe('weather');
+    expect(bonusOutlook(36 * MIN, 'seawind', 35)).toBe('late');
+    // La nuit et les sous-bois n'allongent pas la route.
+    expect(bonusOutlook(35 * MIN, 'night', 35)).toBe('inTime');
+  });
+
+  it('propose un avion qui arrivera à temps, le premier acheté parmi ceux-là', () => {
+    const c: EnvoiCompany = {
+      planes: [plane('g', 'grive'), plane('p', 'pic'), plane('m', 'martinet')], pilots: [pilot('a', 'prosper')], zones: { runway: 3 }, season: { id: 'automne' },
+    };
+    const propose = (id: string, deadlineMin: number, planes = c.planes) => pickPlane(world, { ...c, planes }, stop(id), 1, undefined, { pilotId: 'a', deadlineMin });
+    // Le pli du préfet, 25 minutes : la Grive en met 30, le Pic 28, le Martinet 15.
+    expect(propose('combe-aux-rosees', 25)).toBe('m');
+    // Les médicaments, 30 minutes : la Grive suffit.
+    expect(propose('combe-aux-rosees', 30)).toBe('g');
+    // Port-Sel, 35 minutes : le Pic y est si le vent de mer se tait, le Martinet dans tous les cas.
+    expect(propose('port-sel', 35)).toBe('m');
+    expect(propose('port-sel', 35, [plane('g', 'grive'), plane('p', 'pic')])).toBe('p');
+    // Aucun n'y sera à temps : le premier qui peut y aller, comme d'habitude.
+    expect(propose('combe-aux-rosees', 25, [plane('g', 'grive'), plane('p', 'pic')])).toBe('g');
+    // Un contrat ordinaire ne regarde pas la montre.
+    expect(pickPlane(world, c, stop('combe-aux-rosees'), 1)).toBe('g');
   });
 });
