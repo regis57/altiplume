@@ -87,6 +87,33 @@ try {
     };
   });
 
+  // Chaque nom de page se lit en entier : ni coupé, ni cassé au milieu d'un mot, et la case
+  // ne rogne rien. Les pages à gagner et les pages collées n'ont pas la même écriture : les deux.
+  const nomsAbimes = () => page.evaluate(() => {
+    const album = document.querySelector('#album');
+    const abimes = [];
+    const relire = (etat) => {
+      for (const li of album.children) {
+        const nom = li.querySelector('strong');
+        if (nom.scrollHeight > nom.clientHeight + 1) abimes.push(`${etat}, coupé : ${nom.textContent}`);
+        if (li.scrollHeight > li.clientHeight + 1) abimes.push(`${etat}, rogné : ${nom.textContent}`);
+        for (const mot of nom.textContent.matchAll(/[^\s-]+/g)) {
+          const r = document.createRange();
+          r.setStart(nom.firstChild, mot.index); r.setEnd(nom.firstChild, mot.index + mot[0].length);
+          if (new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size > 1) abimes.push(`${etat}, cassé : ${nom.textContent}`);
+        }
+      }
+    };
+    const collees = new Set(album.querySelectorAll('.gagnee'));
+    for (const li of album.children) li.classList.remove('gagnee');
+    relire('à gagner');
+    // Une page collée est penchée d'un degré : à plat le temps de la mesure, pour comparer des hauteurs.
+    for (const li of album.children) { li.classList.add('gagnee'); li.style.transform = 'none'; }
+    relire('collée');
+    for (const li of album.children) { li.style.transform = ''; li.classList.toggle('gagnee', collees.has(li)); }
+    return abimes;
+  });
+
   // Sur PC.
   const pc = await mesure();
   assert(pc.pages.length >= 40, `l'album montre toutes ses pages (${pc.pages.length})`);
@@ -101,6 +128,8 @@ try {
   const combe = await page.locator('#album li', { hasText: 'Combe-aux-Rosées' }).locator('.valeur').textContent();
   assert(combe === '+3', `la page de Combe-aux-Rosées vaut trois cachets (${combe})`);
   assert(pc.largeurDoc <= pc.vue.w, 'rien ne déborde sur le côté, sur PC');
+  const lireNoms = async (ou) => { const abimes = await nomsAbimes(); assert(abimes.length === 0, `chaque nom se lit en entier, ${ou} (${abimes.join(' ; ')})`); };
+  await lireNoms('sur PC');
   if (shots) await page.screenshot({ path: `${shots}/pc.png`, fullPage: true });
 
   // Sur téléphone.
@@ -110,6 +139,9 @@ try {
   const tel = await mesure();
   assert(tel.largeurDoc <= tel.vue.w, `rien ne déborde sur le côté, sur téléphone (${tel.largeurDoc} px pour ${tel.vue.w})`);
   assert(tel.colonnes.length >= 3, `trois timbres par rangée au moins, sur téléphone (${tel.colonnes.length})`);
+  // 390 px : trois par rangée. 375 et 360 : les plus petits téléphones courants.
+  for (const largeur of [390, 375, 360]) { await page.setViewportSize({ width: largeur, height: 844 }); await lireNoms(`en français, à ${largeur} px`); }
+  await page.setViewportSize({ width: 390, height: 844 });
   if (shots) await page.screenshot({ path: `${shots}/telephone.png`, fullPage: true });
 
   // Changer de langue en cours de partie : tout l'aérodrome suit, pas seulement les
@@ -122,6 +154,8 @@ try {
   const anglais = await bascule();
   for (const fr of ['La ligne régulière', 'Restaurer', 'Pont-de-Brume', 'Vallées de Brume']) assert(!anglais.includes(fr), `en anglais, plus de « ${fr} »`);
   for (const en of ['The regular run', 'Restore', 'Mistbridge']) assert(anglais.includes(en), `en anglais, « ${en} »`);
+  for (const largeur of [390, 375, 360, 1440]) { await page.setViewportSize({ width: largeur, height: 900 }); await lireNoms(`en anglais, à ${largeur} px`); }
+  await page.setViewportSize({ width: 390, height: 844 });
   const francais = await bascule();
   for (const en of ['The regular run', 'Restore ·', 'Mistbridge', 'Mistvale']) assert(!francais.includes(en), `de retour en français, plus de « ${en} »`);
   for (const fr of ['La ligne régulière', 'Restaurer', 'Pont-de-Brume']) assert(francais.includes(fr), `de retour en français, « ${fr} »`);
