@@ -60,6 +60,18 @@ describe("le formulaire choisit un avion qui peut s'y poser", () => {
     expect(ablePlanes(world, grand, ile, 1)).toBe(1);
   });
 
+  it("propose un avion qui porte tous les sacs, même acheté après un plus petit : pas de convoi quand un seul suffit", () => {
+    const flotte = { ...grand, zones: { runway: 3 }, planes: [plane('m', 'martinet'), plane('g', 'grive'), plane('h', 'heron')] };
+    const propose = (wish: Parameters<typeof pickPlane>[4], c: EnvoiCompany = flotte) => pickPlane(world, c, stop('combe-aux-rosees'), 1, wish);
+    expect([1, 2, 3, 5].map((bags) => propose({ bags }))).toEqual(['m', 'g', 'h', 'h']);
+    // Aucun ne suffit : celui qui porte le plus en tête, puis une escorte qui prend le reste.
+    expect(propose({ bags: 7 })).toBe('h');
+    expect(propose({ bags: 7 - 5, exclude: 'h' })).toBe('g');
+    expect(propose({ bags: 6 - 5, exclude: 'h' })).toBe('m');
+    // Le Héron est en l'air : on prend ce qui porte le plus, le formulaire demandera l'escorte.
+    expect(propose({ bags: 3 }, { ...flotte, planes: [plane('m', 'martinet'), plane('g', 'grive'), plane('h', 'heron', 5)] })).toBe('g');
+  });
+
   it('dit les refus du serveur dans son ordre : se poser, la portée, décoller de chez soi', () => {
     const c: EnvoiCompany = { planes: [plane('m', 'martinet'), plane('g', 'grive'), plane('p', 'pic')], pilots: [], zones: {}, season: { id: 'automne' } };
     // Marais-Blanc : 9,6, piste moyenne. La Grive (8) n'y porte pas ; le Martinet ne décolle pas d'un pré.
@@ -140,7 +152,7 @@ describe('un contrat urgent (27 décembre 2026)', () => {
     const c: EnvoiCompany = {
       planes: [plane('g', 'grive'), plane('p', 'pic'), plane('m', 'martinet')], pilots: [pilot('a', 'prosper')], zones: { runway: 3 }, season: { id: 'automne' },
     };
-    const propose = (id: string, deadlineMin: number, planes = c.planes) => pickPlane(world, { ...c, planes }, stop(id), 1, undefined, { pilotId: 'a', deadlineMin });
+    const propose = (id: string, deadlineMin: number, planes = c.planes) => pickPlane(world, { ...c, planes }, stop(id), 1, { urgent: { pilotId: 'a', deadlineMin } });
     // Le pli du préfet, 25 minutes : la Grive en met 30, le Pic 28, le Martinet 15.
     expect(propose('combe-aux-rosees', 25)).toBe('m');
     // Les médicaments, 30 minutes : la Grive suffit.
@@ -157,7 +169,7 @@ describe('un contrat urgent (27 décembre 2026)', () => {
 
 describe('le pilote proposé (27 décembre 2026)', () => {
   const base: EnvoiCompany = { planes: [plane('g', 'grive')], pilots: [], zones: { runway: 3 }, season: { id: 'automne' } };
-  const propose = (pilots: EnvoiCompany['pilots'], id = 'combe-aux-rosees', { planes = base.planes, at = 1_000, lead = undefined as { pilotId: string; planeId: string } | undefined } = {}) => pickPilot(world, { ...base, planes, pilots }, stop(id), at, lead);
+  const propose = (pilots: EnvoiCompany['pilots'], id = 'combe-aux-rosees', { planes = base.planes, at = 1_000, ...wish }: { planes?: EnvoiCompany['planes']; at?: number } & Parameters<typeof pickPilot>[4] = {}) => pickPilot(world, { ...base, planes, pilots }, stop(id), at, wish);
 
   it('est celui avec qui on a le moins volé, et le premier engagé à égalité', () => {
     expect(propose([pilot('a', 'prosper', null, 40), pilot('b', 'ilias', null, 3), pilot('c', 'garance', null, 3)])).toBe('b');
@@ -181,6 +193,18 @@ describe('le pilote proposé (27 décembre 2026)', () => {
     expect(propose(pilots, 'marais-blanc', { planes: [plane('g', 'grive'), plane('m', 'martinet')] })).toBe('a');
     // Personne ne peut y aller : le moins connu, et le formulaire dira pourquoi il ne part pas.
     expect(propose([pilot('a', 'prosper', null, 5), pilot('c', 'garance', null, 2)], 'ile-sainte-ambre')).toBe('c');
+  });
+
+  it("porte tous les sacs avec un avion libre, si l'un d'eux le peut : pas de convoi quand un seul équipage suffit", () => {
+    const pilots = [pilot('a', 'prosper', null, 0), pilot('b', 'hedda', null, 40), pilot('c', 'garance', null, 3)];
+    const planes = [plane('m', 'martinet'), plane('g', 'grive')];
+    // Au Marais-Blanc, Prosper n'irait qu'avec le Martinet, un sac. Hedda y mène la Grive, qui en porte deux.
+    expect([1, 2].map((bags) => propose(pilots, 'marais-blanc', { planes, bags }))).toEqual(['a', 'b']);
+    // Trois sacs : personne ne suffit. Hedda et la Grive en portent le plus, et il en reste un pour le Martinet.
+    expect(propose(pilots, 'marais-blanc', { planes, bags: 3 })).toBe('b');
+    expect(propose(pilots, 'marais-blanc', { planes, bags: 1, lead: { pilotId: 'b', planeId: 'g' } })).toBe('a');
+    // Le Pic y va avec n'importe qui : on revient au moins connu.
+    expect(propose(pilots, 'marais-blanc', { planes: [...planes, plane('p', 'pic')], bags: 2 })).toBe('a');
   });
 
   it("pour l'escorte, ce n'est ni le pilote de tête, ni un pilote que seul l'avion de tête mènerait là-bas", () => {

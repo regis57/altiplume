@@ -124,15 +124,37 @@ export function crewProblem(world: EnvoiWorld, c: EnvoiCompany, planeId: string,
   return null;
 }
 
+/** Les sacs que cet avion porte jusque-là, avec cette allonge ; -1 s'il ne peut pas y aller. */
+function roomTo(world: EnvoiWorld, c: EnvoiCompany, planeId: string, reach: number, stop: Stop): number {
+  const plane = planeOf(world, c, planeId);
+  return plane && crewProblem(world, c, planeId, reach, stop) === null ? bagsTo(plane, stop) : -1;
+}
+
+/** Parmi ces choix, ceux qui portent tous les sacs ; faute de mieux, ceux qui en portent le plus. */
+function carrying<T>(choices: readonly T[], room: (x: T) => number, bags: number): T[] {
+  const enough = Math.max(0, Math.min(bags, Math.max(...choices.map(room))));
+  return choices.filter((x) => room(x) >= enough);
+}
+
+/** Ce que l'avion doit faire, en plus d'aller là-bas. */
+export interface PlaneWish {
+  /** Les sacs à porter (un au moins) ; pour une escorte, ceux que l'avion de tête ne prend pas. */
+  readonly bags?: number;
+  /** L'avion de tête, quand on choisit l'escorte. */
+  readonly exclude?: string | undefined;
+  /** Un contrat urgent : avec ce pilote, dans ce délai. */
+  readonly urgent?: { readonly pilotId: string; readonly deadlineMin: number } | undefined;
+}
+
 /**
- * L'avion à présélectionner : le premier libre qui peut y aller avec l'allonge donnée ;
- * à défaut, le premier libre (le formulaire dira pourquoi il ne part pas). `exclude` :
- * l'avion de tête, quand on choisit l'escorte. `urgent` : pour un contrat urgent, on propose
- * d'abord un avion qui arrivera à temps avec ce pilote, si possible par tous les temps.
+ * L'avion à présélectionner : le premier libre qui peut y aller avec l'allonge donnée et
+ * porte tous les sacs ; s'il n'y en a pas, celui qui en porte le plus ; à défaut, le premier
+ * libre (le formulaire dira pourquoi il ne part pas). Pour un contrat urgent, on propose
+ * d'abord un avion qui arrivera à temps, si possible par tous les temps.
  */
-export function pickPlane(world: EnvoiWorld, c: EnvoiCompany, stop: Stop, reach: number, exclude?: string, urgent?: { readonly pilotId: string; readonly deadlineMin: number }): string | null {
+export function pickPlane(world: EnvoiWorld, c: EnvoiCompany, stop: Stop, reach: number, { bags = 1, exclude, urgent }: PlaneWish = {}): string | null {
   const free = c.planes.filter((p) => p.busyUntil === null && p.id !== exclude);
-  const able = free.filter((p) => crewProblem(world, c, p.id, reach, stop) === null);
+  const able = carrying(free, (p) => roomTo(world, c, p.id, reach, stop), bags);
   const arrives = (p: { readonly id: string }) => {
     const e = urgent ? crewEstimate(world, c, p.id, urgent.pilotId, stop) : null;
     return e && urgent ? bonusOutlook(e.durationMs, stop.hazard, urgent.deadlineMin) : 'late';
@@ -145,17 +167,25 @@ export function ablePlanes(world: EnvoiWorld, c: EnvoiCompany, stop: Stop, reach
   return c.planes.filter((p) => p.busyUntil === null && crewProblem(world, c, p.id, reach, stop) === null).length;
 }
 
+/** Ce que le pilote doit faire, en plus d'aller là-bas. */
+export interface PilotWish {
+  /** Les sacs à porter, comme pour l'avion. */
+  readonly bags?: number;
+  /** L'équipage de tête, quand on choisit le pilote de l'escorte. */
+  readonly lead?: { readonly pilotId: string; readonly planeId: string } | undefined;
+}
+
 /**
  * Le pilote à présélectionner (27 décembre 2026, décision de Régis) : celui avec qui on a le
- * moins volé, parmi ceux qui sont au sol et reposés à l'instant `at` (le décollage). Un pilote
- * qu'aucun avion libre ne peut porter jusque-là ne se propose que faute de mieux. À égalité, le
- * premier engagé. Avant, c'était toujours lui : les histoires des autres ne s'ouvraient pas.
- * `lead` : l'équipage de tête, quand on choisit le pilote de l'escorte.
+ * moins volé, parmi ceux qui sont au sol et reposés à l'instant `at` (le décollage), et avec
+ * qui un avion libre porte tous les sacs jusque-là : pas de convoi quand un seul avion suffit.
+ * Les autres ne se proposent que faute de mieux. À égalité, le premier engagé. Avant, c'était
+ * toujours lui : les histoires des autres ne s'ouvraient pas.
  */
-export function pickPilot(world: EnvoiWorld, c: EnvoiCompany, stop: Stop, at: number, lead?: { readonly pilotId: string; readonly planeId: string }): string | null {
+export function pickPilot(world: EnvoiWorld, c: EnvoiCompany, stop: Stop, at: number, { bags = 1, lead }: PilotWish = {}): string | null {
   const free = c.pilots.filter((p) => p.id !== lead?.pilotId && pilotFree(p, at));
   const planes = c.planes.filter((p) => p.id !== lead?.planeId && p.busyUntil === null);
-  const able = free.filter((p) => planes.some((x) => crewProblem(world, c, x.id, pilotReach(world, c, p.id), stop) === null));
+  const able = carrying(free, (p) => Math.max(...planes.map((x) => roomTo(world, c, x.id, pilotReach(world, c, p.id), stop))), bags);
   const [first, ...others] = able.length > 0 ? able : free;
   return first ? others.reduce((best, p) => (p.affinity < best.affinity ? p : best), first).id : null;
 }
