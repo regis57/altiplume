@@ -92,6 +92,26 @@ robots: noindex
           <button class="bouton secondaire musique cache" type="button" data-action="install" data-i18n="install.button">Installer l'application</button>
         </div>
       </div>
+      <details class="reglages-son" id="reglages-son">
+        <summary data-i18n="sound.settings">Régler le son</summary>
+        <div class="reglages-son-grille">
+          <div class="champ">
+            <label for="musique-disque" data-i18n="music.disc">Le disque</label>
+            <select id="musique-disque" aria-describedby="musique-aide"></select>
+            <p class="aide" id="musique-titre"></p>
+          </div>
+          <div class="champ">
+            <label for="musique-volume" data-i18n="music.volume">Volume de la musique</label>
+            <input type="range" id="musique-volume" min="0" max="100" step="5" value="60">
+          </div>
+          <div class="champ">
+            <label for="bruitages-volume" data-i18n="sound.volume">Volume des bruitages</label>
+            <input type="range" id="bruitages-volume" min="0" max="100" step="5" value="60">
+            <div class="case"><input type="checkbox" id="bruitages"><label for="bruitages" data-i18n="sound.effects">Bruitages : le moteur, la cloche, le tampon…</label></div>
+          </div>
+        </div>
+        <p class="aide" id="musique-aide" data-i18n="music.autoHelp">« Au fil du courrier » joue le thème de la saison, puis celui des régions où volent vos avions. Chaque région ouverte ajoute son disque. La nuit, tout joue plus lentement et plus doucement.</p>
+      </details>
     </div>
     <aside class="bloc fiche-passkey cache" id="fiche-passkey" aria-labelledby="t-passkey">
       <h2 id="t-passkey" data-i18n="passkeyInvite.title">Revenir d'un geste</h2>

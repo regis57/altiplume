@@ -1,142 +1,23 @@
 /**
- * Les musiques d'Altiplume — une par saison, dans le même esprit 8 bits.
+ * Le son d'Altiplume : la musique et les bruitages, joués par le navigateur (Web Audio).
  *
- * Pas de fichier audio : chaque thème est écrit en notes et joué par le
- * navigateur (Web Audio), façon puce 2A03 — deux carrés, un triangle. Le thème
- * joué est celui de la saison en cours (règle du 14/10) : la valse de printemps
- * (le thème d'origine, voir `tools/music/compose_theme.py`), la ritournelle d'été,
- * la berceuse d'automne, le chant d'hiver. Chacun boucle sur seize mesures, ne
- * démarre que sur un geste de la personne, et reste coupé par défaut.
+ * Aucun fichier audio : les partitions sont dans `partitions.ts`, les bruitages dans
+ * `bruitages.ts`, le choix du thème dans `programme.ts`. Ici, le haut-parleur : deux
+ * volumes séparés, un écho, et une lecture phrase par phrase. Rien ne démarre sans un geste
+ * de la personne, et tout reste coupé tant qu'elle ne l'a pas demandé.
  */
+import { SOUNDS, type SoundId, type Touch } from './bruitages.ts';
+import { atNight, BARS, PHRASE, phraseNotes, SCORES, type Note, type Score, type SeasonId, type Timbre, type TrackId } from './partitions.ts';
+import { gainOf, isSeason, nextTrack, playlist, readPrefs, type SoundPrefs, type TuneFlight } from './programme.ts';
 
-export type SeasonId = 'printemps' | 'ete' | 'automne' | 'hiver';
-
-/** Une partition : la mesure, le tempo, seize mesures d'accords, et la mélodie. */
-export interface Score {
-  readonly bpm: number;
-  /** Temps par mesure : 3 pour une valse, 4 pour une marche. */
-  readonly beats: number;
-  /** Seize mesures : une basse et deux notes d'accord chacune. */
-  readonly chords: readonly [string, readonly [string, string]][];
-  /** La mélodie : une note (ou un silence) et sa durée en temps ; la somme fait seize mesures. */
-  readonly lead: readonly [string | null, number][];
-}
-
-export const BARS = 16;
-
-/** La fréquence d'une note écrite « Fs5 », « Bb3 »… ; A4 = 440 Hz. */
-const SEMITONE: Record<string, number> = { C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 };
-export function freq(name: string): number {
-  const m = /^([A-G])(s|b)?(\d)$/.exec(name);
-  if (!m) throw new RangeError(`note inconnue : ${name}`);
-  const semis = (SEMITONE[m[1] as string] as number) + (m[2] === 's' ? 1 : m[2] === 'b' ? -1 : 0) + (Number(m[3]) - 4) * 12;
-  return 440 * 2 ** (semis / 12);
-}
-
-/** Printemps — valse lumineuse, 3/4, 96 BPM, ré majeur : le thème d'origine. */
-const PRINTEMPS: Score = {
-  bpm: 96, beats: 3,
-  chords: [
-    ['D3', ['Fs4', 'A4']], ['D3', ['Fs4', 'A4']], ['B3', ['D4', 'Fs4']], ['B3', ['D4', 'Fs4']],
-    ['G3', ['B4', 'D5']], ['A3', ['Cs5', 'E5']], ['D3', ['Fs4', 'A4']], ['A3', ['Cs5', 'E5']],
-    ['G3', ['B4', 'D5']], ['G3', ['B4', 'D5']], ['F3', ['A4', 'Cs5']], ['B3', ['D4', 'Fs4']],
-    ['E3', ['Gs4', 'B4']], ['A3', ['Cs5', 'E5']], ['D3', ['Fs4', 'A4']], ['D3', ['Fs4', 'A4']],
-  ],
-  lead: [
-    ['Fs5', 2], ['G5', 1], ['A5', 2], ['Fs5', 1], ['D5', 3], ['E5', 2], ['Fs5', 1],
-    ['G5', 2], ['A5', 1], ['B5', 3], ['A5', 2], ['Fs5', 1], ['E5', 3],
-    ['D6', 2], ['Cs6', 1], ['B5', 2], ['A5', 1], ['G5', 3], ['Fs5', 2], ['G5', 1],
-    ['A5', 2], ['B5', 1], ['Cs6', 3], ['D6', 2], ['A5', 1], ['Fs5', 2], [null, 1],
-  ],
-};
-
-/** Été — ritournelle de plein jour, 4/4, 112 BPM, sol majeur : les jours longs. */
-const ETE: Score = {
-  bpm: 112, beats: 4,
-  chords: [
-    ['G3', ['B4', 'D5']], ['G3', ['B4', 'D5']], ['C4', ['E4', 'G4']], ['D3', ['Fs4', 'A4']],
-    ['G3', ['B4', 'D5']], ['E3', ['G4', 'B4']], ['C4', ['E4', 'G4']], ['D3', ['Fs4', 'A4']],
-    ['G3', ['B4', 'D5']], ['G3', ['B4', 'D5']], ['C4', ['E4', 'G4']], ['D3', ['Fs4', 'A4']],
-    ['E3', ['G4', 'B4']], ['C4', ['E4', 'G4']], ['D3', ['Fs4', 'A4']], ['G3', ['B4', 'D5']],
-  ],
-  lead: [
-    ['B4', 1], ['D5', 1], ['G5', 2], ['A5', 1], ['G5', 1], ['D5', 2], ['E5', 1], ['D5', 1], ['B4', 2], ['A4', 1], ['B4', 1], ['D5', 2],
-    ['G5', 1], ['A5', 1], ['B5', 2], ['A5', 1], ['G5', 1], ['E5', 2], ['D5', 1], ['E5', 1], ['G5', 2], ['A5', 2], ['B5', 2],
-    ['D6', 2], ['B5', 1], ['G5', 1], ['A5', 2], ['Fs5', 1], ['D5', 1], ['E5', 2], ['G5', 1], ['E5', 1], ['D5', 2], ['B4', 2],
-    ['C5', 1], ['D5', 1], ['E5', 2], ['G5', 1], ['A5', 1], ['B5', 2], ['A5', 1], ['G5', 1], ['D5', 2], ['G5', 3], [null, 1],
-  ],
-};
-
-/** Automne — berceuse des feuilles, 3/4, 84 BPM, la mineur : la brume revient. */
-const AUTOMNE: Score = {
-  bpm: 84, beats: 3,
-  chords: [
-    ['A3', ['C4', 'E4']], ['A3', ['C4', 'E4']], ['F3', ['A4', 'C5']], ['G3', ['B4', 'D5']],
-    ['A3', ['C4', 'E4']], ['E3', ['G4', 'B4']], ['F3', ['A4', 'C5']], ['G3', ['B4', 'D5']],
-    ['D3', ['F4', 'A4']], ['A3', ['C4', 'E4']], ['F3', ['A4', 'C5']], ['G3', ['B4', 'D5']],
-    ['E3', ['G4', 'B4']], ['A3', ['C4', 'E4']], ['E3', ['G4', 'B4']], ['A3', ['C4', 'E4']],
-  ],
-  lead: [
-    ['E5', 2], ['D5', 1], ['C5', 2], ['B4', 1], ['A4', 3], ['C5', 2], ['B4', 1],
-    ['A4', 2], ['B4', 1], ['C5', 3], ['D5', 2], ['E5', 1], ['D5', 3],
-    ['C5', 2], ['B4', 1], ['A4', 2], ['G4', 1], ['E4', 3], ['G4', 2], ['A4', 1],
-    ['B4', 2], ['C5', 1], ['D5', 3], ['C5', 2], ['B4', 1], ['A4', 2], [null, 1],
-  ],
-};
-
-/** Hiver — chant de la neige, 4/4, 72 BPM, mi mineur : des notes longues, de l'air entre elles. */
-const HIVER: Score = {
-  bpm: 72, beats: 4,
-  chords: [
-    ['E3', ['G4', 'B4']], ['E3', ['G4', 'B4']], ['C3', ['E4', 'G4']], ['G3', ['B4', 'D5']],
-    ['D3', ['Fs4', 'A4']], ['E3', ['G4', 'B4']], ['C3', ['E4', 'G4']], ['B3', ['Ds5', 'Fs5']],
-    ['E3', ['G4', 'B4']], ['G3', ['B4', 'D5']], ['C3', ['E4', 'G4']], ['D3', ['Fs4', 'A4']],
-    ['A3', ['C5', 'E5']], ['E3', ['G4', 'B4']], ['B3', ['Ds5', 'Fs5']], ['E3', ['G4', 'B4']],
-  ],
-  lead: [
-    ['B4', 3], ['E5', 1], ['G5', 4], ['Fs5', 2], ['E5', 2], ['D5', 4],
-    ['E5', 2], ['G5', 2], ['B5', 4], ['A5', 2], ['G5', 2], ['Fs5', 4],
-    ['G5', 3], ['Fs5', 1], ['E5', 4], ['D5', 2], ['B4', 2], ['C5', 4],
-    ['D5', 2], ['E5', 2], ['Fs5', 4], ['G5', 2], ['E5', 2], ['B4', 3], [null, 1],
-  ],
-};
-
-export const SCORES: Readonly<Record<SeasonId, Score>> = { printemps: PRINTEMPS, ete: ETE, automne: AUTOMNE, hiver: HIVER };
-
-/** La durée d'une boucle, en secondes. */
-export function loopSeconds(score: Score): number { return BARS * score.beats * (60 / score.bpm); }
-
-type Timbre = 'square' | 'pulse25' | 'triangle';
-
-class Theme {
-  private readonly ctx: AudioContext;
-  private readonly master: GainNode;
-  private readonly echo: DelayNode;
+/** Les organes communs à la musique et aux bruitages. */
+export class Speaker {
+  readonly ctx: BaseAudioContext;
   private readonly pulse25: PeriodicWave;
-  private readonly beat: number;
-  private readonly bar: number;
-  private readonly loop: number;
-  private readonly score: Score;
-  private timer: ReturnType<typeof setTimeout> | null = null;
-  private nextLoopAt = 0;
+  private readonly noise: AudioBuffer;
 
-  constructor(score: Score) {
-    this.score = score;
-    this.beat = 60 / score.bpm;
-    this.bar = score.beats * this.beat;
-    this.loop = loopSeconds(score);
-    this.ctx = new AudioContext();
-    this.master = this.ctx.createGain();
-    this.master.gain.value = 0.35;
-    this.master.connect(this.ctx.destination);
-    // Écho une croche plus tard, deux renvois : l'air et l'altitude.
-    this.echo = this.ctx.createDelay(1);
-    this.echo.delayTime.value = this.beat * 0.5;
-    const feedback = this.ctx.createGain();
-    feedback.gain.value = 0.3;
-    this.echo.connect(feedback);
-    feedback.connect(this.echo);
-    this.echo.connect(this.master);
+  constructor(ctx: BaseAudioContext) {
+    this.ctx = ctx;
     // Onde carrée à 25 % : série de Fourier d'une impulsion.
     const harmonics = 32;
     const real = new Float32Array(harmonics);
@@ -145,115 +26,253 @@ class Theme {
       real[n] = (2 / (n * Math.PI)) * Math.sin(n * Math.PI * 0.25);
       imag[n] = (2 / (n * Math.PI)) * (1 - Math.cos(n * Math.PI * 0.25));
     }
-    this.pulse25 = this.ctx.createPeriodicWave(real, imag, { disableNormalization: false });
-  }
-
-  private note(at: number, dur: number, hz: number, timbre: Timbre, vol: number, toEcho = false, vibrato = false): void {
-    const osc = this.ctx.createOscillator();
-    if (timbre === 'pulse25') osc.setPeriodicWave(this.pulse25); else osc.type = timbre;
-    osc.frequency.value = hz;
-    if (vibrato) {
-      const lfo = this.ctx.createOscillator();
-      lfo.frequency.value = 5;
-      const depth = this.ctx.createGain();
-      depth.gain.value = 5; // cents
-      lfo.connect(depth);
-      depth.connect(osc.detune);
-      lfo.start(at); lfo.stop(at + dur + 0.05);
-    }
-    const gain = this.ctx.createGain();
-    gain.gain.setValueAtTime(0, at);
-    gain.gain.linearRampToValueAtTime(vol, at + 0.004);
-    gain.gain.setValueAtTime(vol, Math.max(at + 0.004, at + dur - 0.05));
-    gain.gain.linearRampToValueAtTime(0, at + dur);
-    osc.connect(gain);
-    gain.connect(toEcho ? this.echo : this.master);
-    if (toEcho) gain.connect(this.master);
-    osc.start(at);
-    osc.stop(at + dur + 0.01);
-  }
-
-  /** Une boucle complète, à partir de l'instant audio `t0`. */
-  private scheduleLoop(t0: number): void {
-    const { beat } = this;
-    this.score.chords.forEach(([bass, chord], b) => {
-      const start = t0 + b * this.bar;
-      this.note(start, beat * 0.8, freq(bass), 'triangle', 0.2);
-      chord.forEach((n, k) => this.note(start + (1 + k) * beat, beat * 0.45, freq(n), 'pulse25', 0.055));
-      // L'arpège, à la croche, sur toute la mesure.
-      const seq = [chord[0], chord[1], chord[0]];
-      for (let step = 0; step < this.score.beats * 2; step += 1) {
-        this.note(start + step * beat / 2, beat * 0.22, freq(seq[step % 3] as string) * 2, 'square', 0.022);
-      }
-    });
-    let t = t0;
-    for (const [n, beats] of this.score.lead) {
-      const dur = beats * beat;
-      if (n) {
-        this.note(t, dur * 0.92, freq(n), 'square', 0.17, true, true);
-        this.note(t, dur * 0.92, freq(n) * 2, 'pulse25', 0.035, true, true);
-      }
-      t += dur;
+    this.pulse25 = ctx.createPeriodicWave(real, imag, { disableNormalization: false });
+    // Le souffle de la puce : un registre à décalage de quinze bits, toujours le même.
+    this.noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const data = this.noise.getChannelData(0);
+    let bits = 1;
+    for (let i = 0; i < data.length; i += 1) {
+      const bit = (bits ^ (bits >> 1)) & 1;
+      bits = (bits >> 1) | (bit << 14);
+      data[i] = bits & 1 ? 1 : -1;
     }
   }
 
-  async start(): Promise<void> {
-    if (this.ctx.state === 'suspended') await this.ctx.resume();
-    this.nextLoopAt = this.ctx.currentTime + 0.1;
-    const tick = () => {
-      // On garde toujours une boucle d'avance, planifiée un peu avant la fin de la précédente.
-      while (this.nextLoopAt < this.ctx.currentTime + this.loop) {
-        this.scheduleLoop(this.nextLoopAt);
-        this.nextLoopAt += this.loop;
+  /** Une source, un volume, une enveloppe ; branchée sur `outs`, elle s'éteint d'elle-même. */
+  play(at: number, s: { dur: number; hz: number; to?: number; timbre: Timbre; vol: number; vibrato?: boolean }, shape: 'note' | 'soft' | 'struck', outs: readonly AudioNode[]): void {
+    const { ctx } = this;
+    const end = at + s.dur;
+    const gain = ctx.createGain();
+    const g = gain.gain;
+    g.setValueAtTime(0, at);
+    if (shape === 'note') {
+      g.linearRampToValueAtTime(s.vol, at + 0.004);
+      g.setValueAtTime(s.vol, Math.max(at + 0.004, end - 0.05));
+    } else if (shape === 'soft') {
+      g.linearRampToValueAtTime(s.vol, at + s.dur * 0.35);
+    } else {
+      g.linearRampToValueAtTime(s.vol, at + 0.003);
+      g.exponentialRampToValueAtTime(s.vol / 60, end);
+    }
+    g.linearRampToValueAtTime(0, shape === 'struck' ? end + 0.01 : end);
+    let source: OscillatorNode | AudioBufferSourceNode;
+    if (s.timbre === 'noise') {
+      source = ctx.createBufferSource();
+      source.buffer = this.noise; source.loop = true;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass'; filter.Q.value = 0.8;
+      filter.frequency.setValueAtTime(s.hz, at);
+      if (s.to) filter.frequency.linearRampToValueAtTime(s.to, end);
+      source.connect(filter); filter.connect(gain);
+    } else {
+      source = ctx.createOscillator();
+      if (s.timbre === 'pulse25') source.setPeriodicWave(this.pulse25); else source.type = s.timbre;
+      source.frequency.setValueAtTime(s.hz, at);
+      if (s.to) source.frequency.linearRampToValueAtTime(s.to, end);
+      if (s.vibrato) {
+        const lfo = ctx.createOscillator();
+        lfo.frequency.value = 5;
+        const depth = ctx.createGain();
+        depth.gain.value = 5; // cents
+        lfo.connect(depth); depth.connect(source.detune);
+        lfo.start(at); lfo.stop(end + 0.05);
       }
-      this.timer = setTimeout(tick, (this.loop / 2) * 1000);
-    };
-    tick();
+      source.connect(gain);
+    }
+    for (const o of outs) gain.connect(o);
+    source.start(at);
+    source.stop(end + 0.02);
   }
 
-  async stop(): Promise<void> {
-    if (this.timer) { clearTimeout(this.timer); this.timer = null; }
-    this.master.gain.linearRampToValueAtTime(0, this.ctx.currentTime + 0.3);
-    await new Promise((r) => setTimeout(r, 350));
-    await this.ctx.close();
+  /** L'écho d'un thème : une croche plus tard, et qui s'éteint en quelques renvois — l'air et l'altitude. */
+  echo(beat: number, out: AudioNode): DelayNode {
+    const delay = this.ctx.createDelay(2);
+    delay.delayTime.value = beat * 0.5;
+    const feedback = this.ctx.createGain();
+    feedback.gain.value = 0.3;
+    delay.connect(feedback); feedback.connect(delay); delay.connect(out);
+    return delay;
+  }
+
+  phrase(at: number, notes: readonly Note[], gain: number, out: AudioNode, echo: AudioNode): void {
+    for (const n of notes) this.play(at + n.at, { ...n, vol: n.vol * gain, vibrato: n.lead === true }, n.soft ? 'soft' : 'note', n.lead ? [out, echo] : [out]);
+  }
+
+  sound(at: number, touches: readonly Touch[], out: AudioNode): void {
+    for (const s of touches) this.play(at + s.at, s, s.struck ? 'struck' : 'soft', [out]);
   }
 }
 
-let playing: Theme | null = null;
-let season: SeasonId = 'printemps';
+/** On garde au moins cette avance de musique, en secondes : un onglet caché ralentit les minuteurs. */
+const AHEAD = 6;
+
+/** La lecture : une phrase après l'autre ; à chaque boucle, on choisit le thème suivant. */
+class Player {
+  private readonly speaker: Speaker;
+  private readonly bus: GainNode;
+  private readonly ctx: AudioContext;
+  private readonly choose: (current: TrackId | null, loops: number) => TrackId;
+  private readonly onTrack: (id: TrackId) => void;
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  private current: TrackId | null = null;
+  private score: Score = SCORES.printemps;
+  private echo: DelayNode | null = null;
+  private faded: DelayNode | null = null;
+  private loops = 0;
+  private phrase = 0;
+  private nextAt: number;
+
+  constructor(ctx: AudioContext, speaker: Speaker, out: AudioNode, choose: (current: TrackId | null, loops: number) => TrackId, onTrack: (id: TrackId) => void) {
+    this.ctx = ctx; this.speaker = speaker; this.choose = choose; this.onTrack = onTrack;
+    this.bus = ctx.createGain();
+    this.bus.connect(out);
+    this.nextAt = ctx.currentTime + 0.1;
+    this.tick();
+  }
+
+  private tick(): void {
+    // Un appareil qui s'est endormi a pu laisser passer l'heure : on repart de maintenant.
+    if (this.nextAt < this.ctx.currentTime) this.nextAt = this.ctx.currentTime + 0.1;
+    while (this.nextAt < this.ctx.currentTime + AHEAD) {
+      if (this.phrase === 0) this.nextLoop();
+      const at = this.nextAt;
+      this.speaker.phrase(at, phraseNotes(this.score, this.phrase), this.score.gain ?? 1, this.bus, this.echo!);
+      this.nextAt = at + PHRASE * this.score.beats * (60 / this.score.bpm);
+      this.phrase = (this.phrase + 1) % (BARS / PHRASE);
+    }
+    this.timer = setTimeout(() => this.tick(), 1_000);
+  }
+
+  private nextLoop(): void {
+    const id = this.choose(this.current, this.loops);
+    this.loops = id === this.current ? this.loops + 1 : 1;
+    const score = isNight() ? atNight(SCORES[id]) : SCORES[id];
+    // Un autre thème, un autre écho. Le précédent sonne encore : on ne le débranche qu'au suivant.
+    if (!this.echo || id !== this.current || score.bpm !== this.score.bpm) {
+      this.faded?.disconnect();
+      this.faded = this.echo;
+      this.echo = this.speaker.echo(60 / score.bpm, this.bus);
+    }
+    this.current = id;
+    this.score = score;
+    this.onTrack(id);
+  }
+
+  stop(): void {
+    if (this.timer) clearTimeout(this.timer);
+    this.bus.gain.setTargetAtTime(0, this.ctx.currentTime, 0.08);
+    setTimeout(() => this.bus.disconnect(), 500);
+  }
+}
+
 const PREF_KEY = 'altiplume.musique';
+const SETTINGS_KEY = 'altiplume.son';
+const read = (key: string): string | null => { try { return localStorage.getItem(key); } catch { return null; } };
+const write = (key: string, value: string): void => { try { localStorage.setItem(key, value); } catch { /* sans importance */ } };
 
-/** La saison du jour, donnée par l'aérodrome : c'est elle qui choisit le thème. */
-export function setMusicSeason(id: string): void {
-  if (id in SCORES) season = id as SeasonId;
+let prefs: SoundPrefs = readPrefs(read(SETTINGS_KEY));
+let desk: { ctx: AudioContext; speaker: Speaker; music: GainNode; effects: GainNode } | null = null;
+let player: Player | null = null;
+let season: SeasonId = 'printemps';
+let list: TrackId[] = [season];
+let allowed: readonly TrackId[] = [season];
+let isNight: () => boolean = () => false;
+let playing: TrackId | null = null;
+let onChange: () => void = () => {};
+const heard = new Map<TrackId, number>();
+let turn = 0;
+
+/** L'état du jeu qui choisit la musique : la saison, les vols, les routes ouvertes, l'heure. */
+export function setMusicScene(scene: { season: string; flights: readonly TuneFlight[]; discs: readonly TrackId[]; night: () => boolean; onChange: () => void }): void {
+  if (isSeason(scene.season)) season = scene.season;
+  list = playlist(season, scene.flights);
+  allowed = scene.discs;
+  isNight = scene.night;
+  onChange = scene.onChange;
 }
 
-export function musicIsOn(): boolean { return playing !== null; }
+/** Le disque choisi, s'il est toujours dans la pile : une saison passe, son disque aussi. */
+export function chosenDisc(): TrackId | 'auto' { return prefs.disc !== 'auto' && allowed.includes(prefs.disc) ? prefs.disc : 'auto'; }
+
+function choose(current: TrackId | null, loops: number): TrackId {
+  const disc = chosenDisc();
+  const id = disc === 'auto' ? nextTrack(list, heard, current, loops) : disc;
+  heard.set(id, (turn += 1));
+  return id;
+}
+
+/** Le haut-parleur ne s'ouvre que sur un geste : c'est la règle des navigateurs, et la nôtre. */
+async function open(): Promise<typeof desk> {
+  if (typeof AudioContext === 'undefined') return null;
+  if (!desk) {
+    const ctx = new AudioContext();
+    const bus = (percent: number) => { const g = ctx.createGain(); g.gain.value = gainOf(percent); g.connect(ctx.destination); return g; };
+    desk = { ctx, speaker: new Speaker(ctx), music: bus(prefs.music), effects: bus(prefs.effects) };
+  }
+  if (desk.ctx.state !== 'running') await desk.ctx.resume();
+  return desk;
+}
+
+export function musicIsOn(): boolean { return player !== null; }
+/** Le thème qu'on entend, ou rien. */
+export function nowPlaying(): TrackId | null { return player ? playing : null; }
+export function soundPrefs(): SoundPrefs { return prefs; }
+
+async function startMusic(): Promise<void> {
+  const d = await open();
+  if (!d) return;
+  player?.stop();
+  player = new Player(d.ctx, d.speaker, d.music, choose, (id) => { playing = id; onChange(); });
+  onChange();
+}
 
 export async function toggleMusic(): Promise<boolean> {
-  if (playing) {
-    const p = playing; playing = null;
-    await p.stop();
-    try { localStorage.setItem(PREF_KEY, 'off'); } catch { /* sans importance */ }
-    return false;
-  }
-  if (typeof AudioContext === 'undefined') return false;
-  playing = new Theme(SCORES[season]);
-  await playing.start();
-  try { localStorage.setItem(PREF_KEY, 'on'); } catch { /* sans importance */ }
-  return true;
+  if (player) { player.stop(); player = null; write(PREF_KEY, 'off'); onChange(); return false; }
+  await startMusic();
+  if (player) write(PREF_KEY, 'on');
+  return player !== null;
 }
 
-/** La personne avait laissé la musique : on la relance à son premier geste, pas avant. */
-export function resumeMusicOnGesture(onStarted: () => void): void {
-  let pref: string | null = null;
-  try { pref = localStorage.getItem(PREF_KEY); } catch { /* rien */ }
-  if (pref !== 'on' || typeof AudioContext === 'undefined') return;
-  const once = async () => {
-    document.removeEventListener('pointerdown', once);
-    document.removeEventListener('keydown', once);
-    if (!playing) { await toggleMusic(); onStarted(); }
+/** Un réglage change : on l'entend tout de suite, et on le retient. */
+export async function setSoundPrefs(change: Partial<SoundPrefs>): Promise<void> {
+  prefs = { ...prefs, ...change };
+  write(SETTINGS_KEY, JSON.stringify(prefs));
+  if (desk) {
+    desk.music.gain.setTargetAtTime(gainOf(prefs.music), desk.ctx.currentTime, 0.03);
+    desk.effects.gain.setTargetAtTime(gainOf(prefs.effects), desk.ctx.currentTime, 0.03);
+  }
+  // Un autre disque : on le pose tout de suite.
+  if (change.disc !== undefined && player) await startMusic();
+  // Un volume se règle à l'oreille : un coup de cloche.
+  if (prefs.effectsOn && (change.effectsOn || change.effects !== undefined)) { await open(); playSound('cloche'); }
+}
+
+/** Un bruitage, `delay` secondes plus tard. Sans geste encore, ou bruitages coupés : rien, et rien ne manque. */
+export function playSound(id: SoundId, delay = 0): void {
+  if (!prefs.effectsOn || !desk || desk.ctx.state !== 'running') return;
+  desk.speaker.sound(desk.ctx.currentTime + 0.02 + delay, SOUNDS[id], desk.effects);
+}
+
+/**
+ * La personne avait laissé le son : on le relance à son premier geste, pas avant. Au doigt,
+ * c'est le relâchement qui compte pour le navigateur, pas l'appui ; et s'il refuse encore,
+ * le geste suivant sera le bon.
+ */
+export function resumeSoundOnGesture(): void {
+  const music = read(PREF_KEY) === 'on';
+  if ((!music && !prefs.effectsOn) || typeof AudioContext === 'undefined') return;
+  const gestures = ['pointerup', 'click', 'keydown'] as const;
+  let done = false;
+  const finish = () => { done = true; for (const g of gestures) document.removeEventListener(g, onGesture); };
+  const onGesture = (event: Event) => {
+    // Sur le bouton de la musique, c'est lui qui décide : la lancer ici, puis le laisser
+    // l'éteindre, la ferait taire.
+    if (event.target instanceof Element && event.target.closest('[data-action=toggle-music]')) { finish(); return; }
+    void open().then(() => {
+      if (done) return;
+      finish();
+      if (music && !player) void startMusic();
+    });
   };
-  document.addEventListener('pointerdown', once, { once: true });
-  document.addEventListener('keydown', once, { once: true });
+  for (const g of gestures) document.addEventListener(g, onGesture);
 }

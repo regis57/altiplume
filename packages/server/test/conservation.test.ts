@@ -42,7 +42,7 @@ describe('la durée des journaux techniques', () => {
  * (le parcours de l'éditeur, ajouté le 7 novembre, n'y était pas).
  */
 describe('le nombre de parcours de bout en bout', () => {
-  const NOMBRES = ['un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze', 'treize'];
+  const NOMBRES = ['un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze', 'treize', 'quatorze'];
   const lance = /node scripts\/e2e-[a-z-]+\.mjs/g;
   const total = (lire('package.json').match(/"e2e": "([^"]*)"/)?.[1] ?? '').match(lance)?.length ?? 0;
   const enCi = (lire('.github/workflows/ci.yml').match(lance) ?? []).length;

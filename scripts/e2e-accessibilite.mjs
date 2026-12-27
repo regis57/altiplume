@@ -90,6 +90,8 @@ async function lastLink() {
  * (`script-src 'self'`, Trusted Types) reste celle de la production.
  */
 async function mesurer(page) {
+  // Ce qui est replié se lit aussi : les réglages du son, l'atelier d'un avion.
+  await page.evaluate(() => { for (const d of document.querySelectorAll('details')) d.open = true; });
   // On mesure la page posée : une animation en cours (le cachet qui se tamponne, par
   // exemple) fausserait la lecture des couleurs. Les animations sans fin de la scène
   // (nuages, fumée, flocons) ne touchent pas au texte ; on ne les attend pas.
