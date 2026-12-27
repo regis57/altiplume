@@ -33,6 +33,12 @@
  * l'avion qu'il y faut. Six parties sur douze s'arrêtaient là, le hangar plein, sans la
  * Bernache. Le cap liste maintenant les escales qui restent, avec ce qu'elles demandent.
  *
+ * Et aussitôt un autre : chaque escale recevait le remède le moins cher pour elle seule.
+ * Avec deux Grives et une Sterne, le Désert demandait le Milan (2 450 F), le Héron
+ * (5 600 F), puis le Héron et son réservoir (7 230 F) — quand la Bernache (8 300 F), qu'il
+ * faut de toute façon pour le Grand Blanc, va partout. Un avion qu'il faut de toute façon
+ * sert maintenant à toutes les escales où il va (`blockersOf`).
+ *
  * Fonction pure : ni réseau, ni page. Elle rend des identifiants et des francs ;
  * l'affichage met les mots.
  */
@@ -227,7 +233,7 @@ function worksFor(world: CapWorld, c: CapCompany, fleet: Fleet, plane: Plane): W
  * — son chemin compte la place à bâtir, ou l'avion à céder ; pas d'avion à deux crans de piste de plus que l'aérodrome
  * (`planeWithinReach`) — la carte du Héron ne sort pas sur le pré, mais son chemin
  * compte la piste roulée puis la grande, et elle vient une fois la piste roulée bâtie.
- * Le total est juste ; l'ordre, c'est les chantiers d'abord (`roomFirst`).
+ * Le total est juste ; l'ordre, c'est les chantiers d'abord (`worksFirst`).
  */
 function offers(world: CapWorld, c: CapCompany): Map<string, number> {
   const out = new Map<string, number>();
@@ -239,7 +245,8 @@ function offers(world: CapWorld, c: CapCompany): Map<string, number> {
   return out;
 }
 
-type Remedy = Omit<Blocker, 'need' | 'stops'>;
+/** Un remède, et l'avion tel qu'il volerait une fois tout payé ; `null` quand rien n'y va. */
+type Remedy = Omit<Blocker, 'need' | 'stops'> & { readonly flying: Plane | null };
 
 const remedy = (r: Omit<Remedy, 'total'>): Remedy => ({ ...r, total: r.price + (r.tank?.price ?? 0) + r.works.reduce((n, w) => n + w.cost, 0) });
 
@@ -264,7 +271,7 @@ function tankFor(world: CapWorld, c: CapCompany, plane: Plane): { flying: Plane;
  * manque que de porter plus loin (l'atelier et la pièce). À égalité, l'avion qu'on a déjà,
  * puis l'ordre du monde.
  */
-function blockerFor(world: CapWorld, c: CapCompany, fleet: Fleet, stop: Stop): Omit<Blocker, 'stops'> {
+function blockerFor(world: CapWorld, c: CapCompany, fleet: Fleet, stop: Stop): { stop: Stop; need: Need; remedy: Remedy } {
   const landers = fleet.models.filter((m) => lands(m, stop));
   const need: Need = landers.length > 0 ? 'range'
     : stop.runway === 'water' ? 'water'
@@ -275,24 +282,25 @@ function blockerFor(world: CapWorld, c: CapCompany, fleet: Fleet, stop: Stop): O
   // Le 18 octobre, un Martinet acheté sur le pré : il lui faut sa piste, pas un avion de plus.
   for (const m of fleet.grounded) {
     const works = reaches(m, stop, fleet.reach) ? runwayFor(world, c, m) : null;
-    if (works) remedies.push(remedy({ plane: null, price: 0, works, tank: null }));
+    if (works) remedies.push(remedy({ plane: null, price: 0, works, tank: null, flying: m }));
   }
   for (const m of fleet.owned) {
     const fit = reaches(m, stop, fleet.reach) ? null : tankFor(world, c, m);
     const runway = fit && reaches(fit.flying, stop, fleet.reach) ? runwayFor(world, c, m) : null;
-    if (fit && runway) remedies.push(remedy({ plane: null, price: 0, works: [...runway, ...fit.works], tank: fit.tank }));
+    if (fit && runway) remedies.push(remedy({ plane: null, price: 0, works: [...runway, ...fit.works], tank: fit.tank, flying: fit.flying }));
   }
   const forSale = offers(world, c);
   for (const m of world.planes) {
     const price = forSale.get(m.id);
     if (price === undefined) continue;
     const fit = reaches(m, stop, fleet.reach) ? null : tankFor(world, c, m);
-    if (!reaches(fit?.flying ?? m, stop, fleet.reach)) continue;
+    const flying = fit?.flying ?? m;
+    if (!reaches(flying, stop, fleet.reach)) continue;
     const works = worksFor(world, c, fleet, m);
-    if (works) remedies.push(remedy({ plane: m.id, price, works: [...works, ...(fit?.works ?? [])], tank: fit?.tank ?? null }));
+    if (works) remedies.push(remedy({ plane: m.id, price, works: [...works, ...(fit?.works ?? [])], tank: fit?.tank ?? null, flying }));
   }
   const best = remedies.reduce<Remedy | null>((a, b) => (a === null || b.total < a.total ? b : a), null);
-  return { need, ...(best ?? { plane: null, price: 0, works: [], tank: null, total: 0 }) };
+  return { stop, need, remedy: best ?? { plane: null, price: 0, works: [], tank: null, total: 0, flying: null } };
 }
 
 /** Les escales d'une région qui n'ont encore rien reçu. */
@@ -300,13 +308,26 @@ function undelivered(world: CapWorld, c: CapCompany, region: string): Stop[] {
   return world.destinations.filter((d) => d.region === region && !c.album.some((a) => a.id === `s-${d.id}`));
 }
 
-/** Parmi ces escales, celles où la flotte ne va pas, réunies par remède. */
+/**
+ * Parmi ces escales, celles où la flotte ne va pas, réunies par remède. Du remède le plus
+ * cher au moins cher : une escale où va déjà un avion qu'une autre demande de toute façon
+ * n'en demande pas de plus. Le serveur compte pareil (sim.ts, `planesAwaited`).
+ */
 function blockersOf(world: CapWorld, c: CapCompany, fleet: Fleet, stops: readonly Stop[]): Blocker[] {
+  const blocked = stops.filter((stop) => !fleet.models.some((m) => reaches(m, stop, fleet.reach))).map((stop) => blockerFor(world, c, fleet, stop));
+  const kept: Remedy[] = [];
+  const chosen = new Map<string, Remedy>();
+  for (const { stop, remedy: own } of [...blocked].sort((a, b) => b.remedy.total - a.remedy.total)) {
+    // Le moins cher de ceux qu'on garde déjà, s'il y va ; sinon, le sien.
+    const already = kept.findLast((r) => r.flying !== null && reaches(r.flying, stop, fleet.reach));
+    if (!already) kept.push(own);
+    chosen.set(stop.id, already ?? own);
+  }
   const blockers: Blocker[] = [];
   const key = (x: Omit<Blocker, 'stops'>) => JSON.stringify([x.need, x.plane, x.works, x.tank]);
-  for (const stop of stops) {
-    if (fleet.models.some((m) => reaches(m, stop, fleet.reach))) continue;
-    const b = blockerFor(world, c, fleet, stop);
+  for (const { stop, need } of blocked) {
+    const { plane, price, works, tank, total } = chosen.get(stop.id)!;
+    const b = { need, plane, price, works, tank, total };
     const same = blockers.find((x) => key(x) === key(b));
     if (same) (same.stops as string[]).push(stop.id);
     else blockers.push({ ...b, stops: [stop.id] });
@@ -328,12 +349,28 @@ function routeCap(world: CapWorld, c: CapCompany, fleet: Fleet, region: CapWorld
 }
 
 /**
- * Un des remèdes demande-t-il une place avant l'avion ? Depuis le 26 décembre, la carte
- * d'un avion ne vient au tirage qu'une fois sa place libre (sim.ts, `drawCards`) : le cap
- * dit de bâtir d'abord, sans quoi on attendrait une carte qui ne peut pas venir.
+ * Ce qu'il faut préparer avant que la carte de l'avion vienne : sa place, sa piste, ou les
+ * deux ; `null` s'il n'y a rien à préparer, ou pas d'avion à acheter. Depuis le 26 décembre,
+ * la carte d'un avion ne vient au tirage qu'une fois sa place libre (sim.ts, `drawCards`) ;
+ * depuis le 27, celle que le cap demande vient alors d'elle-même (`planesAwaited`). Le cap
+ * dit donc de bâtir d'abord : la carte n'attend que cela.
  */
-export function roomFirst(blockers: readonly Blocker[]): boolean {
-  return blockers.some((b) => b.plane !== null && b.works.some((w) => w.work === 'hangar' || w.work === 'pontoon' || w.work === 'cede'));
+export function worksFirst(blockers: readonly Blocker[]): 'room' | 'runway' | 'both' | null {
+  const works = blockers.flatMap((b) => (b.plane === null ? [] : b.works.map((w) => w.work)));
+  const room = works.some((w) => w === 'hangar' || w === 'pontoon' || w === 'cede');
+  const runway = works.includes('runway');
+  return room && runway ? 'both' : room ? 'room' : runway ? 'runway' : null;
+}
+
+/**
+ * Céder un avion ferait-il la place qui manque ? Seulement s'il s'en cède un du même côté :
+ * au ponton encore à bâtir, il n'y a pas d'hydravion à laisser partir, et le serveur garde
+ * le dernier avion de la ligne régulière (`resale` à `null`).
+ */
+export function cedeFrees(world: CapWorld, planes: readonly { readonly model: string; readonly resale: number | null }[], blockers: readonly Blocker[]): boolean {
+  const afloat = (model: string) => world.planes.find((p) => p.id === model)?.runway === 'water';
+  return blockers.some((b) => b.plane !== null && b.works.some((w) => w.work === 'hangar' || w.work === 'pontoon' || w.work === 'cede')
+    && planes.some((p) => p.resale !== null && afloat(p.model) === afloat(b.plane!)));
 }
 
 /** La prochaine route, la plus proche ; ou l'album quand toutes sont ouvertes, et les escales qu'il y manque. */

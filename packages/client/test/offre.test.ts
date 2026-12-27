@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { awaitedPilot, canAfford, HAND_SIZE, planeOffer, secondPlaneHint, type OfferCompany, type OfferWorld } from '../src/offre.ts';
+import { awaitedPilot, awaitedPlane, canAfford, HAND_SIZE, planeOffer, secondPlaneHint, type OfferCompany, type OfferWorld } from '../src/offre.ts';
 
 /** Les avions et les zones du monde, tels que le client les reçoit (noms en français). */
 const world: OfferWorld = {
@@ -9,7 +9,7 @@ const world: OfferWorld = {
     { id: 'sterne', runway: 'water' }, { id: 'pic', runway: 'clearing' },
   ],
   cards: [
-    { id: 'o-grive', offer: { type: 'plane' } }, { id: 'o-pilote', offer: { type: 'pilot' } }, { id: 'o-pilote-foret', offer: { type: 'pilot' } },
+    { id: 'o-grive', offer: { type: 'plane', model: 'grive' } }, { id: 'o-pic', offer: { type: 'plane', model: 'pic' } }, { id: 'o-pilote', offer: { type: 'pilot' } }, { id: 'o-pilote-foret', offer: { type: 'pilot' } },
     { id: 'o-fete', offer: { type: 'fete' } }, { id: 'c-lettres-pont' }, { id: 'c-farine' }, { id: 'c-semences' }, { id: 'c-pressoir' },
   ],
   zones: [
@@ -164,6 +164,32 @@ describe("le cap : un avion de plus que de pilotes attend le sien", () => {
 
   it("deux avions, deux pilotes : personne n'attend", () => {
     expect(awaitedPilot(world, { ...deuxGrives, pilots: [{ pilot: 'prosper' }, { pilot: 'garance' }] })).toBeNull();
+  });
+});
+
+describe("le cap : quand vient l'avion attendu", () => {
+  // Deux Grives, deux pilotes, la Forêt ouverte et une place au hangar : le Pic est attendu.
+  const pret = { francs: 900, planes: [{ model: 'grive' }, { model: 'grive' }], pilots: [{}, {}], hand: [] as { card: string }[], zones: { hangar: 3 }, awaitedPlanes: ['pic'] };
+  const cartes = (n: number) => Array.from({ length: n }, () => ({ card: 'c-farine' }));
+
+  it("au prochain tirage ; à l'un des prochains quand ils sont plusieurs à attendre", () => {
+    expect(awaitedPlane(world, pret, 'pic')).toBe('nextDraw');
+    expect(awaitedPlane(world, { ...pret, awaitedPlanes: ['pic', 'sterne'] }, 'sterne')).toBe('soon');
+    // Celui que le serveur n'attend pas : sa place ou sa piste restent à faire, le cap le dit déjà.
+    expect(awaitedPlane(world, pret, 'sterne')).toBeNull();
+  });
+
+  it("en main : il n'y a plus qu'à réunir son prix", () => {
+    expect(awaitedPlane(world, { ...pret, awaitedPlanes: [], hand: [{ card: 'o-pic' }] }, 'pic')).toBe('inHand');
+    expect(awaitedPlane(world, { ...pret, hand: [{ card: 'o-pilote' }] }, 'pic')).toBe('nextDraw');
+  });
+
+  it("la main pleine, ou sa dernière place promise au pilote : au premier tirage qui lui en trouve une", () => {
+    expect(awaitedPlane(world, { ...pret, hand: cartes(HAND_SIZE) }, 'pic')).toBe('handFull');
+    expect(awaitedPlane(world, { ...pret, hand: cartes(HAND_SIZE - 1) }, 'pic')).toBe('nextDraw');
+    // Un avion sans pilote : la carte d'embauche passe devant (sim.ts, `drawCards`).
+    expect(awaitedPlane(world, { ...pret, pilots: [{}], hand: cartes(HAND_SIZE - 1) }, 'pic')).toBe('handFull');
+    expect(awaitedPlane(world, { ...pret, pilots: [{}], hand: cartes(HAND_SIZE - 2) }, 'pic')).toBe('nextDraw');
   });
 });
 

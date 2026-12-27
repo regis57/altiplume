@@ -240,6 +240,21 @@ try {
   const capEquipage = (await page.textContent('#cap')).replace(/\s+/g, ' ');
   assert(capEquipage.includes('son pilote est déjà là') && !capEquipage.includes('un pilote pour le mener'), `le cap sait que le pilote est là (${capEquipage})`);
 
+  // La place attend son avion (27/12) : la deuxième place du hangar bâtie, la fiche dit quand
+  // vient la Grive d'occasion, et le tirage suivant l'apporte. Avant, elle passait « de temps en temps ».
+  assert(capEquipage.includes("Bâtissez d'abord sa place au hangar (700 F) : une Grive d'occasion (1 500 F) viendra ensuite d'elle-même"), `le cap dit la place d'abord (${capEquipage})`);
+  db.exec("UPDATE company_zones SET level = 2 WHERE zone = 'hangar'; DELETE FROM company_hand");
+  await page.reload();
+  await page.waitForSelector('#aerodrome:not(.cache)');
+  const capPlace = (await page.textContent('#cap')).replace(/\s+/g, ' ');
+  assert(capPlace.includes("Sa place l'attend au hangar, pour une Grive d'occasion (1 500 F). Sa carte vient au prochain tirage, à "), `le cap dit quand vient la carte (${capPlace})`);
+  db.exec('UPDATE companies SET last_draw_day = last_draw_day - 1');
+  await page.reload();
+  await page.waitForSelector('#aerodrome:not(.cache)');
+  assert((await page.textContent('#main')).includes('Une Grive à Moulin-Gris'), 'au tirage suivant, la carte de la Grive est là');
+  assert((await page.textContent('#cap')).includes('Sa carte est dans votre main.'), 'et le cap le dit');
+  db.exec("DELETE FROM company_hand WHERE card LIKE 'e-%'");
+
   // Neuf francs en caisse : « Y aller · 15 F » et « Changer la bougie (12 F) » sont grisés,
   // comme le serveur les refuserait ; « Partir comme ça », gratuit, reste ouvert.
   const francsAvant = db.prepare('SELECT francs FROM companies').get().francs;
@@ -297,7 +312,8 @@ try {
   await Promise.all([page.waitForEvent('load'), page.click('[data-action=toggle-lang]')]);
   await page.waitForSelector('#aerodrome:not(.cache)');
   assert((await page.textContent('#bord')).includes('Arrived at Mistbridge'), 'livre de bord en anglais');
-  assert((await page.textContent('#cap')).includes('Next route: Saltshore'), 'le cap parle anglais aussi');
+  const capEn = (await page.textContent('#cap')).replace(/\s+/g, ' ');
+  assert(capEn.includes('Next route: Saltshore') && capEn.includes('Its bay is waiting in the hangar, for a second-hand Thrush (1,500 F). Its card is in your hand.'), `le cap parle anglais aussi (${capEn})`);
   // Le gabarit aussi : pied de page et noms lus.
   assert((await page.textContent('footer.pied')).includes('Source code (AGPL-3.0)'), 'pied de page en anglais');
   assert((await page.getAttribute('a.marque', 'aria-label')) === 'Altiplume, home', 'nom lu du logo en anglais');

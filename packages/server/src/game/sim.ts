@@ -140,6 +140,8 @@ export interface Fleet {
   readonly noRoom?: { readonly hangar: boolean; readonly ponton: boolean };
   /** Tous les pilotes du monde sont déjà embauchés. */
   readonly allPilotsHired?: boolean;
+  /** Le niveau de chaque zone de l'aérodrome ; sans eux (anciens appels), aucun avion n'est attendu. */
+  readonly levels?: Readonly<Record<string, number>>;
 }
 
 /**
@@ -178,16 +180,16 @@ export function companyFleet(db: Database, companyId: string): Fleet {
     .flatMap((r) => { const p = findPilot(r.pilot); return p ? [p] : []; });
   const reach = pilots.reduce((best, p) => Math.max(best, traitFactor(p, 'range')), 1);
   const longHaulers = pilots.filter((p) => traitFactor(p, 'range') > 1).length;
-  const zoneLevel = (zone: string) => (db.prepare('SELECT level FROM company_zones WHERE company_id = ? AND zone = ?').get(companyId, zone) as { level: number } | undefined)?.level ?? 1;
-  const home = WORLD.zones.find((z) => z.id === 'runway')!.levels.find((l) => l.level === zoneLevel('runway'))?.runway ?? 'short';
+  const levels = Object.fromEntries((db.prepare('SELECT zone, level FROM company_zones WHERE company_id = ?').all(companyId) as { zone: string; level: number }[]).map((z) => [z.zone, z.level]));
+  const here = (zone: string) => WORLD.zones.find((z) => z.id === zone)!.levels.find((l) => l.level === (levels[zone] ?? 1));
+  const home = here('runway')?.runway ?? 'short';
   // Une zone pleine à son niveau du jour : la même règle que l'achat (`playCard`).
   const noRoomIn = (zone: 'hangar' | 'ponton') => {
-    const here = WORLD.zones.find((z) => z.id === zone)!.levels.find((l) => l.level === zoneLevel(zone));
-    const places = (zone === 'ponton' ? here?.seaplanes : here?.planes) ?? 0;
+    const places = (zone === 'ponton' ? here(zone)?.seaplanes : here(zone)?.planes) ?? 0;
     return planes.filter((m) => (m.runway === 'water') === (zone === 'ponton')).length >= places;
   };
   return {
-    planes, pilots: pilots.length, reach, home, longHaulers,
+    planes, pilots: pilots.length, reach, home, longHaulers, levels,
     noRoom: { hangar: noRoomIn('hangar'), ponton: noRoomIn('ponton') },
     allPilotsHired: WORLD.pilots.every((p) => pilots.some((h) => h.id === p.id)),
   };
@@ -328,7 +330,7 @@ function ledger(db: Database, companyId: string, now: number, kind: string, fran
 
 // ---- Le jour : tirage des cartes ----
 
-/** Une carte d'embauche : « Un pilote de passage », et ses deux cousines de la Forêt et de l'Archipel. */
+/** Une carte d'embauche : « Un pilote de passage », et ses cousines des autres régions. */
 function isHire(c: Card | undefined): boolean {
   return c?.kind === 'opportunity' && c.offer.type === 'pilot';
 }
@@ -339,11 +341,92 @@ function isHire(c: Card | undefined): boolean {
  * main (ou, par principe, en vol : tout ce qui est exclu du tirage). Un pilote ne mène
  * qu'un avion à la fois ; avec deux Grives et un pilote, Côte et Forêt ouvertes, main vide,
  * la carte d'embauche ne sortait que 7,7 % des jours, et 45 % des joueurs passaient dix
- * jours sans la voir, la seconde Grive au sol (mesuré le 31/10/2026). Quand les dix
+ * jours sans la voir, la seconde Grive au sol (mesuré le 31/10/2026). Quand tous les
  * pilotes sont engagés, il n'y a plus de carte d'embauche à tirer : rien n'est forcé.
  */
 export function pilotAwaited(fleet: Fleet | undefined, exclude: readonly string[]): boolean {
   return fleet !== undefined && fleet.planes.length > fleet.pilots && !exclude.some((id) => isHire(findCard(id)));
+}
+
+/** Le modèle qu'une carte d'occasion met en vente ; `null` pour toute autre carte. */
+function planeOnSale(c: Card | undefined): string | null {
+  return c?.kind === 'opportunity' && c.offer.type === 'plane' ? c.offer.model : null;
+}
+
+/** Ce qu'il reste à payer dans une zone jusqu'au premier niveau qui convient : 0 s'il y est déjà, `null` si aucun ne convient. */
+function costUpTo(zone: string, from: number, fits: (l: ZoneLevel) => boolean): number | null {
+  const levels = WORLD.zones.find((z) => z.id === zone)!.levels;
+  if (levels.some((l) => l.level === from && fits(l))) return 0;
+  let cost = 0;
+  for (const l of levels) {
+    if (l.level <= from) continue;
+    cost += l.cost;
+    if (fits(l)) return cost;
+  }
+  return null;
+}
+
+/**
+ * La place attend son avion : les avions que « Le cap » demande, une fois leur place libre
+ * et la piste assez longue, du moins cher au plus cher. Ce sont ceux qui livreraient une
+ * escale ouverte, jamais livrée, où la flotte ne va pas — le remède le moins cher, compté
+ * comme au cap (`packages/client/src/cap.ts` ; un test compare les deux) : une piste à
+ * finir, ou un réservoir d'aile sur un avion qu'on a déjà, passent devant s'ils coûtent
+ * moins ; et un avion qu'une escale demande de toute façon sert à toutes celles où il va.
+ * Et la Grive d'occasion, tant que la compagnie n'a qu'un avion. Celui dont la carte est
+ * déjà en main (dans `exclude`) n'est plus attendu : elle est venue.
+ *
+ * Avant, l'avion demandé ne venait que par chance : main vide, place et piste prêtes, la
+ * Grive sortait dans 13,5 % des tirages, les autres dans 3 à 5 %. L'argent et la place
+ * prêts, la Sterne se faisait attendre un mois en moyenne, et jusqu'à 82 jours (mesuré le
+ * 27/12/2026, un passage par jour ; docs/CONCEPTION.md, §4.4).
+ */
+export function planesAwaited(fleet: Fleet | undefined, regions: readonly RegionId[], album: readonly string[], exclude: readonly string[]): string[] {
+  if (!fleet?.levels || !fleet.home || !fleet.noRoom) return [];
+  const { planes, reach, home, noRoom, levels } = fleet;
+  const goes = (m: PlaneModel, d: Destination) => canLand(m, d) && d.distance <= m.range * reach;
+  const takesOff = (m: PlaneModel) => m.runway === 'water' || RUNWAY_ORDER[m.runway] <= RUNWAY_ORDER[home];
+  const zoneOf = (m: PlaneModel) => (m.runway === 'water' ? 'ponton' : 'hangar');
+  const owned = { ponton: planes.filter((m) => m.runway === 'water').length, hangar: planes.filter((m) => m.runway !== 'water').length };
+  // Ce que coûte sa place ; rien quand la zone est au bout, même pleine : on y cède un avion.
+  const place = (m: PlaneModel) => costUpTo(zoneOf(m), levels[zoneOf(m)] ?? 1, (l) => ((m.runway === 'water' ? l.seaplanes : l.planes) ?? 0) > owned[zoneOf(m)]) ?? 0;
+  const runway = (m: PlaneModel) => (m.runway === 'water' ? 0 : costUpTo('runway', levels['runway'] ?? 1, (l) => RUNWAY_ORDER[l.runway ?? 'short'] >= RUNWAY_ORDER[m.runway]));
+  const tank = findPart('reservoir')!;
+  const workshop = costUpTo('atelier', levels['atelier'] ?? 1, (l) => l.parts?.includes(tank.id) ?? false);
+  // Un réservoir d'aile, s'il suffit à y aller : son prix, et l'atelier qui le monte.
+  const tanked = (m: EquippedPlane, d: Destination) => (m.tank || !partFits(m, tank) || workshop === null || !goes(equip(m, [tank.id]), d) ? null : workshop + partPrice(m, tank));
+  const prices = new Map<string, number>();
+  for (const c of WORLD.cards) {
+    if (c.kind === 'opportunity' && c.offer.type === 'plane' && regions.includes(cardRegion(c))) prices.set(c.offer.model, Math.min(prices.get(c.offer.model) ?? Infinity, c.offer.price));
+  }
+  // Une escale où la flotte ne va pas, et son remède le moins cher : l'avion à acheter (`null` si
+  // on a déjà ce qu'il faut), et l'avion tel qu'il volerait. À égalité, le premier, comme au cap.
+  const blocked = WORLD.destinations.filter((d) => regions.includes(d.region) && !album.includes(`s-${d.id}`) && !planes.some((m) => takesOff(m) && goes(m, d))).map((stop) => {
+    const remedies: { buy: PlaneModel | null; flying: PlaneModel | null; total: number }[] = [];
+    const weigh = (buy: PlaneModel | null, m: PlaneModel, ...costs: (number | null)[]) => {
+      if (!costs.includes(null)) remedies.push({ buy, flying: goes(m, stop) ? m : equip(m, [tank.id]), total: costs.reduce<number>((a, b) => a + (b ?? 0), 0) });
+    };
+    for (const m of planes) if (goes(m, stop)) weigh(null, m, runway(m));
+    for (const m of planes) if (!goes(m, stop)) weigh(null, m, runway(m), tanked(m, stop));
+    for (const m of WORLD.planes) {
+      const price = prices.get(m.id);
+      if (price !== undefined) weigh(m, m, price, place(m), runway(m), goes(m, stop) ? 0 : tanked(m, stop));
+    }
+    return { stop, ...(remedies.reduce<(typeof remedies)[number] | null>((a, b) => (a === null || b.total < a.total ? b : a), null) ?? { buy: null, flying: null, total: 0 }) };
+  });
+  const awaited = new Set<string>();
+  if (planes.length === 1 && !noRoom.hangar) awaited.add('grive');
+  // Le cap ne regarde qu'une région, celle qui ouvre la prochaine route ; toutes ensemble, une
+  // fois les routes ouvertes. Du remède le plus cher au moins cher : une escale où va déjà un
+  // avion qu'une autre demande de toute façon n'en demande pas de plus.
+  const groups = regions.length === WORLD.regions.length ? [blocked] : regions.map((r) => blocked.filter((b) => b.stop.region === r));
+  for (const group of groups) {
+    const kept: typeof blocked = [];
+    for (const b of [...group].sort((x, y) => y.total - x.total)) if (!kept.some((k) => k.flying && goes(k.flying, b.stop))) kept.push(b);
+    for (const { buy } of kept) if (buy && takesOff(buy) && !noRoom[zoneOf(buy)]) awaited.add(buy.id);
+  }
+  const held = exclude.map((id) => planeOnSale(findCard(id)));
+  return [...awaited].filter((m) => !held.includes(m)).sort((a, b) => prices.get(a)! - prices.get(b)!);
 }
 
 /** Tire les cartes du jour, pondérées par rareté et par la chance des pilotes. */
@@ -371,7 +454,8 @@ export function drawCards(
     // Ni un imprévu de coque ou de flotteurs chez qui n'a pas d'hydravion.
     && !(c.kind === 'event' && c.needsSeaplane === true && fleet !== undefined && !fleet.planes.some((m) => m.runway === 'water')));
   const seeds = WORLD.seasons.find((x) => x.id === season)?.effects.seedsWeight ?? 1;
-  const waiting = (c: (typeof pool)[number]) => c.kind === 'contract' && !album.includes(`s-${c.destination}`);
+  // Une escale jamais livrée, ou une carte qui a encore sa page à coller (le bronze, la cloche).
+  const waiting = (c: (typeof pool)[number]) => c.kind === 'contract' && (!album.includes(`s-${c.destination}`) || (c.stamp !== undefined && !album.includes(c.stamp)));
   // Poids inverse à la rareté ; la chance favorise les opportunités et défavorise les imprévus.
   const weightOf = (c: (typeof pool)[number]) => {
     let w = 1 / c.weight;
@@ -396,6 +480,13 @@ export function drawCards(
   if (count > 0 && pilotAwaited(fleet, exclude)) {
     const hires = pool.flatMap((c, k) => (isHire(c) ? [k] : []));
     if (hires.length > 0) take(hires[spin(hires.map((k) => weightOf(pool[k] as (typeof pool)[number])))] as number);
+  }
+  // La place attend son avion : une carte par tirage. S'ils sont plusieurs, chacun a sa
+  // chance : celui qu'on laisse passer chaque jour n'empêche pas les autres de venir.
+  if (out.length < count) {
+    const awaited = planesAwaited(fleet, regions, album, exclude);
+    const sales = pool.flatMap((c, k) => (awaited.includes(planeOnSale(c) ?? '') ? [k] : []));
+    if (sales.length > 0) take(sales[spin(sales.map(() => 1))] as number);
   }
   while (out.length < count && pool.length > 0) {
     const weights = pool.map(weightOf);

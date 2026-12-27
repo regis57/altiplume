@@ -70,13 +70,35 @@ export function hireInHand(world: OfferWorld, c: OfferCompany): boolean {
 }
 
 /**
+ * D'où viendra l'avion que le cap demande, une fois sa place et sa piste prêtes (27 décembre
+ * 2026). Jusque-là, il ne venait que par chance : l'argent et la place prêts, on l'attendait
+ * parfois des semaines. Le serveur dit lesquels sont attendus (`awaitedPlanes` ; sim.ts,
+ * `planesAwaited`) ; il en vient un par tirage, après le pilote s'il en manque un.
+ *
+ * - `'inHand'` : sa carte est déjà dans la main ;
+ * - `'nextDraw'` : elle vient au prochain tirage ;
+ * - `'soon'` : ils sont plusieurs à attendre, elle vient à l'un des prochains ;
+ * - `'handFull'` : au premier tirage qui lui trouvera une place dans la main ;
+ * - `null` : il n'est pas attendu (sa place ou sa piste restent à faire).
+ */
+export type AwaitedPlane = 'nextDraw' | 'soon' | 'handFull' | 'inHand' | null;
+
+export function awaitedPlane(world: OfferWorld, c: OfferCompany & { readonly awaitedPlanes: readonly string[] }, model: string): AwaitedPlane {
+  if (c.hand.some((h) => { const o = world.cards.find((k) => k.id === h.card)?.offer; return o?.type === 'plane' && o.model === model; })) return 'inHand';
+  if (!c.awaitedPlanes.includes(model)) return null;
+  const room = HAND_SIZE - c.hand.length - (awaitedPilot(world, c) === 'nextDraw' ? 1 : 0);
+  return room <= 0 ? 'handFull' : c.awaitedPlanes.length > 1 ? 'soon' : 'nextDraw';
+}
+
+/**
  * Le palier du premier mois, au cap : tant que la compagnie n'a qu'un avion, le cap
  * propose le deuxième, dit la place qu'il lui faut d'abord, et le pilote pour le mener.
  *
  * `room` : ce que coûte la place qui manque au hangar, 0 si elle est déjà là. Depuis le
  * 26 décembre, la carte d'un avion ne vient au tirage qu'une fois sa place libre (sim.ts,
- * `drawCards`) : la place se bâtit donc avant, et le cap le dit dans cet ordre. `price` :
- * le prix de la Grive d'occasion, l'avion le moins cher du monde, qui décolle du pré.
+ * `drawCards`), et depuis le 27, elle vient alors d'elle-même (`awaitedPlane`) : la place se
+ * bâtit donc avant, et le cap le dit dans cet ordre. `price` : le prix de la Grive
+ * d'occasion, l'avion le moins cher du monde, qui décolle du pré.
  *
  * `pilot` :
  * - `'crew'` : un deuxième pilote est déjà engagé ;
