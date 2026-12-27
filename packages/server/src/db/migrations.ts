@@ -410,4 +410,13 @@ export const MIGRATIONS: readonly Migration[] = [
       );
     `,
   },
+  {
+    version: 20,
+    name: 'la-tempete',
+    sql: `
+      -- La tempête du Grand Blanc (27/12) : le poste a gardé l'équipage au chaud. Tirée au
+      -- décollage, comme l'incident ; le moral et la page se donnent à l'arrivée.
+      ALTER TABLE flights ADD COLUMN storm INTEGER NOT NULL DEFAULT 0;
+    `,
+  },
 ];

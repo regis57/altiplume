@@ -72,7 +72,7 @@ describe('le monde — intégrité', () => {
   it('livre la vallée (v0.1) : 6 destinations, 3 avions, 4 pilotes, 20+10+4 cartes et la ligne régulière, 10 décorations', () => {
     const brume = (c: (typeof WORLD.cards)[number]) => cardRegion(c) === 'brume';
     expect(regionDestinations('brume')).toHaveLength(6);
-    // Les avions de la vallée : une piste ordinaire (ni l'eau, ni la clairière). La Bernache, elle, se vend au Désert.
+    // Les avions de la vallée : une piste ordinaire (ni l'eau, ni la clairière). La Bernache, elle, se vend au Désert et au Grand Blanc.
     expect(WORLD.planes.filter((p) => ['short', 'medium', 'long'].includes(p.runway) && p.id !== 'bernache').map((p) => p.id)).toEqual(['grive', 'martinet', 'heron']);
     expect(WORLD.pilots.filter((p) => p.starter || ['ilias', 'yse', 'aurele'].includes(p.id))).toHaveLength(4);
     // Les vingt de la v0.1 (la farine est devenue du fret lourd), sans le fret lourd ajouté ensuite.
@@ -95,7 +95,7 @@ describe('le monde — intégrité', () => {
     expect(WORLD.cards.filter((c) => c.kind === 'contract' && !c.season && c.id !== 'c-treuil' && saline(c))).toHaveLength(15);
     expect(WORLD.cards.filter((c) => c.kind === 'event' && saline(c))).toHaveLength(2);
     expect(WORLD.cards.filter((c) => c.kind === 'opportunity' && saline(c))).toHaveLength(2); // la Sterne et la carte marine ; le Goéland est à l'Archipel depuis le 18/10
-    expect(WORLD.regions.map((r) => r.id)).toEqual(['brume', 'saline', 'archipel', 'cuivre', 'ocre', 'verre']);
+    expect(WORLD.regions.map((r) => r.id)).toEqual(['brume', 'saline', 'archipel', 'cuivre', 'ocre', 'verre', 'blanc']);
     expect(WORLD.regions[1]!.route).toEqual({ requires: 's-vallee', cost: 10 });
     expect(WORLD.region.route).toBeUndefined();
     // Chaque escale a sa page, la Côte a la sienne, et la route aussi.
@@ -150,8 +150,8 @@ describe('le monde — intégrité', () => {
     const land = escales.filter((d) => d.runway !== 'clearing');
     expect(land.filter((d) => d.distance <= grive.range).map((d) => d.id)).toEqual(['les-charbonnieres', 'villechaudron']);
     expect(land.filter((d) => d.distance <= grive.range * 1.2).map((d) => d.id)).toEqual(['les-charbonnieres', 'villechaudron', 'les-scieries']);
-    // Les deux de la forêt suivent les huit d'avant ; ceux des plateaux, puis du désert, arrivent après eux.
-    expect(WORLD.pilots.slice(8).map((p) => [p.id, p.gender])).toEqual([['gaspard', 'm'], ['rosalie', 'f'], ['nour', 'f'], ['basile', 'm'], ['zelie', 'f'], ['idriss', 'm'], ['colombe', 'f'], ['corentin', 'm']]);
+    // Les deux de la forêt suivent les huit d'avant ; ceux des plateaux, du désert, puis du Grand Blanc, arrivent après eux.
+    expect(WORLD.pilots.slice(8).map((p) => [p.id, p.gender])).toEqual([['gaspard', 'm'], ['rosalie', 'f'], ['nour', 'f'], ['basile', 'm'], ['zelie', 'f'], ['idriss', 'm'], ['colombe', 'f'], ['corentin', 'm'], ['liv', 'f'], ['evert', 'm'], ['maud', 'f'], ['octave', 'm']]);
   });
 
   it('tisse les histoires entre elles : la forêt répond à ce qui existe déjà', () => {
@@ -208,7 +208,7 @@ describe('le monde — intégrité', () => {
     expect(cloche.kind === 'contract' && cloche.heavy && cloche.requires === 's-fonderie' && cloche.stamp === 's-cloche' && cloche.destination === 'sainte-lueur').toBe(true);
     for (const id of ['s-convoi', 's-fonderie', 's-cloche']) expect(WORLD.stamps.some((s) => s.id === id), id).toBe(true);
     // Cinq nouveaux, deux anciens qui l'étaient sans le savoir (la farine et le sel), et le poêle des plateaux.
-    expect(WORLD.cards.filter((c) => c.kind === 'contract' && c.heavy).map((c) => c.id).sort()).toEqual(['c-bronze', 'c-chaudiere', 'c-cloche', 'c-farine', 'c-four', 'c-poele', 'c-pressoir', 'c-sel-gris', 'c-treuil']);
+    expect(WORLD.cards.filter((c) => c.kind === 'contract' && c.heavy).map((c) => c.id).sort()).toEqual(['c-bronze', 'c-chaudiere', 'c-cloche', 'c-farine', 'c-four', 'c-piano', 'c-poele', 'c-pressoir', 'c-sel-gris', 'c-treuil']);
   });
 
   it('ne référence que des destinations, avions et pilotes existants', () => {
@@ -290,8 +290,8 @@ describe('le monde — intégrité', () => {
     expect(pay('c-cloche')).toEqual([1750, 200]); // 1 400 + 160
     expect(pay('c-ligne-reguliere')).toEqual([25, 0]);
     // Et le barème entier : qu'un seul des 72 garde l'ancien tarif, et les totaux le disent.
-    // (Les Plateaux et le Désert sont venus après, avec leurs prix à eux.)
-    const tirables = WORLD.cards.flatMap((c) => (c.kind === 'contract' && !c.standing && !['ocre', 'verre'].includes(cardRegion(c)) ? [c] : []));
+    // (Les Plateaux, le Désert et le Grand Blanc sont venus après, avec leurs prix à eux.)
+    const tirables = WORLD.cards.flatMap((c) => (c.kind === 'contract' && !c.standing && !['ocre', 'verre', 'blanc'].includes(cardRegion(c)) ? [c] : []));
     expect(tirables).toHaveLength(72);
     expect(tirables.reduce((s, c) => s + c.reward, 0)).toBe(17740); // 14 185 avant
     expect(tirables.reduce((s, c) => s + c.bonus, 0)).toBe(2805); // 2 235 avant

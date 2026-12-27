@@ -103,7 +103,7 @@ export function registerAccountRoutes(app: FastifyInstance, ctx: AppContext): vo
           evenings: rows('SELECT evening, heard_at FROM company_evenings WHERE company_id = ? ORDER BY heard_at'),
           parts: rows('SELECT plane_id, part, fitted_at FROM company_plane_parts WHERE plane_id IN (SELECT id FROM company_planes WHERE company_id = ?) ORDER BY fitted_at'),
           hand: rows('SELECT card, drawn_at FROM company_hand WHERE company_id = ? ORDER BY drawn_at'),
-          flights: rows('SELECT id, card, destination, departed_at, duration_ms, deadline_at, reward, bonus, incident, convoy, settled_at FROM flights WHERE company_id = ? ORDER BY departed_at'),
+          flights: rows('SELECT id, card, destination, departed_at, duration_ms, deadline_at, reward, bonus, incident, convoy, storm, settled_at FROM flights WHERE company_id = ? ORDER BY departed_at'),
           ledger: rows('SELECT at, kind, francs, ref FROM ledger WHERE company_id = ? ORDER BY at, id'),
         };
       })(),

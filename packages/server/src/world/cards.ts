@@ -350,6 +350,52 @@ export const CONTRACTS: readonly ContractCard[] = [
   heavy('c-four', 'la-soufflerie', 'parcels', 5, 1100, 72, 140, 2,
     { fr: 'Le cœur du four', en: 'The heart of the furnace' },
     { fr: "Le plus vieux four de la Soufflerie s'est fendu un jeudi, sans prévenir. Cinq sacs de briques à feu, et le bidon du retour en plus : un Héron n'y suffit pas seul, à moins d'être passé par l'atelier. En attendant, les souffleurs se partagent les cinq autres, et la politesse en souffre.", en: "The oldest furnace at Kilnsand cracked on a Thursday, without warning. Five bags of firebricks, and the can for the way home on top: a Heron can't do it alone, unless it's been through the workshop. Meanwhile the blowers are sharing the other five, and manners are suffering." }),
+  // ---- Grand Blanc : ne se tirent qu'une fois la route ouverte ----
+  // L'Eau-Libre
+  contract('c-lames', 'l-eau-libre', 'parts', 2, 620, 48, 70, 1,
+    { fr: 'Des lames pour la glace', en: 'Blades for the ice' },
+    { fr: "Deux sacs de lames de scie, affûtées à Haut-Ferrand. Le bassin se referme chaque nuit et on le rouvre chaque matin ; une lame y dure un mois, et une bonne conversation, deux heures.", en: "Two bags of saw blades, sharpened in Ferncrest. The basin closes every night and they open it every morning. A blade lasts a month out there, and a good conversation about two hours." }),
+  contract('c-treize-oranges', 'l-eau-libre', 'parcels', 1, 665, 12, 132, 2,
+    { fr: 'Treize oranges', en: 'Thirteen oranges' },
+    { fr: "Une orange par maison, et il y a douze maisons. La treizième est inscrite sur la commande, sans explication. Le port entier fait semblant de ne pas l'avoir remarquée.", en: "One orange for each house, and there are twelve houses. The thirteenth is down on the order without a word of explanation. The entire harbour is pretending not to have noticed." }),
+  // Les Cheminées
+  contract('c-un-metre-de-plus', 'les-cheminees', 'parts', 3, 700, 48, 80, 1,
+    { fr: 'Un mètre de plus', en: 'One more length' },
+    { fr: "Trois sacs de tuyaux de poêle. Le ciel a encore donné, et deux cheminées ne dépassent plus que du chapeau. En attendant, on se signale au village en chantant dans le conduit.", en: "Three bags of stovepipe. The sky has been generous again, and two of the chimneys are showing nothing but their hats. Until it comes, people are making themselves known by singing up the flue." }),
+  contract('c-laine-rouge', 'les-cheminees', 'parcels', 1, 750, 14, 148, 2,
+    { fr: 'La laine rouge', en: 'The red wool' },
+    { fr: "Le village tricote une seule écharpe, de maison en maison, par les tunnels. Elle en est à l'avant-dernière, et il n'y a plus de rouge. Tout le monde a froid au cou, et personne ne veut finir en bleu.", en: "The village is knitting a single scarf, passed from house to house through the tunnels. It has reached the last house but one, and they're out of red. Every neck is cold, and nobody will hear of finishing it in blue." }),
+  // La Glacière
+  contract('c-soixante-livres', 'la-glaciere', 'parcels', 3, 780, 72, 88, 1,
+    { fr: 'Soixante livres de beurre', en: 'Sixty pounds of butter' },
+    { fr: "Trois sacs de beurre de Combe-aux-Rosées. À La Glacière, on ne s'est jamais demandé où le ranger. On se demande, en revanche, comment l'étaler.", en: "Three bags of butter from Dewcombe. At Icebarrow nobody has ever had to wonder where to keep it. What they do wonder is how to spread it." }),
+  contract('c-moufle-gauche', 'la-glaciere', 'parcels', 1, 825, 16, 158, 2,
+    { fr: 'La moufle gauche', en: 'The left mitten' },
+    { fr: "Dans un bloc vieux de cent ans, les scieurs ont trouvé une moufle droite, grise, à liseré vert. Ils l'ont dessinée sur une carte postale. Une dame de Lanterne-du-Val a tricoté la gauche.", en: "Inside a block a hundred years old, the sawyers found a right-hand mitten, grey with a green edge. They drew it on a postcard. A lady in Lanternhollow has knitted the left." }),
+  // Veille-au-Loin
+  contract('c-le-temps-qu-il-a-fait', 'veille-au-loin', 'newspapers', 2, 855, 48, 96, 1,
+    { fr: "Le temps qu'il a fait", en: 'The weather we had' },
+    { fr: "Deux sacs de vieux journaux de la vallée. Le veilleur ne lit que la météo. Il compare avec son cahier, ligne par ligne, et tient le compte des jours où il a eu raison. Il a demandé qu'on ne l'aide pas.", en: "Two bags of old newspapers from the valley. The watchman only reads the weather. He checks it against his notebook, line by line, and keeps a tally of the days he was right. He has asked not to be helped." }),
+  contract('c-beau-fixe', 'veille-au-loin', 'fragile', 1, 910, 14, 172, 2,
+    { fr: 'Beau fixe', en: 'Set fair' },
+    { fr: "Un baromètre neuf, dans du coton. L'ancien est bloqué sur « beau fixe » depuis onze ans. On ne le jettera pas : les jours de grand vent, c'est lui qu'on va regarder.", en: "A new barometer, packed in cotton wool. The old one has been stuck at “set fair” for eleven years. It won't be thrown away: on days when the wind is really up, that's the one they go and look at." }),
+  // La Poste-Restante
+  contract('c-boites-neuves', 'la-poste-restante', 'parcels', 3, 935, 72, 106, 1,
+    { fr: "Des boîtes d'avance", en: 'Boxes to spare' },
+    { fr: "Quarante boîtes en fer-blanc, vides, chacune avec sa fente et son étiquette blanche. La postière aime en avoir d'avance. Elle dit qu'on ne sait jamais qui va se mettre à attendre.", en: "Forty tin boxes, empty, each with its slot and its blank label. The postmistress likes to have some in hand. You never know, she says, who's going to start waiting." }),
+  contract('c-trois-ans', 'la-poste-restante', 'letters', 1, 995, 24, 188, 2,
+    { fr: "Trois ans et un peu plus loin", en: 'Three years, and a little further' },
+    { fr: "Elle a attendu trois ans sous la dernière lanterne, pour quelqu'un parti vers le nord. Personne n'est venu la prendre. Alors, à l'Île-du-Bout, on s'est dit qu'une lettre pouvait aussi faire le chemin.", en: "It waited three years under the last lantern, for someone who had gone north. No one ever came for it. So on Lastholm they decided that a letter could do some of the walking too." }),
+  // La Veilleuse
+  contract('c-huile-du-nord', 'la-veilleuse', 'parcels', 2, 1015, 72, 116, 1,
+    { fr: "L'huile de la fenêtre", en: 'Oil for the window' },
+    { fr: "Deux sacs de bidons, pour la lampe tournée vers le nord. Elle brûle un litre par nuit, et la nuit, là-bas, sait prendre son temps. L'huile est offerte par les pêcheurs de Brisant. Ils n'ont pas dit pourquoi.", en: "Two bags of cans, for the lamp that faces north. It burns a litre a night, and up there a night knows how to take its time. The oil is a present from the fishermen at Breaker Light. They didn't say why." }),
+  contract('c-on-vous-voit', 'la-veilleuse', 'letters', 1, 1090, 24, 205, 2,
+    { fr: 'On vous voit', en: 'We can see you' },
+    { fr: "Un sac de cartes postales pour la femme à la lampe, écrites par tous les enfants de l'école des Tilleuls. Vingt-six fois la même phrase : « On vous voit d'ici. » Ce n'est pas vrai du tout. La maîtresse a laissé passer.", en: "A bag of postcards for the woman with the lamp, one from every child at the Lindenhollow school. Twenty-six times the same sentence: “We can see you from here.” It isn't true at all. The teacher let it go." }),
+  heavy('c-piano', 'veille-au-loin', 'parcels', 5, 2100, 96, 240, 2,
+    { fr: 'Un piano pour deux', en: 'A piano for two' },
+    { fr: "Un piano droit, démonté, en cinq sacs, avec la notice et une vis en trop. À Veille-au-Loin, ils se relaient toutes les heures et ne se croisent qu'à la porte ; ils voudraient apprendre le même morceau, chacun sa main. Une Bernache n'y suffit pas seule, à moins d'avoir une soute rallongée.", en: "An upright piano, taken apart, in five bags, with the instructions and one screw too many. At Farwatch they take turns every hour and only ever meet at the door. They'd like to learn the same piece, one hand each. A Brent can't do it alone, unless its hold has been stretched." }),
   heavy('c-cloche', 'sainte-lueur', 'fragile', 6, 1750, 96, 200, 3,
     { fr: 'La cloche de Sainte-Lueur', en: "Glimmerkirk's bell" },
     { fr: "Elle est coulée. Frère Anselme l'a fait sonner une fois dans le verger, une seule, pour savoir. Six sacs de bronze sous une bâche, et une chapelle sur l'eau qui n'a jamais eu de cloche. Il faut deux hydravions, et les enfants le savent déjà.", en: "It is cast. Brother Anselm rang it once in the orchard, just once, to be sure. Six bags of bronze under a tarpaulin, and a chapel on the water that has never had a bell. It takes two seaplanes, and the children already know." },
@@ -609,6 +655,24 @@ export const EVENTS: readonly EventCard[] = [
       { id: 'wait', label: { fr: 'Fermer les volets (3 h)', en: 'Close the shutters (3 h)' }, outcome: { fr: "Trois heures dans le noir du hangar, à se raconter des histoires. Le pommier, lui, n'a rien répondu.", en: "Three hours in the dark of the hangar, telling stories. The apple tree never did answer." }, effects: { waitHours: 3, morale: 1 } },
     ],
   },
+  {
+    kind: 'event', id: 'e-attelage', weight: 2, region: 'blanc',
+    title: { fr: 'Onze chiens dans le pré', en: 'Eleven dogs in the meadow' },
+    text: { fr: "Un attelage est descendu du nord chercher son courrier lui-même, sur un traîneau à roulettes. Les onze chiens ont trouvé la manche à air. Ils tirent tous dans le même sens, ce qui est rare, et admirable, et très embêtant.", en: "A dog team has come down from the north to fetch its own mail, on a sledge fitted with wheels. The eleven dogs have found the windsock. They are all pulling the same way, which is rare, and admirable, and a great nuisance." },
+    choices: [
+      { id: 'wait', label: { fr: "Attendre qu'ils se lassent (2 h)", en: 'Wait for them to tire of it (2 h)' }, outcome: { fr: "Ils ne se lassent pas. Au bout de deux heures, ils s'endorment, tous les onze, dessus. Vos pilotes aussi, à peu près.", en: "They don't tire of it. After two hours they fall asleep, all eleven, on top of it. So do your pilots, more or less." }, effects: { waitHours: 2, morale: 1 } },
+      { id: 'sausages', label: { fr: 'Négocier en saucisses (18 F)', en: 'Negotiate in sausages (18 F)' }, outcome: { fr: "Onze chiens, onze saucisses, une manche à air un peu mâchée. Le meneur vous tend la patte. On signe ainsi, chez lui.", en: 'Eleven dogs, eleven sausages, one windsock, slightly chewed. The lead dog offers you a paw. Where he comes from, that counts as a signature.' }, effects: { francs: -18 } },
+    ],
+  },
+  {
+    kind: 'event', id: 'e-bloc', weight: 1, region: 'blanc',
+    title: { fr: 'Un cadeau qui goutte', en: 'A present that drips' },
+    text: { fr: "La Glacière vous remercie avec un bloc de glace bleue, posé sur le bureau des départs. Il y a quelque chose dedans. Personne ne veut décoller avant de savoir quoi.", en: "Icebarrow has sent its thanks in the form of a block of blue ice, now sitting on the dispatch desk. There is something inside it. Nobody is willing to take off until they know what." },
+    choices: [
+      { id: 'melt', label: { fr: 'Le regarder fondre (3 h)', en: 'Watch it melt (3 h)' }, outcome: { fr: "Trois heures, sept paris, une serpillière. C'était une cuillère. Quelqu'un l'a lavée, et depuis tout le monde veut remuer son café avec.", en: "Three hours, seven bets, one mop. It was a spoon. Somebody washed it, and now everyone wants to stir their coffee with it." }, effects: { waitHours: 3, morale: 1 } },
+      { id: 'hammer', label: { fr: 'Le marteau (15 F de vitre)', en: 'The hammer (15 F of windowpane)' }, outcome: { fr: "Une cuillère, trente éclats, une vitre. Quinze francs. On saura, la prochaine fois, que la glace de trois cents ans a du caractère.", en: 'One spoon, thirty splinters, one windowpane. Fifteen francs. Next time you will know that three-hundred-year-old ice has a mind of its own.' }, effects: { francs: -15 } },
+    ],
+  },
 ];
 
 export const OPPORTUNITIES: readonly OpportunityCard[] = [
@@ -736,6 +800,25 @@ export const OPPORTUNITIES: readonly OpportunityCard[] = [
     kind: 'opportunity', id: 'o-pilote-verre', weight: 2, region: 'verre',
     title: { fr: 'Un sac sur l\'épaule', en: 'A bag on one shoulder' },
     text: { fr: "Quelqu'un est arrivé à pied et a fait le tour de chaque avion, les mains dans le dos, sans rien toucher. Puis la question, la même pour tout le monde : « Vous embauchez ? »", en: "Someone has arrived on foot and walked all the way round each plane, hands behind their back, touching nothing. Then the question, the same as everybody's: “Are you hiring?”" },
+    offer: { type: 'pilot', pilot: 'rotating' },
+  },
+  // ---- Grand Blanc ----
+  {
+    kind: 'opportunity', id: 'o-bernache-nord', weight: 2, region: 'blanc',
+    title: { fr: 'Celle qui est arrivée', en: 'The one that arrived' },
+    text: { fr: "On avait commandé deux Bernaches pour le Grand Blanc ; une seule est venue. Elle attend à la limite de la glace, moteurs bâchés, avec un nid de laine dans la cabine chauffée. Le chat du poste a prévenu qu'il comptait garder la laine.", en: "Two Brents were ordered for the Great White; only one ever came. It's waiting at the edge of the ice, engines under canvas, with a nest of wool in the heated cabin. The post's cat has let it be known that the wool stays." },
+    offer: { type: 'plane', model: 'bernache', price: 8300 },
+  },
+  {
+    kind: 'opportunity', id: 'o-carte-blanche', weight: 3, region: 'blanc',
+    title: { fr: 'Une carte presque blanche', en: 'A nearly blank map' },
+    text: { fr: "Un vieux géomètre vous donne le travail de sa vie : une grande feuille blanche, six petits points, et dans la marge, l'heure du repas à chacun. Il dit que c'est tout ce qu'il faut savoir. Un cachet pour l'album.", en: "An old surveyor gives you his life's work: a large white sheet, six small dots, and in the margin, what time they eat at each. He says that's all anyone needs to know. A stamp for the album." },
+    offer: { type: 'map', stamps: 1 },
+  },
+  {
+    kind: 'opportunity', id: 'o-pilote-nord', weight: 2, region: 'blanc',
+    title: { fr: 'Quelqu\'un tape ses bottes', en: 'Someone stamping their boots' },
+    text: { fr: "On tape des bottes sur le seuil, longtemps, pour en faire tomber quelque chose qui n'y est plus. Puis la porte s'ouvre d'un doigt : « C'est bien ici, le bureau qui répond aux lettres ? »", en: "Someone is stamping their boots on the doorstep, for a long time, to knock off something that isn't there any more. Then the door opens an inch: “Is this the office that answers its letters?”" },
     offer: { type: 'pilot', pilot: 'rotating' },
   },
 ];

@@ -15,7 +15,7 @@ export type { Season };
 /** Un texte dans chaque langue du jeu. */
 export type Text = Readonly<Record<Locale, string>>;
 
-export type RegionId = 'brume' | 'saline' | 'archipel' | 'cuivre' | 'ocre' | 'verre';
+export type RegionId = 'brume' | 'saline' | 'archipel' | 'cuivre' | 'ocre' | 'verre' | 'blanc';
 
 export interface Region {
   readonly id: RegionId;
@@ -44,8 +44,10 @@ export type Runway = 'ledge' | 'clearing' | 'short' | 'medium' | 'long' | 'water
  * `altitude` : l'air rare — un moteur s'y essouffle, et le vol dure un quart de plus.
  * `dry` : pas d'essence sur place — le bidon du retour prend la place d'un sac, sauf si
  * l'avion a un réservoir d'aile, ou pas de moteur.
+ * `blizzard` : la tempête, une fois sur deux — l'équipage est gardé au chaud une demi-heure,
+ * sans fatigue de plus, et le pilote en revient avec un point de moral.
  */
-export type Hazard = 'fog' | 'wind' | 'night' | 'ridge' | 'seawind' | 'canopy' | 'altitude' | 'dry' | 'none';
+export type Hazard = 'fog' | 'wind' | 'night' | 'ridge' | 'seawind' | 'canopy' | 'altitude' | 'dry' | 'blizzard' | 'none';
 
 export interface Destination {
   readonly id: string;
@@ -220,7 +222,7 @@ export interface ZoneLevel {
   readonly maintenance?: number;
   /** Hydravions amarrés possibles. */
   readonly seaplanes?: number;
-  /** La tour : multiplie la probabilité des retards de brume et de vent de mer. */
+  /** La tour : multiplie la probabilité des retards de brume, de vent de mer et de tempête. */
   readonly weather?: number;
   /** La tour : multiplie le risque d'incident des vols de nuit. */
   readonly night?: number;

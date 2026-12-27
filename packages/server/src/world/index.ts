@@ -12,6 +12,7 @@ import { ARCHIPEL, ARCHIPEL_DESTINATIONS } from './archipel.ts';
 import { CUIVRE, CUIVRE_DESTINATIONS } from './cuivre.ts';
 import { OCRE, OCRE_DESTINATIONS } from './ocre.ts';
 import { VERRE, VERRE_DESTINATIONS } from './verre.ts';
+import { BLANC, BLANC_DESTINATIONS } from './blanc.ts';
 import { TRAITS } from './traits.ts';
 import { SEASONS } from './saisons.ts';
 import { EVENING_AFFINITY, EVENINGS } from './soirees.ts';
@@ -19,7 +20,7 @@ import { PARTS, partFits, partPrice } from './pieces.ts';
 import type { Card, Destination, Evening, PilotTemplate, PlaneModel, Region, RegionId, Text, Trait, World } from './types.ts';
 
 /** La page « toute la région » de chaque région : celle qui ouvre la route suivante. */
-export const REGION_PAGE: Readonly<Record<RegionId, string>> = { brume: 's-vallee', saline: 's-cote', archipel: 's-archipel', cuivre: 's-foret', ocre: 's-ocre', verre: 's-verre' };
+export const REGION_PAGE: Readonly<Record<RegionId, string>> = { brume: 's-vallee', saline: 's-cote', archipel: 's-archipel', cuivre: 's-foret', ocre: 's-ocre', verre: 's-verre', blanc: 's-blanc' };
 
 /** Ce que rapporte une page d'album, en cachets (même règle que l'arrivée d'un vol). */
 export function stampValue(id: string): number {
@@ -29,9 +30,9 @@ export function stampValue(id: string): number {
 
 export const WORLD: World = {
   region: BRUME,
-  regions: [BRUME, SALINE, ARCHIPEL, CUIVRE, OCRE, VERRE],
+  regions: [BRUME, SALINE, ARCHIPEL, CUIVRE, OCRE, VERRE, BLANC],
   home: HOME,
-  destinations: [...DESTINATIONS, ...SALINE_DESTINATIONS, ...ARCHIPEL_DESTINATIONS, ...CUIVRE_DESTINATIONS, ...OCRE_DESTINATIONS, ...VERRE_DESTINATIONS],
+  destinations: [...DESTINATIONS, ...SALINE_DESTINATIONS, ...ARCHIPEL_DESTINATIONS, ...CUIVRE_DESTINATIONS, ...OCRE_DESTINATIONS, ...VERRE_DESTINATIONS, ...BLANC_DESTINATIONS],
   planes: PLANES,
   traits: TRAITS,
   pilots: PILOTS,

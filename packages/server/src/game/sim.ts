@@ -45,6 +45,13 @@ export const FATIGUE_RECOVERY_RATE = 2;
 const FOG_DELAY_MS = 20 * 60_000;
 /** Le vent de mer : plus court que la brume, mais il ne prévient pas. */
 const SEAWIND_DELAY_MS = 15 * 60_000;
+/**
+ * La tempête du Grand Blanc : la plus longue, et la seule qui fasse du bien. Le poste
+ * garde l'équipage au chaud le temps qu'elle passe : l'attente ne fatigue pas, et le
+ * pilote en revient avec un point de moral.
+ */
+const STORM_RISK = 0.5;
+const STORM_DELAY_MS = 30 * 60_000;
 const INCIDENT_DELAY_FACTOR = 1.3;
 const INCIDENT_WEAR = 15;
 const FLIGHT_WEAR = 5;
@@ -59,7 +66,7 @@ export const WEAR_RECOVERY_PER_HOUR = 10;
 export type News =
   | { kind: 'cards.drawn'; count: number }
   | { kind: 'cards.released'; count: number }
-  | { kind: 'flight.arrived'; flightId: string; destination: string; pilot: string; plane: string; francs: number; bonus: boolean; incident: boolean; wing?: { pilot: string; plane: string } }
+  | { kind: 'flight.arrived'; flightId: string; destination: string; pilot: string; plane: string; francs: number; bonus: boolean; incident: boolean; storm?: true; wing?: { pilot: string; plane: string } }
   | { kind: 'stamp'; stamp: string };
 
 export interface PilotRow { id: string; pilot: string; affinity: number; morale: number; fatigue: number; fatigue_at: number; scenes_seen: number }
@@ -67,6 +74,8 @@ export interface PlaneRow { id: string; model: string; wear: number }
 export interface FlightRow {
   id: string; card: string; plane_id: string; pilot_id: string; destination: string; departed_at: number; duration_ms: number;
   deadline_at: number; reward: number; bonus: number; incident: number; settled_at: number | null;
+  /** La tempête s'est levée en route : l'équipage a attendu au chaud. */
+  storm: number;
   /** Fret lourd : l'identifiant du vol de tête du convoi (lui-même pour la tête), sinon `null`. */
   convoy: string | null;
 }
@@ -422,8 +431,8 @@ export function settle(db: Database, company: Company, playerId: string, now: nu
     // Un vol de plus ensemble, et le moral : à l'heure +1, un incident −1 ; puis, au café,
     // un point de plus à qui reste sous ce que la salle sait consoler.
     const comfort = cafe(db, company.id)?.comfort ?? 0;
-    const welcomeHome = (pilotId: string, onTime: boolean, incident: boolean) => {
-      db.prepare('UPDATE company_pilots SET affinity = affinity + 1, morale = MIN(20, MAX(0, morale + ?)) WHERE id = ?').run((onTime ? 1 : 0) - (incident ? 1 : 0), pilotId);
+    const welcomeHome = (pilotId: string, onTime: boolean, incident: boolean, storm: boolean) => {
+      db.prepare('UPDATE company_pilots SET affinity = affinity + 1, morale = MIN(20, MAX(0, morale + ?)) WHERE id = ?').run((onTime ? 1 : 0) - (incident ? 1 : 0) + (storm ? 1 : 0), pilotId);
       db.prepare('UPDATE company_pilots SET morale = morale + 1 WHERE id = ? AND morale < ?').run(pilotId, comfort);
     };
     for (const f of arrived) {
@@ -436,13 +445,13 @@ export function settle(db: Database, company: Company, playerId: string, now: nu
       // mais c'est la tête qui encaisse, annonce et colle les pages.
       if (f.convoy !== null && f.convoy !== f.id) {
         db.prepare('UPDATE flights SET settled_at = ? WHERE id = ?').run(now, f.id);
-        welcomeHome(f.pilot_id, onTime, f.incident === 1);
+        welcomeHome(f.pilot_id, onTime, f.incident === 1, f.storm === 1);
         continue;
       }
       const francs = f.reward + (onTime ? f.bonus : 0);
       db.prepare('UPDATE flights SET settled_at = ? WHERE id = ?').run(now, f.id);
       db.prepare('UPDATE companies SET francs = francs + ? WHERE id = ?').run(francs, company.id);
-      welcomeHome(f.pilot_id, onTime, f.incident === 1);
+      welcomeHome(f.pilot_id, onTime, f.incident === 1, f.storm === 1);
       ledger(db, company.id, arrivedAt, 'flight.arrived', francs, f.destination);
       if (onTime) deadlinesMet += 1;
       const pilot = db.prepare('SELECT pilot FROM company_pilots WHERE id = ?').get(f.pilot_id) as { pilot: string } | undefined;
@@ -452,7 +461,7 @@ export function settle(db: Database, company: Company, playerId: string, now: nu
         : undefined;
       news.push({
         kind: 'flight.arrived', flightId: f.id, destination: f.destination, pilot: pilot?.pilot ?? '', plane: plane?.model ?? '', francs, bonus: onTime,
-        incident: f.incident === 1 || wingRow?.incident === 1, ...(wingRow ? { wing: { pilot: wingRow.pilot, plane: wingRow.plane } } : {}),
+        incident: f.incident === 1 || wingRow?.incident === 1, ...(f.storm === 1 ? { storm: true as const } : {}), ...(wingRow ? { wing: { pilot: wingRow.pilot, plane: wingRow.plane } } : {}),
       });
 
       // L'album.
@@ -464,6 +473,7 @@ export function settle(db: Database, company: Company, playerId: string, now: nu
       if (dest?.runway === 'clearing') stamps.push('s-clairiere');
       if (dest?.runway === 'ledge') stamps.push('s-corniche');
       if ((dest?.distance ?? 0) > LONG_HAUL_LEAGUES) stamps.push('s-long-cours');
+      if (f.storm === 1) stamps.push('s-tempete');
       if (f.convoy === f.id) stamps.push('s-convoi');
       // La première livraison de chaque saison ; les quatre font une année.
       stamps.push(`s-${seasonOf(arrivedAt).season}`);
@@ -703,14 +713,19 @@ export function dispatch(db: Database, company: Company, playerId: string, plan:
     const leadIncident = rng() > 1 - incidentRisk(plan, at);
     let durationMs = plan.durationMs;
     // La saison pèse sur le temps qu'il fait : l'été chasse la brume et le vent de mer, l'automne ramène la brume.
+    // La tempête du Grand Blanc, elle, ne connaît pas nos saisons.
     // Et la vigie de la tour, qui a regardé le ciel avant le départ.
     // Et les instruments de l'avion de tête, s'il en a.
     const lookout = (plan.tower?.weather ?? 1) * (plan.model.weather ?? 1);
     if (plan.destination.hazard === 'fog' && rng() < 0.5 * traitFactor(plan.template, 'fogRisk') * seasonEffect(at, 'fogRisk') * lookout) durationMs += FOG_DELAY_MS;
     if (plan.destination.hazard === 'seawind' && rng() < 0.4 * traitFactor(plan.template, 'fogRisk') * seasonEffect(at, 'seawindRisk') * lookout) durationMs += SEAWIND_DELAY_MS;
+    const storm = plan.destination.hazard === 'blizzard' && rng() < STORM_RISK * traitFactor(plan.template, 'fogRisk') * lookout;
     // L'ailier a son propre moteur, et donc son propre aléa ; le convoi attend le plus lent.
     const wingIncident = plan.wing ? rng() > 1 - incidentRisk({ ...plan.wing, destination: plan.destination, durationMs: plan.durationMs, ...(plan.timezone ? { timezone: plan.timezone } : {}), ...(plan.tower ? { tower: plan.tower } : {}) }, at) : false;
     if (leadIncident || wingIncident) durationMs = Math.round(durationMs * INCIDENT_DELAY_FACTOR);
+    // Le temps en l'air, qui fatigue ; la tempête, elle, se passe au coin du poêle.
+    const airborneMs = durationMs;
+    if (storm) durationMs += STORM_DELAY_MS;
 
     // Ligne régulière : rien au départ, le tarif moins l'avance à l'arrivée — et jamais moins que zéro.
     const advanced = plan.card.standing === true;
@@ -720,11 +735,11 @@ export function dispatch(db: Database, company: Company, playerId: string, plan:
     const reward = advanced ? Math.max(0, tariff - plan.cost) : tariff;
     const id = newId();
     const deadline = at + plan.card.softDeadlineHours * 3_600_000;
-    const insert = db.prepare(`INSERT INTO flights (id, company_id, card, plane_id, pilot_id, destination, departed_at, duration_ms, deadline_at, reward, bonus, incident, convoy)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
-    insert.run(id, company.id, plan.card.id, plan.plane.id, plan.pilot.id, plan.destination.id, at, durationMs, deadline, reward, plan.card.bonus, leadIncident ? 1 : 0, plan.wing ? id : null);
+    const insert = db.prepare(`INSERT INTO flights (id, company_id, card, plane_id, pilot_id, destination, departed_at, duration_ms, deadline_at, reward, bonus, incident, convoy, storm)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+    insert.run(id, company.id, plan.card.id, plan.plane.id, plan.pilot.id, plan.destination.id, at, durationMs, deadline, reward, plan.card.bonus, leadIncident ? 1 : 0, plan.wing ? id : null, storm ? 1 : 0);
     if (plan.wing) {
-      insert.run(newId(), company.id, plan.card.id, plan.wing.plane.id, plan.wing.pilot.id, plan.destination.id, at, durationMs, deadline, 0, 0, wingIncident ? 1 : 0, id);
+      insert.run(newId(), company.id, plan.card.id, plan.wing.plane.id, plan.wing.pilot.id, plan.destination.id, at, durationMs, deadline, 0, 0, wingIncident ? 1 : 0, id, storm ? 1 : 0);
     }
     db.prepare('DELETE FROM company_hand WHERE company_id = ? AND card = ?').run(company.id, plan.card.id);
     db.prepare('UPDATE companies SET francs = francs - ?, flights_count = flights_count + 1 WHERE id = ?').run(debit, company.id);
@@ -733,7 +748,7 @@ export function dispatch(db: Database, company: Company, playerId: string, plan:
     const crews: [Crew, boolean][] = [[plan, leadIncident], ...(plan.wing ? [[plan.wing, wingIncident] as [Crew, boolean]] : [])];
     for (const [crew, incident] of crews) {
       const wear = Math.round((FLIGHT_WEAR + (incident ? INCIDENT_WEAR : 0)) * traitFactor(crew.template, 'wear'));
-      const fatigueGain = Math.max(1, Math.round(((2 * durationMs) / 60_000) * fatigueFactor(crew.template, plan.destination)));
+      const fatigueGain = Math.max(1, Math.round(((2 * airborneMs) / 60_000) * fatigueFactor(crew.template, plan.destination)));
       db.prepare('UPDATE company_planes SET wear = ?, wear_at = ? WHERE id = ?')
         .run(Math.min(100, crew.plane.wear + wear), busyUntil({ departed_at: at, duration_ms: durationMs }), crew.plane.id);
       db.prepare('UPDATE company_pilots SET fatigue = ?, fatigue_at = ? WHERE id = ?')

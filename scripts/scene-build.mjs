@@ -912,7 +912,34 @@ const vVerre = vignette('verre',
   + mirrored(92, 8, { a: 'v-aile-bernache', f: 'v-corps-bernache', n: 'v-cou-bernache', k: 'v-collier-bernache', e: 'v-collier-bernache' }, '...aaaaaaaaaaaa......\ne......n....n........\neefffffffffffknnnnn..\n..fffffffffffknnnnnnn')
   // Quelques éclats, là où la lumière accroche.
   + [[4, 43], [30, 45], [52, 39], [104, 44], [120, 46], [150, 42], [44, 46], [60, 34]].map(([x, y]) => rect(x, y, 3, 1, 'v-eclat')).join(''));
-const vignettes = vBrume + vSaline + vArchipel + vCuivre + vOcre + vVerre;
+// Grand Blanc : presque rien, exprès. Une plaine de glace, un village dont on ne voit que les
+// tuyaux de poêle, un attelage qui passe, et tout au bout la fenêtre de la Veilleuse. La nuit,
+// une aurore se lève au-dessus ; le jour, on ne la voit pas.
+const PIPE = '.hhh.\n.....\n.tt..\n.tt..\n.tt..\n.tt..\n.tt..\n.tt..';
+const pipe = (x, y, puff) => sprite(x, y, { h: 'v-tuyau', t: 'v-tuyau' }, PIPE) + sprite(x + 1, y - puff.split('\n').length, { f: 'v-fumee-blanc' }, puff);
+const vBlanc = vignette('blanc',
+  rect(0, 0, VW, 30, 'v-ciel-blanc') + rect(0, 20, VW, 10, 'v-lueur-blanc')
+  // L'aurore : un rideau qui ondule, et qui ne se voit que la nuit.
+  + Array.from({ length: 48 }, (_, i) => {
+    const y = Math.round(6 + 3 * Math.sin(i / 5) + 1.5 * Math.sin(i / 2.3)); const h = Math.round(5 + 3 * Math.sin(i / 3.1 + 1));
+    return rect(8 + 3 * i, y, 3, 2, 'v-aurore') + rect(8 + 3 * i, y + 2, 3, h, 'v-aurore-bas');
+  }).join('')
+  // Les blocs de La Glacière, très loin.
+  + sprite(58, 20, { g: 'v-glace', c: 'v-glace-claire' }, '......ccc...................cccc....\n.ccc..ggg..ccccc......ccc...gggg....\n.ggg.cgggc.ggggg.ccc..ggg.ccgggg.cc.\n.gggcggggggggggg.ggg.cggg.gggggg.gg.\ncgggggggggggggggcgggcggggcggggggcggc\ngggggggggggggggggggggggggggggggggggg')
+  // La plaine, et ses congères.
+  + rect(0, 26, VW, VH - 26, 'v-neige')
+  + sprite(0, 25, { n: 'v-neige' }, '......nnnnnnnnnnnnn...................\n..nnnnnnnnnnnnnnnnnnnnnnnnnn..........')
+  + [[4, 32, 26], [40, 30, 30], [84, 31, 34], [128, 33, 28], [20, 38, 40], [74, 41, 44], [122, 44, 32], [2, 45, 30]].map(([x, y, w]) => rect(x, y, w, 1, 'v-neige-ombre')).join('')
+  // Les Cheminées : le village est dessous.
+  + pipe(10, 24, '...ff.\n..ff..\n..f...\n.ff...\n.f....') + pipe(20, 27, '..f..\n.ff..\n.f...') + pipe(29, 23, '....ff\n...ff.\n..ff..\n..f...\n.ff...\n.f....') + pipe(39, 28, '..ff.\n.ff..\n.f...')
+  + sprite(8, 32, { o: 'v-neige-ombre' }, '.ooooooo...ooooooo..ooooooo...oooooooo')
+  // L'attelage : quatre chiens, le meneur debout à l'arrière, et le courrier devant lui.
+  + rect(70, 37, 30, 1, 'v-trait') + [64, 73, 82, 91].map((x) => sprite(x, 35, { d: 'v-chien' }, 'd.....\ndd...d\n.dddd.\n.d..d.')).join('')
+  + sprite(100, 31, { s: 'v-traineau', c: 'v-colis', m: 'v-meneur', t: 'v-visage' }, '.........tt.\n.........tt.\n........mmm.\n..cccc..mmm.\n.ccccccmmmm.\n.cccccc.mmm.\ns.......mm..\nssssssssssss')
+  // La Veilleuse : une maison, une fenêtre, et la lumière qui en sort.
+  + sprite(130, 20, { n: 'v-neige', r: 'v-toit-blanc', m: 'v-mur-blanc', f: 'v-fenetre-veilleuse', p: 'v-tuyau' }, '............pp..\n............pp..\n...nnnnnnnnnpp..\n..nnnnnnnnnnnnn.\n.nnnnnnnnnnnnnnn\n.rrrrrrrrrrrrrrr\n..mmmmmmmmmmmmm.\n..mffmmmmmmmmmm.\n..mffmmmmmmmmmm.\n..mffmmmmmmmmmm.\n..mmmmmmmmmmmmm.\n.nnnnnnnnnnnnnnn')
+  + rect(118, 27, 14, 3, 'v-lueur-veilleuse') + rect(110, 28, 8, 1, 'v-lueur-veilleuse') + rect(124, 32, 10, 2, 'v-lueur-veilleuse'));
+const vignettes = vBrume + vSaline + vArchipel + vCuivre + vOcre + vVerre + vBlanc;
 
 const html = readFileSync(page, 'utf8');
 const start = html.indexOf('<!-- scene:start -->'); const end = html.indexOf('<!-- scene:end -->');
