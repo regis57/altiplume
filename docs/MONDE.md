@@ -371,11 +371,13 @@ deux mêmes traits.
 > Grand Blanc, deux de chaque. Un test la vérifie à chaque PR.
 
 L'ordre du tableau est aussi l'ordre de recrutement : la carte « pilote de passage »
-propose toujours le premier qui n'est pas encore embauché ; les six cartes de ce
+propose le premier qui n'est pas encore embauché, ou les deux ou trois premiers quand le
+café s'est agrandi ; les six cartes de ce
 genre ne disent donc ni d'où il vient ni où il se présente, pour que le texte ne
 démente jamais le pilote qui arrive. Chacun a deux
 traits (qui changent des chiffres de la simulation, pas seulement une phrase) et une
-histoire en trois scènes qui s'ouvrent à 3, 7 et 12 vols faits ensemble.
+histoire en trois scènes qui s'ouvrent à 3, 7 et 12 vols faits ensemble ; seize d'entre
+elles attendent aussi ce qu'elles racontent (plus bas).
 
 **Le hangar attend son pilote** (règle du 31/10). Un pilote ne mène qu'un avion à la
 fois. Tant que la compagnie a plus d'avions que de pilotes, la première carte du tirage
@@ -393,7 +395,7 @@ engagés, elles ne sortent plus du paquet. Les effets mesurés sont dans la
 |---|---|---|---|---|
 | **Prosper Chickenman** | 44 | Vallées de Brume | Météo dans la peau · Cœur de village | *Le premier jour de brume* — la croix du chemin, la brume qui lève au quart, la marque au crayon dans le hangar de Bastien |
 | **Ilias Ferrant** | 27 | Hauts-Plateaux d'Ocre | Tête brûlée · Économe | *Le col et la lettre* — la moitié de la paie pour l'auberge du col, plein gaz, le Grand Blanc un jour |
-| **Garance Thuillier** | 29 | Pont-de-Brume | Tête brûlée · Cœur de village | *De l'autre côté de la rivière* — le quai du marché, trois mètres de trop, la seconde marque sur la poutre |
+| **Garance Thuillier** | 29 | Pont-de-Brume | Tête brûlée · Cœur de village | *De l'autre côté de la rivière* — le quai du marché, trois mètres de trop, sa marque sur la poutre |
 | **Ysé Loranne** | 31 | Archipel des Lanternes | Nocturne · Porte-bonheur | *Les lanternes du Val* — une lanterne sur six, le bateau-poste, la lanterne de cuivre au bout de la piste |
 | **Aurèle Combray** (*Aurel*) | 58 | Côte de Saline | Mains d'or · Longues routes | *Le moteur qui tousse* — du fil de fer, la photo dans la casquette, l'atelier qu'il ne vendra pas |
 | **Solenn Darrieux** | 36 | Forêt de Cuivre | Nocturne · Mains d'or | *La lanterne de la forêt* — ce qu'on voit la nuit, le moteur de son père, la lanterne de cuivre au bout du ponton |
@@ -427,9 +429,42 @@ que les autres en disent.
 Les histoires ne sont pas indépendantes : elles se répondent, et il faut que cela
 reste vrai quand on en ajoute.
 
-- **La poutre de Bastien.** Prosper montre une marque au crayon, seule sur la poutre,
-  et garde un crayon « depuis le premier jour » sans dire pour qui. Garance, treize ans
-  après son premier vol seul, demande à être mesurée : c'est lui qui trace la seconde.
+**Chaque scène attend ce qu'elle raconte** (règle du 27/12). Les vols ne suffisaient pas :
+vingt pilotes passent dans un ordre fixe, les routes s'ouvrent dans n'importe lequel, et
+Teodor pouvait rentrer d'une île où la compagnie n'était jamais allée. Seize scènes sur
+soixante attendent donc une page de l'album ou un autre pilote. L'écran le dit : « Histoire ·
+attend la page « Île-du-Bout » et Teodor Vashti ». Une histoire s'écoute dans l'ordre : tant
+qu'une scène attend, les suivantes attendent avec elle. Une scène déjà lue reste ouverte.
+
+| Scène | Attend |
+|---|---|
+| Gaspard, 1 | la route de la forêt |
+| Gaspard, 2 | Le Hêtre-Roi, et Hedda |
+| Solenn, 3 | la route des îles |
+| Teodor, 2 | Ysé |
+| Teodor, 3 | Île-du-Bout |
+| Hedda, 2 | Île-du-Bout, et Teodor |
+| Hedda, 3 | Sainte-Lueur, et Solenn |
+| Rosalie, 2 | Solenn |
+| Basile, 2 | Ilias |
+| Nour, 3 | Le Champ-des-Vents |
+| Zélie, 3 | la route des îles |
+| Idriss, 3 | Le Grand-Miroir |
+| Corentin, 3 | Le Phare-des-Sables |
+| Colombe, 3 | la route des îles et la route du verre |
+| Liv, 3 | la route du nord |
+| Maud, 3 | La Poste-Restante |
+
+Pour écrire une scène : elle peut s'ouvrir n'importe quel jour. Elle ne suppose donc ni un
+avion acheté (la Grive, elle, est là le premier jour), ni une zone bâtie, ni une saison ; et
+si elle nomme un autre pilote ou se passe dans une escale hors de la vallée, elle l'attend.
+Un test le vérifie pour les pilotes, les escales, les avions et les saisons ; les zones se
+relisent à l'œil.
+
+- **La poutre de Bastien.** Prosper montre sa marque au crayon, à hauteur d'épaule, et
+  garde un crayon « depuis le premier jour » : si le nouveau propriétaire tient la route,
+  il fera la sienne. Garance, treize ans après son premier vol seul, demande à être mesurée
+  elle aussi, et c'est lui qui trace. Les deux scènes s'écoutent dans n'importe quel ordre.
 - **Les lettres qui attendent.** Teodor laisse une lettre à la dernière lanterne de
   l'Île-du-Bout, pour un frère resté dans le désert (et le contrat *Une lettre vers le
   Grand Blanc* fait la même chose). Hedda, qui vient du nord, explique ce que deviennent
@@ -493,7 +528,9 @@ reste vrai quand on en ajoute.
 
 Dès que le café a son comptoir, deux pilotes engagés se parlent devant le joueur, quand
 il a fait sept vols avec chacun (`packages/server/src/world/soirees.ts`). Chaque pilote a
-la sienne, toujours un homme et une femme.
+la sienne, toujours un homme et une femme. Une soirée qui continue l'histoire d'un pilote
+attend qu'il l'ait racontée jusqu'au bout (`after`) : *Celle d'à côté* dit ce qu'est devenue
+la lettre que Teodor dépose dans sa dernière scène.
 
 | Soirée | Qui | Ce qui s'y dit |
 |---|---|---|

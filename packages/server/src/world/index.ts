@@ -120,7 +120,7 @@ export function localizeWorld(locale: Locale) {
       portrait: tx(p.portrait), greeting: tx(p.greeting), wage: p.wage, storyTitle: tx(p.story.title), scenes: p.story.scenes.length,
     })),
     // Les soirées au café : qui, et à quelles conditions. Ce qui s'y dit se gagne, comme les histoires.
-    evenings: WORLD.evenings.map((e) => ({ id: e.id, title: tx(e.title), pilots: e.pilots, level: e.level, crew: e.crew, affinity: EVENING_AFFINITY })),
+    evenings: WORLD.evenings.map((e) => ({ id: e.id, title: tx(e.title), pilots: e.pilots, level: e.level, crew: e.crew, affinity: EVENING_AFFINITY, ...(e.after ? { after: e.after } : {}) })),
     // L'atelier : ce que chaque pièce change ; son prix est avec chaque avion.
     parts: WORLD.parts.map((p) => ({ id: p.id, name: tx(p.name), description: tx(p.description), range: p.range })),
     seasons: WORLD.seasons.map((x) => ({ id: x.id, name: tx(x.name), tagline: tx(x.tagline), effects: x.effects })),

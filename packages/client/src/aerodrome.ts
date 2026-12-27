@@ -36,7 +36,8 @@ interface WorldView {
   pilots: { id: string; name: string; gender: 'f' | 'm'; origin: string; traits: string[]; portrait: string; greeting: string; storyTitle: string; scenes: number; age: number; wage: number }[];
   zones: { id: string; name: string; levels: { level: number; name: string; description: string; cost: number; maintenance?: number; runway?: string; planes?: number; seaplanes?: number; parts?: string[] }[] }[];
   /** Les soirées au café : qui y parle, et à quelles conditions. */
-  evenings: { id: string; title: string; pilots: string[]; level: number; crew: number; affinity: number }[];
+  /** `after` : le pilote dont l'histoire doit avoir été lue jusqu'au bout. */
+  evenings: { id: string; title: string; pilots: string[]; level: number; crew: number; affinity: number; after?: string }[];
   decorations: { id: string; name: string; description: string; cost: number; morale: number }[];
   stamps: { id: string; name: string; description: string; value: number }[];
 }
@@ -59,7 +60,8 @@ interface CompanyView {
   name: string; francs: number; stamps: number; foundedAt: number; now: number;
   /** Vitesse, portée et sacs de cet avion-là, pièces comprises. */
   planes: { id: string; model: string; wear: number; busyUntil: number | null; parts: string[]; speed: number; range: number; capacity: number; tank?: boolean; resale: number | null }[];
-  pilots: { id: string; pilot: string; affinity: number; morale: number; fatigue: number; scenesSeen: number; restedAt: number | null; busyUntil: number | null }[];
+  /** `waits` : les scènes qui attendent, en plus des vols, une page de l'album, un pilote, ou celle d'avant. */
+  pilots: { id: string; pilot: string; affinity: number; morale: number; fatigue: number; scenesSeen: number; waits: { scene: number; pages: string[]; pilots: string[] }[]; restedAt: number | null; busyUntil: number | null }[];
   zones: Record<string, number>;
   regions: string[];
   season: { id: string; endsAt: number };
@@ -448,14 +450,19 @@ function render(api: Api, setMessage: SetMessage, world: WorldView, c: CompanyVi
       const aff = el('p', 'aide');
       aff.append(`${hired.affinity} ${t(hired.affinity === 1 ? 'game.flightTogether' : 'game.flightsTogether')} · ${t('game.morale')} ${hired.morale}/20`);
       li.append(aff);
-      // Histoire : une entrée par scène ; verrouillée tant que l'affinité n'y est pas.
+      // Histoire : une entrée par scène ; fermée tant que les vols n'y sont pas, puis tant que
+      // manque ce qu'elle raconte : une page de l'album, ou un autre pilote.
       const story = el('div', 'actions');
       SCENE_AFFINITY.slice(0, p.scenes).forEach((needed, i) => {
         const b = el('button', 'bouton secondaire');
         b.type = 'button';
-        const unlocked = hired.affinity >= needed;
-        b.textContent = unlocked ? `${p.storyTitle} · ${i + 1}` : `${t('story.locked')} ${needed}`;
-        b.disabled = !unlocked;
+        const flown = hired.affinity >= needed;
+        const waits = hired.waits.find((w) => w.scene === i);
+        const missing = [...(waits?.pages ?? []).map((id) => t('story.page').replace('{page}', stampName(world, id))), ...(waits?.pilots ?? []).map((id) => world.pilots.find((x) => x.id === id)?.name ?? id)];
+        // Rien ne lui manque, mais une scène d'avant attend : l'histoire s'écoute dans l'ordre.
+        b.textContent = !flown ? `${t('story.locked')} ${needed}` : !waits ? `${p.storyTitle} · ${i + 1}`
+          : missing.length > 0 ? t('story.waits').replace('{list}', joinList(missing)) : t('story.inOrder').replace('{n}', String(i));
+        b.disabled = !flown || waits !== undefined;
         b.addEventListener('click', () => void openScene(api, setMessage, p.id, i, p.name));
         story.append(b);
       });
@@ -809,12 +816,15 @@ function renderEvenings(api: Api, setMessage: SetMessage, world: WorldView, c: C
   const level = c.zones['cafe'] ?? 1;
   if (level < Math.min(...world.evenings.map((e) => e.level))) { host.append(el('p', 'aide', t('cafe.noCounter'))); return; }
   const affinity = (id: string) => c.pilots.find((p) => p.pilot === id)?.affinity ?? 0;
+  const toldAll = (id: string) => (c.pilots.find((p) => p.pilot === id)?.scenesSeen ?? 0) >= (world.pilots.find((p) => p.id === id)?.scenes ?? 0);
   const known = world.evenings.filter((e) => e.level <= level && e.pilots.every((id) => c.pilots.some((p) => p.pilot === id)));
   const list = el('ul', 'soirees');
   for (const e of known) {
     const li = el('li');
     const short = e.pilots.filter((id) => affinity(id) < e.affinity);
-    const open = short.length === 0 && c.pilots.length >= e.crew;
+    // La suite d'une histoire attend qu'elle soit finie ; une soirée déjà passée reste ouverte.
+    const untold = e.after !== undefined && !c.evenings.includes(e.id) && !toldAll(e.after);
+    const open = short.length === 0 && c.pilots.length >= e.crew && !untold;
     const b = el('button', c.evenings.includes(e.id) ? 'bouton secondaire' : 'bouton');
     b.type = 'button';
     b.textContent = e.crew > e.pilots.length ? e.title : `${e.title} · ${e.pilots.map((id) => firstName(world, id)).join(` ${t('game.and')} `)}`;
@@ -826,6 +836,7 @@ function renderEvenings(api: Api, setMessage: SetMessage, world: WorldView, c: C
       const n = e.affinity - affinity(id);
       li.append(el('p', 'aide', t(n === 1 ? 'cafe.needFlight' : 'cafe.needFlights').replace('{n}', String(n)).replace('{who}', firstName(world, id))));
     }
+    if (untold) li.append(el('p', 'aide', t('cafe.needStory').replace('{who}', firstName(world, e.after!))));
     list.append(li);
   }
   if (known.length) host.append(list);
@@ -1309,7 +1320,7 @@ function animateScene(c: CompanyView): void {
 
 async function openScene(api: Api, setMessage: SetMessage, pilot: string, index: number, pilotName: string): Promise<void> {
   const r = await api('GET', `/v1/company/pilots/${encodeURIComponent(pilot)}/story/${index}?locale=${getLocale()}`);
-  if (r.status !== 200) { setMessage('jeu-message', r.status === 403 ? 'story.locked' : 'error.server_error'); return; }
+  if (r.status !== 200) { setMessage('jeu-message', r.status === 403 ? 'error.scene_locked' : 'error.server_error'); return; }
   const scene = r.body as unknown as { title: string; storyTitle: string; lines: Line[] };
   showScene(api, setMessage, `${scene.storyTitle} · ${index + 1}`, scene.title, scene.lines, () => pilotName);
 }

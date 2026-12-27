@@ -863,11 +863,35 @@ export function candidates(db: Database, companyId: string): PilotTemplate[] {
   return WORLD.pilots.filter((p) => !hired.includes(p.id)).slice(0, cafe(db, companyId)?.candidates ?? 1);
 }
 
-/** Une soirée peut-elle avoir lieu ? Le café assez grand, assez de monde, et assez volé avec ceux qui parlent. */
+/**
+ * Les scènes d'un pilote qui attendent autre chose que des vols : la page de l'album ou le
+ * pilote dont elles parlent (`needs`), quand il n'est pas encore là. Une histoire s'écoute dans
+ * l'ordre : tant qu'une scène attend, les suivantes attendent avec elle, même quand rien ne
+ * leur manque (listes vides). Une scène déjà lue reste ouverte : on ne reprend jamais une
+ * histoire à quelqu'un.
+ */
+export function storyWaits(pilot: PilotTemplate, scenesSeen: number, album: readonly string[], crew: readonly string[]): { scene: number; pages: string[]; pilots: string[] }[] {
+  const waits: { scene: number; pages: string[]; pilots: string[] }[] = [];
+  for (const [scene, { needs }] of pilot.story.scenes.entries()) {
+    if (scene < scenesSeen) continue;
+    const pages = (needs?.pages ?? []).filter((id) => !album.includes(id));
+    const pilots = (needs?.pilots ?? []).filter((id) => !crew.includes(id));
+    if (waits.length > 0 || pages.length + pilots.length > 0) waits.push({ scene, pages, pilots });
+  }
+  return waits;
+}
+
+/**
+ * Une soirée peut-elle avoir lieu ? Le café assez grand, assez de monde, assez volé avec ceux
+ * qui parlent, et l'histoire qu'elle continue lue jusqu'au bout. Une soirée déjà passée reste
+ * ouverte, comme une scène déjà lue.
+ */
 export function eveningOpen(db: Database, companyId: string, evening: Evening): boolean {
-  const pilots = db.prepare('SELECT pilot, affinity FROM company_pilots WHERE company_id = ?').all(companyId) as { pilot: string; affinity: number }[];
+  const pilots = db.prepare('SELECT pilot, affinity, scenes_seen AS seen FROM company_pilots WHERE company_id = ?').all(companyId) as { pilot: string; affinity: number; seen: number }[];
+  const told = (id: string) => pilots.some((p) => p.pilot === id && p.seen >= findPilot(id)!.story.scenes.length);
   return (cafe(db, companyId)?.level ?? 1) >= evening.level && pilots.length >= evening.crew
-    && evening.pilots.every((id) => pilots.some((p) => p.pilot === id && p.affinity >= EVENING_AFFINITY));
+    && evening.pilots.every((id) => pilots.some((p) => p.pilot === id && p.affinity >= EVENING_AFFINITY))
+    && (evening.after === undefined || told(evening.after) || heardEvenings(db, companyId).includes(evening.id));
 }
 
 /** Les soirées déjà passées au café. */
