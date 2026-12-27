@@ -42,16 +42,15 @@ export const WAITING_WEIGHT = 3;
 export const FATIGUE_MAX_MIN = 10 * 60;
 export const FATIGUE_LIMIT_MIN = 8 * 60;
 export const FATIGUE_RECOVERY_RATE = 2;
-const FOG_DELAY_MS = 20 * 60_000;
-/** Le vent de mer : plus court que la brume, mais il ne prévient pas. */
-const SEAWIND_DELAY_MS = 15 * 60_000;
 /**
- * La tempête du Grand Blanc : la plus longue, et la seule qui fasse du bien. Le poste
- * garde l'équipage au chaud le temps qu'elle passe : l'attente ne fatigue pas, et le
+ * Ce que le temps qu'il fait ajoute à l'aller, et autant au retour, en minutes ; l'écran le
+ * dit avant l'envoi (envoi.ts, comparé par temps-annonce.test.ts). La brume ; le vent de mer,
+ * plus court ; la tempête du Grand Blanc, la plus longue, et la seule qui fasse du bien : le
+ * poste garde l'équipage au chaud le temps qu'elle passe, l'attente ne fatigue pas, et le
  * pilote en revient avec un point de moral.
  */
+export const WEATHER_DELAY_MIN = { fog: 20, seawind: 15, blizzard: 30 } as const;
 const STORM_RISK = 0.5;
-const STORM_DELAY_MS = 30 * 60_000;
 const INCIDENT_DELAY_FACTOR = 1.3;
 const INCIDENT_WEAR = 15;
 const FLIGHT_WEAR = 5;
@@ -808,15 +807,15 @@ export function dispatch(db: Database, company: Company, playerId: string, plan:
     // Et la vigie de la tour, qui a regardé le ciel avant le départ.
     // Et les instruments de l'avion de tête, s'il en a.
     const lookout = (plan.tower?.weather ?? 1) * (plan.model.weather ?? 1);
-    if (plan.destination.hazard === 'fog' && rng() < 0.5 * traitFactor(plan.template, 'fogRisk') * seasonEffect(at, 'fogRisk') * lookout) durationMs += FOG_DELAY_MS;
-    if (plan.destination.hazard === 'seawind' && rng() < 0.4 * traitFactor(plan.template, 'fogRisk') * seasonEffect(at, 'seawindRisk') * lookout) durationMs += SEAWIND_DELAY_MS;
+    if (plan.destination.hazard === 'fog' && rng() < 0.5 * traitFactor(plan.template, 'fogRisk') * seasonEffect(at, 'fogRisk') * lookout) durationMs += WEATHER_DELAY_MIN.fog * 60_000;
+    if (plan.destination.hazard === 'seawind' && rng() < 0.4 * traitFactor(plan.template, 'fogRisk') * seasonEffect(at, 'seawindRisk') * lookout) durationMs += WEATHER_DELAY_MIN.seawind * 60_000;
     const storm = plan.destination.hazard === 'blizzard' && rng() < STORM_RISK * traitFactor(plan.template, 'fogRisk') * lookout;
     // L'ailier a son propre moteur, et donc son propre aléa ; le convoi attend le plus lent.
     const wingIncident = plan.wing ? rng() > 1 - incidentRisk({ ...plan.wing, destination: plan.destination, durationMs: plan.durationMs, ...(plan.timezone ? { timezone: plan.timezone } : {}), ...(plan.tower ? { tower: plan.tower } : {}) }, at) : false;
     if (leadIncident || wingIncident) durationMs = Math.round(durationMs * INCIDENT_DELAY_FACTOR);
     // Le temps en l'air, qui fatigue ; la tempête, elle, se passe au coin du poêle.
     const airborneMs = durationMs;
-    if (storm) durationMs += STORM_DELAY_MS;
+    if (storm) durationMs += WEATHER_DELAY_MIN.blizzard * 60_000;
 
     // Ligne régulière : rien au départ, le tarif moins l'avance à l'arrivée — et jamais moins que zéro.
     const advanced = plan.card.standing === true;

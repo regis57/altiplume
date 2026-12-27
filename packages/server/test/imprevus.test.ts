@@ -153,4 +153,22 @@ describe('les imprévus, au sol', () => {
       }
     }
   });
+
+  it("un imprévu ou une occasion ne suppose ni un vol déjà fait, ni ce qui s'achète", () => {
+    // La carte vient dès que la route est ouverte : aucun avion n'est peut-être encore allé là-bas.
+    // Et l'enseigne, le pommier, le comptoir, la porte du hangar qui ferme mal dépendent de ce que
+    // le joueur a bâti (le 27 décembre 2026, sept cartes en parlaient comme s'ils étaient là).
+    const suppose = {
+      fr: /(est|sont) rentrée?s? d|à force de voler|vous remercie|l'enseigne|au comptoir|\b(au|du|le) pommier\b|ferme mal|la lanterne du ponton/i,
+      en: /came back from|after all that flying|sent its thanks|\bthe sign\b|at the counter|\bthe apple tree\b|door doesn't shut|the pontoon lantern/i,
+    };
+    for (const c of WORLD.cards.filter((x) => x.kind !== 'contract')) {
+      for (const lang of ['fr', 'en'] as const) expect(c.text[lang], `${c.id} ${lang}`).not.toMatch(suppose[lang]);
+    }
+    const issues = WORLD.cards.flatMap((c) => (c.kind === 'event' ? c.choices.map((ch) => ({ id: `${c.id}/${ch.id}`, t: ch.outcome })) : []));
+    for (const { id, t } of issues) {
+      expect(t.fr, id).not.toMatch(/l'enseigne|au comptoir/i);
+      expect(t.en, id).not.toMatch(/\bthe sign\b|at the counter/i);
+    }
+  });
 });

@@ -110,7 +110,7 @@ try {
   await photo('#main', 'blanc-3-main');
   await expedier('Treize oranges', 'Goéland G-4 · 4 sacs');
   const port = await rentrer(0);
-  assert(port.includes("est rentré de l'Eau-Libre") && !port.includes('tempête'), `le port, sans tempête (${port})`);
+  assert(port.includes("s'est posé à l'Eau-Libre") && !port.includes('tempête'), `le port, sans tempête (${port})`);
 
   // Toutes les routes ouvertes, tout livré ailleurs, et le hangar plein. Le Grand Blanc n'ouvre
   // aucune route : le cap s'arrêtait à « Reste l'album ». Il nomme les postes, l'avion, la place à faire.
@@ -139,9 +139,9 @@ try {
   await page.locator('#main .carte', { hasText: 'Bernache B-6' }).locator('button', { hasText: 'Acheter · 8\u202f300 F' }).click();
   await page.waitForSelector('[data-modele=bernache]');
   const estimation = await expedier('Un mètre de plus', 'Bernache B-6 · 4 sacs');
-  assert(estimation.includes('1 h 18 min aller simple'), `la durée annoncée ne compte pas la tempête (${estimation})`);
+  assert(estimation.includes('1 h 18 min aller simple (une tempête peut ajouter 30 min)'), `la durée par temps clair, et ce que la tempête peut y ajouter (${estimation})`);
   const tempete = await rentrer(1);
-  assert(tempete.includes('une tempête, passée au coin du poêle') && tempete.includes('des Cheminées'), `la tempête est dite au retour (${tempete})`);
+  assert(tempete.includes('une tempête, passée au coin du poêle') && tempete.includes('aux Cheminées'), `la tempête est dite à l'arrivée (${tempete})`);
   assert((await texte('#album')).includes('Au coin du poêle'), "la page de la tempête est dans l'album");
   await photo('#nouvelles', 'blanc-4-nouvelles');
 

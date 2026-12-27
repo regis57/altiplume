@@ -14,8 +14,8 @@ export const BRUME: Region = {
   name: { fr: 'Vallées de Brume', en: 'Mistvale' },
   tagline: { fr: 'Là où le courrier apprend à voler.', en: 'Where the mail learns to fly.' },
   description: {
-    fr: "Une vallée douce, des vergers, une rivière lente et un brouillard qui s'attarde jusqu'à dix heures. Six villages, un pont, un moulin, et des gens qui attendent leurs lettres.",
-    en: 'A gentle valley, orchards, a slow river and a fog that lingers until ten. Six villages, a bridge, a mill, and people waiting for their letters.',
+    fr: "Une vallée douce, des vergers, une rivière lente et un brouillard qui s'attarde. Six villages, un pont, un moulin, et des gens qui attendent leurs lettres.",
+    en: 'A gentle valley, orchards, a slow river and a fog that lingers. Six villages, a bridge, a mill, and people waiting for their letters.',
   },
   palette: { sky: '#cfd8dd', ground: '#7f9a6c', accent: '#6e8b7a' },
 };
@@ -57,8 +57,8 @@ export const DESTINATIONS: readonly Destination[] = [
     id: 'moulin-gris', region: 'brume',
     name: { fr: 'Moulin-Gris', en: 'Greymill' },
     description: {
-      fr: "Le village du moulin, en aval, où la brume tient jusqu'à dix heures. Farine, tissu, et les lettres des meuniers, qui écrivent beaucoup.",
-      en: 'The mill village downstream, where the fog holds until ten. Flour, cloth, and the millers\' letters — they write a great deal.',
+      fr: "Le village du moulin, en aval, où la brume aime s'attarder. Farine, tissu, et les lettres des meuniers, qui écrivent beaucoup.",
+      en: 'The mill village downstream, where the fog likes to linger. Flour, cloth, and the millers\' letters — they write a great deal.',
     },
     distance: 2.2, runway: 'medium', hazard: 'fog', mail: ['letters', 'parcels', 'fragile'], firstDeliveryStamps: 1,
   },

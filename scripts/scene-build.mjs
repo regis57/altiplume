@@ -370,7 +370,11 @@ const WATER_MODELS = { sterne: SEAPLANE, goeland: GULL };
 const place = (id, x, bottom, models) => g(`class="place" id="${id}"`,
   Object.entries(models).map(([m, art]) => g(`class="avion modele modele-${m}"`, sprite(x, bottom - art.split('\n').filter(Boolean).length + 1, PLANE_LEGEND, art))).join(''));
 const parking = place('place-a', 186, 116, LAND_MODELS) + place('place-b', 250, 110, LAND_MODELS) + place('place-c', 82, 117, LAND_MODELS);
-const flying = g('class="avion avion-vol cache" id="scene-avion-vol"', sprite(0, 0, PLANE_LEGEND, BIPLANE));
+// L'avion en vol : le même principe, chaque modèle dessiné autour de son milieu, pour se retourner au retour.
+const flying = g('class="place avion-vol cache" id="scene-avion-vol"', Object.entries({ ...LAND_MODELS, ...WATER_MODELS }).map(([m, art]) => {
+  const rows = art.split('\n').filter(Boolean);
+  return g(`class="avion modele modele-${m}"`, sprite(-Math.round(Math.max(...rows.map((r) => r.length)) / 2), -Math.round(rows.length / 2), PLANE_LEGEND, art));
+}).join(''));
 
 // ---- La rivière, le ponton, la Sterne ----
 const river = g('class="riviere"', rect(0, 134, W, 10, 'eau') + rect(0, 134, W, 1, 'eau-bord')

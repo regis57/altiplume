@@ -139,12 +139,10 @@ export interface PlaneOffer {
   /** L'achat est possible : l'argent et la place (la piste n'avertit que). */
   readonly canBuy: boolean;
   /**
-   * Pas encore, mais la carte peut attendre dans la main : l'argent ou la place manquent,
-   * et la place peut encore se gagner. Une occasion n'expire pas — au serveur (sim.ts),
-   * seuls l'achat et « Laisser passer » la retirent de la main ; le ménage du tirage ne
-   * touche que les contrats qu'aucun avion ne peut porter. Faux quand la place ne viendra
-   * jamais (hangar ou ponton à son dernier niveau, et plein : un avion ne se revend pas) :
-   * la garder n'y occuperait qu'une place.
+   * Pas encore, mais la carte peut attendre dans la main : l'argent ou la place manquent.
+   * L'un se gagne ; l'autre se bâtit, ou se libère en cédant un avion. Une occasion n'expire
+   * pas — au serveur (sim.ts), seuls l'achat et « Laisser passer » la retirent de la main ; le
+   * ménage du tirage ne touche que les contrats qu'aucun avion ne peut porter.
    */
   readonly canWait: boolean;
   /** Si on l'achète : d'où viendra le prochain pilote, quand la compagnie n'a pas plus de pilotes que d'avions ; `null` sinon (n'avertit que). */

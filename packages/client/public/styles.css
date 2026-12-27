@@ -1008,8 +1008,9 @@ input[aria-invalid='true'] { border-color: var(--erreur); }
 .reglages-son-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: 0 1.2rem; align-items: start; }
 .reglages-son input[type='range'] { display: block; width: 100%; min-height: 44px; margin: 0; accent-color: var(--avion-bleu); }
 .musique[aria-pressed='true'] { border-color: var(--laiton); color: var(--laiton); }
-.scene .avion-vol { fill: #2a2f33; }
-[data-moment='nuit'] .scene .avion-vol { fill: #9fb6c4; }
+/* La nuit, ce qui est sombre au sol se perdrait dans le ciel : le fuselage du biplan, le cou de la Bernache. */
+[data-moment='nuit'] .scene .avion-vol :is(.modele-grive, .modele-sterne, .modele-goeland) .fuselage,
+[data-moment='nuit'] .scene .avion-vol :is(.cou, .hauban, .roue, .moteur), [data-moment='nuit'] .scene .avion-vol :is(.modele-martinet, .modele-heron, .modele-bernache, .modele-goeland) .helice { fill: #6b7f8c; }
 
 .carte.reguliere { border-style: dashed; border-color: var(--laiton); }
 

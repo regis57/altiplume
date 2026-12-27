@@ -80,7 +80,7 @@ export const CONTRACTS: readonly ContractCard[] = [
     { fr: "Le forgeron de Haut-Ferrand a cassé son soufflet. Les pièces sont lourdes, la piste est courte, le vent de travers.", en: 'The Ferncrest blacksmith has broken his bellows. The parts are heavy, the strip is short, the wind is across.' }),
   contract('c-outils', 'haut-ferrand', 'parcels', 2, 80, 36, 14, 1,
     { fr: 'Outils neufs', en: 'New tools' },
-    { fr: "Des outils forgés à Haut-Ferrand, pour les fermes de la vallée. On les monte vides, on redescend plein.", en: 'Tools forged in Ferncrest for the valley farms. Up empty, down full.' }),
+    { fr: "Des outils forgés à Haut-Ferrand, pour les fermes de la vallée. On monte à vide, on redescend plein.", en: 'Tools forged in Ferncrest for the valley farms. Up empty, down full.' }),
   contract('c-urgent-ferrand', 'haut-ferrand', 'urgent', 1, 101, 3, 35, 2,
     { fr: 'Le télégramme', en: 'The telegram' },
     { fr: "Un télégramme pour Haut-Ferrand, qui n'a pas le télégraphe. Trois heures, dit l'étiquette. Le vent dira le reste.", en: 'A telegram for Ferncrest, which has no telegraph. Three hours, says the label. The wind will say the rest.' }),
@@ -139,7 +139,7 @@ export const CONTRACTS: readonly ContractCard[] = [
     { fr: "Des lampes, de la toile cirée, un accordéon. Marais-Blanc commande tout ce qui ne pousse pas dans la vase.", en: 'Lamps, oilcloth, an accordion. Whitefen orders everything that does not grow in mud.' }),
   contract('c-lettres-marais', 'marais-blanc', 'letters', 2, 211, 24, 21, 1,
     { fr: 'Courrier du marais', en: 'Fen mail' },
-    { fr: "Deux sacs de lettres, et la brume de sel qui traîne jusqu'à dix heures sur la seule terre ferme.", en: 'Two bags of letters, and the salt haze that lingers until ten over the only firm ground.' }),
+    { fr: "Deux sacs de lettres, et la brume de sel qui traîne sur la seule terre ferme.", en: 'Two bags of letters, and the salt haze that lingers over the only firm ground.' }),
   // Anse-aux-Goémons — sur l'eau
   contract('c-coquillages', 'anse-aux-goemons', 'shellfish', 2, 226, 8, 53, 1,
     { fr: 'Les coquillages du matin', en: 'The morning shellfish' },
@@ -339,7 +339,7 @@ export const CONTRACTS: readonly ContractCard[] = [
     { fr: "Le pressoir à cidre du hameau a rendu l'âme, la vis cassée net. Le neuf arrive en pièces de Pont-de-Brume : trois caisses, une de trop pour une Grive ordinaire. Le cidrier, lui, compte les jours.", en: "The hamlet's cider press has given out, its screw snapped clean through. The new one comes in pieces from Mistbridge: three crates, one too many for an ordinary Thrush. The cider-maker is counting the days." }),
   heavy('c-chaudiere', 'combe-aux-rosees', 'parcels', 6, 525, 72, 75, 2,
     { fr: 'La chaudière du dispensaire', en: "The clinic's boiler" },
-    { fr: "Le dispensaire de Combe-aux-Rosées a passé l'hiver dernier à trois couvertures par lit. La chaudière neuve pèse six sacs : il faudra le Héron et, sauf si sa soute a été rallongée, quelqu'un pour voler à côté de lui.", en: 'The Dewcombe clinic spent last winter at three blankets a bed. The new boiler weighs six bags: it will take the Heron and, unless its hold has been lengthened, someone flying alongside it.' }),
+    { fr: "Le dispensaire de Combe-aux-Rosées a passé l'hiver dernier à trois couvertures par lit. La chaudière neuve pèse six sacs. Un Héron n'en porte que cinq, sauf si sa soute a été rallongée : il faudra quelqu'un pour voler à côté de lui.", en: 'The Dewcombe clinic spent last winter at three blankets a bed. The new boiler weighs six bags. A Heron carries five, unless its hold has been lengthened: someone will have to fly alongside it.' }),
   heavy('c-treuil', 'port-sel', 'parcels', 3, 475, 48, 63, 2,
     { fr: 'Le treuil de la capitainerie', en: "The harbourmaster's winch" },
     { fr: "Le treuil qui hisse les barques sur la cale a cassé sa couronne. Une pièce neuve de Haut-Ferrand, en trois caisses de fonte. Le capitaine a déjà calé deux barques sur des tonneaux.", en: 'The winch that hauls boats up the slipway has cracked its crown wheel. A new one from Ferncrest, in three crates of cast iron. The harbourmaster has already propped two boats up on barrels.' }),
@@ -407,10 +407,10 @@ export const CONTRACTS: readonly ContractCard[] = [
   // Printemps
   seasonal('printemps', 'c-greffons', 'les-tilleuls', 'seeds', 1, 59, 24, 15, 2,
     { fr: 'Les greffons des vergers', en: 'Grafts for the orchards' },
-    { fr: "Les Tilleuls greffent leurs pommiers avant que la sève monte. Un sac de rameaux enveloppés de mousse humide, à poser avant qu'ils sèchent.", en: 'Lindenhollow grafts its apple trees before the sap rises. A bag of scions wrapped in damp moss, to land before they dry out.' }),
+    { fr: "Au printemps, Les Tilleuls greffent leurs pommiers. Un sac de rameaux enveloppés de mousse humide, à poser avant qu'ils sèchent.", en: 'In spring, Lindenhollow grafts its apple trees. A bag of scions wrapped in damp moss, to land before they dry out.' }),
   seasonal('printemps', 'c-clochettes', 'lanterne-du-val', 'fragile', 1, 98, 6, 31, 2,
-    { fr: 'Les clochettes de mai', en: 'The May bells' },
-    { fr: "À Lanterne-du-Val, on offre un brin de clochettes blanches le premier matin de mai, pour porter bonheur. Une caisse fraîchement cueillie, qui fanera en quelques heures.", en: 'In Lanternhollow they give a sprig of little white bells on the first morning of May, for luck. A freshly picked crate, wilting within hours.' }),
+    { fr: 'Un brin de bonheur', en: 'A sprig of luck' },
+    { fr: "À Lanterne-du-Val, au printemps, on s'offre des clochettes blanches pour porter bonheur. Une caisse fraîchement cueillie, qui fanera en quelques heures.", en: 'In Lanternhollow, come spring, they give each other little white bells for luck. A freshly picked crate, wilting within hours.' }),
   // Été
   seasonal('ete', 'c-glace', 'port-sel', 'urgent', 1, 175, 3, 63, 2,
     { fr: 'La glace des poissonniers', en: "The fishmongers' ice" },
@@ -428,10 +428,10 @@ export const CONTRACTS: readonly ContractCard[] = [
   // Hiver
   seasonal('hiver', 'c-etrennes', 'pont-de-brume', 'parcels', 1, 58, 48, 13, 1,
     { fr: 'Les étrennes', en: "New Year's gifts" },
-    { fr: "Le premier de l'an, à Pont-de-Brume, on s'offre des étrennes : des oranges, des mitaines, un almanach. La poste en déborde.", en: "On New Year's Day in Mistbridge, people give each other small gifts: oranges, mittens, an almanac. The post office is overflowing." }),
+    { fr: "À Pont-de-Brume, on s'offre des étrennes tout l'hiver : des oranges, des mitaines, un almanach. Le premier de l'an n'y suffirait pas. La poste en déborde.", en: "In Mistbridge, people give each other New Year's gifts all winter long: oranges, mittens, an almanac. One day would never be enough. The post office is overflowing." }),
   seasonal('hiver', 'c-couvertures', 'combe-aux-rosees', 'medicine', 1, 151, 12, 41, 2,
     { fr: 'Le sirop et les couvertures', en: 'Syrup and blankets' },
-    { fr: "La chaudière tient la Combe au chaud, mais l'hiver est long au bout de la vallée. Du sirop contre la toux, et des couvertures pour la salle commune.", en: "The boiler keeps Dewcombe warm, but winter is long at the end of the valley. Cough syrup, and blankets for the common room." }),
+    { fr: "L'hiver est long au bout de la vallée, et il s'installe tôt à la Combe. Du sirop contre la toux, et des couvertures pour la salle commune.", en: "Winter is long at the end of the valley, and it settles in early at Dewcombe. Cough syrup, and blankets for the common room." }),
 ];
 
 export const EVENTS: readonly EventCard[] = [
@@ -508,7 +508,7 @@ export const EVENTS: readonly EventCard[] = [
     text: { fr: "Le passeur de Pont-de-Brume ne passe plus. Toute la vallée voudrait voler aujourd'hui, et le pharmacien est déjà au bout du chemin.", en: "The Mistbridge ferryman has stopped running. The whole valley wants to fly today, and the pharmacist is already at the end of the lane." },
     choices: [
       { id: 'raise', label: { fr: 'Le prendre en passager (+20 F, 1 h)', en: 'Take him as a passenger (+20 F, 1 h)' }, outcome: { fr: "Le temps qu'il monte avec sa sacoche et qu'on fasse de la place : une heure. Il paie en liquide et en sirop.", en: 'By the time he climbs in with his satchel and room is made: an hour. He pays in cash and cough syrup.' }, effects: { francs: 20, waitHours: 1 } },
-      { id: 'mail', label: { fr: 'Rester au courrier', en: 'Stick to the mail' }, outcome: { fr: "Le courrier d'abord. C'est écrit sur l'enseigne.", en: "The mail comes first. It says so on the sign." }, effects: { morale: 1 } },
+      { id: 'mail', label: { fr: 'Rester au courrier', en: 'Stick to the mail' }, outcome: { fr: "Le courrier d'abord. C'est écrit sur les sacs.", en: "The mail comes first. It says so on the bags." }, effects: { morale: 1 } },
     ],
   },
   {
@@ -550,7 +550,7 @@ export const EVENTS: readonly EventCard[] = [
   {
     kind: 'event', id: 'e-lanterne-eteinte', weight: 1, region: 'archipel',
     title: { fr: 'La lanterne du ponton', en: 'The pontoon lantern' },
-    text: { fr: "Le verre de la lanterne du ponton s'est fendu. Sans elle, personne ne rentrera des îles après la tombée du jour.", en: "The pontoon lantern's glass has cracked. Without it, nobody will find their way back from the Isles after dark." },
+    text: { fr: "La lanterne qu'on accroche au ponton a le verre fendu. Sans elle, personne ne rentrera des îles après la tombée du jour.", en: "The glass has cracked on the lantern we hang from the pontoon. Without it, nobody will find their way back from the Isles after dark." },
     choices: [
       { id: 'moon', label: { fr: 'Faire changer le verre (12 F)', en: 'Have the glass replaced (12 F)' }, outcome: { fr: "Le chaudronnier de Pont-de-Brume a un verre de rechange, et une opinion sur tout.", en: 'The Mistbridge tinsmith has a spare glass, and an opinion on everything.' }, effects: { francs: -12 } },
       { id: 'wait', label: { fr: 'Le réparer soi-même (3 h)', en: 'Fix it yourselves (3 h)' }, outcome: { fr: "Trois heures, du mastic et de la patience. La lanterne tient ; les pilotes en sont fiers.", en: 'Three hours, putty and patience. The lantern holds; the pilots are proud of it.' }, effects: { waitHours: 3, morale: 1 } },
@@ -567,7 +567,7 @@ export const EVENTS: readonly EventCard[] = [
   },
   {
     kind: 'event', id: 'e-giboulees', weight: 1, season: 'printemps',
-    title: { fr: 'Les giboulées', en: 'April showers' },
+    title: { fr: 'Les giboulées', en: 'Sunshine and showers' },
     text: { fr: "Soleil, grêle, soleil, averse : le ciel change d'avis toutes les dix minutes. La manche à air ne sait plus où se mettre.", en: "Sun, hail, sun, rain: the sky changes its mind every ten minutes. The windsock doesn't know which way to point." },
     choices: [
       { id: 'wait', label: { fr: 'Attendre une éclaircie (1 h)', en: 'Wait for a clear spell (1 h)' }, outcome: { fr: "Une heure sous l'auvent du hangar, à compter les grêlons. L'éclaircie vient ; l'arc-en-ciel aussi.", en: 'An hour under the hangar awning counting hailstones. The clear spell comes; so does the rainbow.' }, effects: { waitHours: 1, morale: 1 } },
@@ -613,7 +613,7 @@ export const EVENTS: readonly EventCard[] = [
   {
     kind: 'event', id: 'e-sous-bois', weight: 2, region: 'cuivre',
     title: { fr: "L'humidité des sous-bois", en: 'Damp from the woods' },
-    text: { fr: "L'avion est rentré de la forêt couvert de rosée, et la porte du hangar ferme mal. Le moteur tousse comme un charbonnier.", en: "The plane came back from the woods dripping with dew, and the hangar door doesn't shut. Now the engine is coughing like a charcoal-burner." },
+    text: { fr: "L'humidité de la forêt est descendue jusqu'à la Croisette, et elle est passée sous la porte du hangar. Le moteur tousse comme un charbonnier.", en: "The damp of the woods has come all the way down to Crosslet, and in under the hangar door. Now the engine is coughing like a charcoal-burner." },
     choices: [
       { id: 'dry', label: { fr: 'Le sécher au poêle (12 F)', en: 'Dry it by the stove (12 F)' }, outcome: { fr: "Douze francs de bois dans le poêle. Le moteur repart, tiède et content.", en: 'Twelve francs of firewood by the stove. The engine starts again, warm and content.' }, effects: { francs: -12 } },
       { id: 'go', label: { fr: 'Partir quand même', en: 'Go anyway' }, outcome: { fr: "Il crachera, il hésitera, il prendra. Il faudra regarder les bougies de près.", en: 'It will spit, hesitate, catch. The plugs will need a close look.' }, effects: { wear: 8 } },
@@ -622,7 +622,7 @@ export const EVENTS: readonly EventCard[] = [
   {
     kind: 'event', id: 'e-poussiere-rouge', weight: 1, region: 'ocre',
     title: { fr: 'La poussière rouge', en: 'Red dust' },
-    text: { fr: "L'avion est rentré des plateaux orange jusqu'au poste de pilotage. Il y a de l'ocre dans les filtres, dans les gants, et dans le sucrier du café.", en: "The plane came back from the plateaux orange all the way into the cockpit. There's ochre in the filters, in the gloves, and in the café sugar bowl." },
+    text: { fr: "Le vent des plateaux est passé par ici : l'avion est orange jusqu'au poste de pilotage. Il y a de l'ocre dans les filtres, dans les gants, et dans le sucrier du café.", en: "The wind off the plateaux has been through here: the plane is orange all the way into the cockpit. There's ochre in the filters, in the gloves, and in the café sugar bowl." },
     choices: [
       { id: 'clean', label: { fr: 'Faire laver les filtres (14 F)', en: 'Have the filters washed (14 F)' }, outcome: { fr: "Quatorze francs de savon noir et deux seaux d'eau. L'eau de rinçage a repeint le bas de la porte.", en: 'Fourteen francs of soft soap and two buckets of water. The rinsing water has repainted the bottom of the door.' }, effects: { francs: -14 } },
       { id: 'go', label: { fr: 'Souffler dessus et partir', en: 'Blow on them and go' }, outcome: { fr: "Un nuage rouge, trois éternuements. L'avion volera ; il grincera un peu.", en: 'A red cloud, three sneezes. The plane will fly; it will grate a little.' }, effects: { wear: 9 } },
@@ -649,7 +649,7 @@ export const EVENTS: readonly EventCard[] = [
   {
     kind: 'event', id: 'e-eblouis', weight: 1, region: 'verre',
     title: { fr: 'Du soleil plein les yeux', en: 'Sun in their eyes' },
-    text: { fr: "À force de voler au-dessus du verre, tout le monde voit des taches. Quelqu'un vient de souhaiter le bonjour au pommier.", en: "After all that flying over the glass, everyone is seeing spots. Somebody has just said good morning to the apple tree." },
+    text: { fr: "Le désert a renvoyé tant de soleil que tout le monde, ici, voit des taches. Quelqu'un vient de souhaiter le bonjour à un pommier.", en: "The desert has thrown back so much sun that everyone here is seeing spots. Somebody has just said good morning to an apple tree." },
     choices: [
       { id: 'glasses', label: { fr: 'Acheter des lunettes fumées (15 F)', en: 'Buy smoked glasses (15 F)' }, outcome: { fr: "Quinze francs de verre fumé pour toute l'équipe. On y voit très bien. On a surtout l'air de contrebandiers.", en: 'Fifteen francs of smoked glass for the whole team. Everyone can see perfectly well. They do look like smugglers.' }, effects: { francs: -15 } },
       { id: 'wait', label: { fr: 'Fermer les volets (3 h)', en: 'Close the shutters (3 h)' }, outcome: { fr: "Trois heures dans le noir du hangar, à se raconter des histoires. Le pommier, lui, n'a rien répondu.", en: "Three hours in the dark of the hangar, telling stories. The apple tree never did answer." }, effects: { waitHours: 3, morale: 1 } },
@@ -667,7 +667,7 @@ export const EVENTS: readonly EventCard[] = [
   {
     kind: 'event', id: 'e-bloc', weight: 1, region: 'blanc',
     title: { fr: 'Un cadeau qui goutte', en: 'A present that drips' },
-    text: { fr: "La Glacière vous remercie avec un bloc de glace bleue, posé sur le bureau des départs. Il y a quelque chose dedans. Personne ne veut décoller avant de savoir quoi.", en: "Icebarrow has sent its thanks in the form of a block of blue ice, now sitting on the dispatch desk. There is something inside it. Nobody is willing to take off until they know what." },
+    text: { fr: "La Glacière vous envoie le bonjour : un bloc de glace bleue, posé sur le bureau des départs. Il y a quelque chose dedans. Personne ne veut décoller avant de savoir quoi.", en: "Icebarrow sends its regards: a block of blue ice, now sitting on the dispatch desk. There is something inside it. Nobody is willing to take off until they know what." },
     choices: [
       { id: 'melt', label: { fr: 'Le regarder fondre (3 h)', en: 'Watch it melt (3 h)' }, outcome: { fr: "Trois heures, sept paris, une serpillière. C'était une cuillère. Quelqu'un l'a lavée, et depuis tout le monde veut remuer son café avec.", en: "Three hours, seven bets, one mop. It was a spoon. Somebody washed it, and now everyone wants to stir their coffee with it." }, effects: { waitHours: 3, morale: 1 } },
       { id: 'hammer', label: { fr: 'Le marteau (15 F de vitre)', en: 'The hammer (15 F of windowpane)' }, outcome: { fr: "Une cuillère, trente éclats, une vitre. Quinze francs. On saura, la prochaine fois, que la glace de trois cents ans a du caractère.", en: 'One spoon, thirty splinters, one windowpane. Fifteen francs. Next time you will know that three-hundred-year-old ice has a mind of its own.' }, effects: { francs: -15 } },
@@ -700,7 +700,7 @@ export const OPPORTUNITIES: readonly OpportunityCard[] = [
   {
     kind: 'opportunity', id: 'o-pilote', weight: 2,
     title: { fr: 'Un pilote de passage', en: 'A pilot passing through' },
-    text: { fr: "Quelqu'un boit un café au comptoir, le sac à ses pieds, et regarde votre piste avec l'air de quelqu'un qui pourrait rester.", en: 'Someone is drinking a coffee at the counter, bag at their feet, looking at your strip like someone who might stay.' },
+    text: { fr: "Quelqu'un boit un café, le sac à ses pieds, et regarde votre piste avec l'air de quelqu'un qui pourrait rester.", en: 'Someone is drinking a coffee, bag at their feet, looking at your strip like someone who might stay.' },
     offer: { type: 'pilot', pilot: 'rotating' },
   },
   {

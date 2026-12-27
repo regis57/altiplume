@@ -17,8 +17,8 @@ export const ARCHIPEL: Region = {
   name: { fr: 'Archipel des Lanternes', en: 'Lantern Isles' },
   tagline: { fr: 'Le jour aux bateaux, la nuit au courrier.', en: 'The day belongs to the boats, the night to the mail.' },
   description: {
-    fr: "Six îles basses au large de la Côte, et une lanterne au bout de chaque ponton. La poste y arrive le soir ; on vise la lumière. Tout se pose sur l'eau, et presque tout se vole de nuit.",
-    en: 'Six low islands off the Shore, and a lantern at the end of every jetty. The mail comes in the evening; you aim for the light. Everything lands on water, and almost everything flies at night.',
+    fr: "Six îles basses au large de la Côte, et une lanterne au bout de chaque ponton. La poste y arrive le soir ; on vise la lumière. Tout se pose sur l'eau, et quatre îles sur six se volent de nuit.",
+    en: 'Six low islands off the Shore, and a lantern at the end of every jetty. The mail comes in the evening; you aim for the light. Everything lands on water, and four of the six islands are night flights.',
   },
   palette: { sky: '#1f2d4a', ground: '#2a3a46', accent: '#f0a848' },
   route: { requires: 's-cote', cost: 15 },

@@ -8,7 +8,7 @@
 import { formatDate, formatNumber, getLocale, placeAfter, plural, t, translatePage } from './i18n.ts';
 import { convoyState } from './convoi.ts';
 import { cedeFrees, nextCap, worksFirst, type Blocker } from './cap.ts';
-import { ablePlanes, bagsTo, bestFreeReach, carriesAlone, carriesCan, crewEstimate, crewProblem, isResting, pickPlane, pilotFree, pilotReach, planeOf } from './envoi.ts';
+import { ablePlanes, bagsTo, bestFreeReach, carriesAlone, carriesCan, crewEstimate, crewProblem, isResting, pickPlane, pilotFree, pilotReach, planeOf, WEATHER_DELAY_MIN } from './envoi.ts';
 import { foundingRefusal } from './fondation.ts';
 import { awaitedPilot, awaitedPlane, canAfford, planeOffer, secondPlaneHint, type AwaitedPilot } from './offre.ts';
 import { formatRemaining, waitsOf } from './time.ts';
@@ -187,9 +187,15 @@ export function momentOfDay(hour: number): 'aube' | 'jour' | 'crepuscule' | 'nui
   return 'nuit';
 }
 
+/** Ce que la page dit quand le serveur ne lui répond pas ce qu'elle demande (la page du compte s'en sert aussi). */
+export const failureKey = (r: ApiResult | null): string => (!r ? 'error.network' : r.status === 429 ? 'error.too_many_requests' : 'error.server_error');
+
 export async function pageAerodrome(api: Api, setMessage: SetMessage): Promise<void> {
-  const me = await api('GET', '/v1/account');
-  if (me.status !== 200) { location.replace('/connexion'); return; }
+  const me = await api('GET', '/v1/account').catch(() => null);
+  // Seule une session inconnue renvoie à la connexion. Une panne, un réseau perdu ou trop
+  // de demandes se disent : la personne est toujours connectée, et n'a qu'à recharger.
+  if (me?.status === 401) { location.replace('/connexion'); return; }
+  if (me?.status !== 200) { setMessage('jeu-message', failureKey(me)); return; }
   // La nuit du jeu suit l'heure du joueur : on dit au serveur le fuseau du navigateur,
   // une fois, et à nouveau seulement s'il change (un voyage, un autre appareil).
   try {
@@ -203,13 +209,13 @@ export async function pageAerodrome(api: Api, setMessage: SetMessage): Promise<v
   // calculé à l'affichage reviennent dans la nouvelle langue, d'un seul tenant.
   window.addEventListener('altiplume:langue', () => location.reload(), { once: true });
 
-  const worldRes = await api('GET', `/v1/world?locale=${getLocale()}`);
-  if (worldRes.status !== 200) { setMessage('jeu-message', 'error.server_error'); return; }
+  const worldRes = await api('GET', `/v1/world?locale=${getLocale()}`).catch(() => null);
+  if (worldRes?.status !== 200) { setMessage('jeu-message', failureKey(worldRes)); return; }
   const world = worldRes.body as unknown as WorldView;
 
-  const company = await api('GET', '/v1/company');
-  if (company.status === 404) { await founding(api, setMessage, world); return; }
-  if (company.status !== 200) { setMessage('jeu-message', 'error.server_error'); return; }
+  const company = await api('GET', '/v1/company').catch(() => null);
+  if (company?.status === 404) { await founding(api, setMessage, world); return; }
+  if (company?.status !== 200) { setMessage('jeu-message', failureKey(company)); return; }
   render(api, setMessage, world, company.body as unknown as CompanyView);
 }
 
@@ -680,8 +686,9 @@ function renderNews(world: WorldView, news: readonly News[]): void {
     if (n.kind === 'cards.drawn') li.textContent = `${t('news.cards')} ${n.count}`;
     else if (n.kind === 'cards.released') li.textContent = `${t('news.released')} ${n.count}`;
     else if (n.kind === 'flight.arrived') {
-      // L'accord suit le genre : « est rentré », « est rentrée » ; pour un convoi, « sont rentrés »,
-      // ou « sont rentrées » si ce sont deux pilotes femmes.
+      // La nouvelle tombe à l'atterrissage là-bas, pas au retour : « s'est posé », comme la
+      // notification. L'accord suit le genre ; un convoi « se sont posés », ou « se sont posées »
+      // si ce sont deux pilotes femmes.
       const tpl = world.pilots.find((x) => x.id === n.pilot);
       const wingTpl = n.wing ? world.pilots.find((x) => x.id === n.wing!.pilot) : undefined;
       const arrived = n.wing
@@ -930,7 +937,10 @@ function renderHand(api: Api, setMessage: SetMessage, world: WorldView, c: Compa
         .replace('{plane}', world.planes.find((p) => p.id === offer.model)?.name ?? '');
       // Un hydravion s'amarre au ponton ; les autres dorment au hangar.
       const kind = offer.type === 'plane' && world.planes.find((p) => p.id === offer.model)?.runway === 'water' ? 'seaplane' : offer.type;
-      li.append(el('p', 'aide', `${fill(t(`offer.${kind}.gives`))} ${t('offer.notFlight')}`));
+      // Le dernier pilote du pays est venu par une autre carte : celle-ci n'a plus personne à
+      // présenter. Elle le dit, au lieu d'un bouton que le serveur refuserait toujours.
+      const nobody = offer.type === 'pilot' && c.candidates.length === 0;
+      li.append(el('p', 'aide', nobody ? t('error.no_pilot_available') : `${fill(t(`offer.${kind}.gives`))} ${t('offer.notFlight')}`));
       const take = el('button', 'bouton'); take.type = 'button'; take.textContent = fill(t(`offer.${offer.type}.button`));
       // Un avion à vendre : ce qu'il faut, dit avant le clic, comme pour les routes.
       // L'argent et la place bloquent l'achat ; la piste avertit seulement.
@@ -974,7 +984,7 @@ function renderHand(api: Api, setMessage: SetMessage, world: WorldView, c: Compa
       if (offer.type === 'pilot' && c.candidates.length > 1) {
         li.append(el('p', 'aide', t('offer.pilot.choose')));
         li.append(candidateList(world, c.candidates, (b, id) => void seize(b, id)));
-      } else {
+      } else if (!nobody) {
         take.addEventListener('click', () => void seize(take));
         actions.append(take);
       }
@@ -1126,8 +1136,14 @@ function dispatchForm(api: Api, setMessage: SetMessage, world: WorldView, c: Com
     const carried = lead.capacity + (second?.capacity ?? 0);
     const short = carried < bags ? ` · ${t('card.convoyShort').replace('{a}', String(carried)).replace('{b}', String(bags))}` : '';
     const later = c.runwayClosedUntil && takeOff() === c.runwayClosedUntil ? ` · ${t('card.takesOffAt').replace('{time}', clockTime(c.runwayClosedUntil))}` : '';
-    const can = wing ? canNote(planeSelect.value, wingPlane.value) : canNote(planeSelect.value);
-    estimate.textContent = `${wing ? `${t('flight.convoy')} · ` : ''}≈ ${formatRemaining(durationMs, getLocale())} ${t('card.oneWay')} · ${money}${short}${later}${can ? `. ${can}` : ''}`;
+    // Le temps qu'il fait se tire au départ : avant, on dit ce qu'il peut ajouter.
+    const delay = WEATHER_DELAY_MIN[dest.hazard];
+    const weather = delay === undefined ? '' : ` (${t(`card.${dest.hazard}`).replace('{n}', String(delay))})`;
+    // Un départ que la caisse ne couvre pas : le serveur le refuserait. On le dit, bouton fermé.
+    const affordable = card.standing || canAfford(c.francs, -cost);
+    go.disabled = !affordable;
+    const notes = [wing ? canNote(planeSelect.value, wingPlane.value) : canNote(planeSelect.value), affordable ? '' : t('error.not_enough_francs')].filter(Boolean);
+    estimate.textContent = `${wing ? `${t('flight.convoy')} · ` : ''}≈ ${formatRemaining(durationMs, getLocale())} ${t('card.oneWay')}${weather} · ${money}${short}${later}${notes.length > 0 ? `. ${notes.join(' ')}` : ''}`;
   };
   for (const s of [planeSelect, pilotSelect, wingPlane, wingPilot]) s.addEventListener('change', update);
 
@@ -1272,18 +1288,20 @@ function animateScene(c: CompanyView): void {
     const a = day ? (h - 6) / 15 : ((h + 3) % 24) / 9; // la nuit : de 21 h à 6 h
     astre.setAttribute('transform', `translate(${Math.round(-200 + a * 260)} ${Math.round(Math.sin(a * Math.PI) * -16)})`);
   }
-  if (!flight) { sprite.classList.add('cache'); return; }
+  if (!flight) { sprite.classList.add('cache'); delete sprite.dataset['modele']; return; }
   sprite.classList.remove('cache');
+  // C'est l'avion parti qu'on voit passer : une Sterne a ses flotteurs, un Milan pas d'hélice.
+  sprite.dataset['modele'] = c.planes.find((p) => p.id === flight.plane)?.model ?? 'grive';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const place = () => {
     const now = Date.now() + clockOffset;
     const p = Math.min(1, Math.max(0, (now - flight.departedAt) / (flight.busyUntil - flight.departedAt)));
     const out = p < 0.5;
     const leg = out ? p / 0.5 : (p - 0.5) / 0.5;
-    // Le biplan fait 29 pixels de large ; au retour, on le retourne autour de son bord droit.
-    const x = out ? 40 + leg * 232 : 272 - leg * 232;
-    const y = 60 - Math.sin(leg * Math.PI) * 28;
-    sprite.setAttribute('transform', out ? `translate(${x.toFixed(1)} ${y.toFixed(1)})` : `translate(${(x + 29).toFixed(1)} ${y.toFixed(1)}) scale(-1 1)`);
+    // Chaque avion est dessiné autour de son milieu : au retour, il suffit de le retourner.
+    const x = out ? 54 + leg * 232 : 286 - leg * 232;
+    const y = 63 - Math.sin(leg * Math.PI) * 28;
+    sprite.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})${out ? '' : ' scale(-1 1)'}`);
     if (!reduced && p < 1) animation = requestAnimationFrame(place);
   };
   place();

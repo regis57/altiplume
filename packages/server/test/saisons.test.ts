@@ -159,6 +159,18 @@ describe('les saisons — les textes', () => {
     expect(fautes).toEqual([]);
   });
 
+  it("une carte de saison vient toute sa saison : elle ne nomme ni un mois, ni un seul jour", () => {
+    // Le 27 décembre 2026, « le premier matin de mai » pouvait tomber en mars, et « le premier de
+    // l'an, on s'offre des étrennes » en février.
+    const DATE: Record<keyof Text, RegExp> = {
+      fr: /(?<!\p{L})(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre|premier (matin|jour)|le premier de l'an, (à|on)|avant que la sève)(?!\p{L})/iu,
+      en: /(?<!\p{L})(january|february|march|april|(?:of|in) may|the may|june|july|august|september|october|november|december|first (morning|day)|on new year's day|before the sap)(?!\p{L})/iu,
+    };
+    const deSaison = WORLD.cards.filter((c) => c.kind !== 'opportunity' && c.season);
+    expect(deSaison).toHaveLength(12);
+    for (const c of deSaison) for (const { où, t } of textes(c)) for (const lang of ['fr', 'en'] as const) expect(t[lang], `${c.id} ${où} ${lang}`).not.toMatch(DATE[lang]);
+  });
+
   it('les exceptions sont encore là, mot pour mot', () => {
     for (const [id, phrases] of Object.entries(PERMIS)) {
       const tout = textes(findCard(id)!).flatMap(({ t }) => [t.fr, t.en]).join(' ');

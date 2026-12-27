@@ -37,7 +37,7 @@ On hérite d'un petit aérodrome en herbe, à moitié ruiné, dans un monde inve
 - Événements de saison.
 
 ### Le temps réel
-Un vol dure de 3 minutes (un saut dans la vallée) à 1 h 40 (La Veilleuse, au bout du Grand Blanc), aller simple, sans incident ni tempête ; la première conception prévoyait jusqu'à 8 heures. Le joueur est prévenu à l'arrivée s'il l'a accepté (notification PWA). **Règle absolue : l'absence n'est jamais punie.** Le courrier attend, les pilotes se reposent, rien ne pourrit, rien n'expire.
+Un vol dure de 2 minutes (Pont-de-Brume, avec l'avion le plus rapide) à 1 h 40 (La Veilleuse, au bout du Grand Blanc), aller simple, sans incident ni mauvais temps ; l'hiver allonge tout de 15 %. La première conception prévoyait jusqu'à 8 heures. Le joueur est prévenu à l'arrivée s'il l'a accepté (notification PWA). **Règle absolue : l'absence n'est jamais punie.** Le courrier attend, les pilotes se reposent, rien ne pourrit, rien n'expire.
 
 ---
 
@@ -67,7 +67,7 @@ Les noms de lieux sont en français dans la version française et ont des équiv
 Des zones à restaurer, chacune débloquant une capacité. Six existent dans le jeu (leurs niveaux et leurs prix sont dans le [Monde](Monde)) :
 - **La piste** : longueur = types d'avions utilisables.
 - **Le hangar** : nombre d'avions, qualité de l'entretien. Son troisième niveau, le grand hangar, s'appelait « Atelier » jusqu'au 26 décembre 2026 : une place de plus, un entretien moins cher et plus rapide. Son quatrième, le toit relevé (26 décembre 2026), porte le hangar à six places, une par avion de terre prévu au jeu. Un avion se **cède** aussi, pour la moitié de son prix neuf (§4.3).
-- **Le ponton** : les hydravions s'y amarrent, et partent pour la Côte et l'Archipel.
+- **Le ponton** : les hydravions s'y amarrent, et partent pour la Côte, l'Archipel, et L'Eau-Libre au Grand Blanc.
 - **La tour** : météo visible, vols de nuit.
 - **Le café** (26 décembre 2026) : recrutement des pilotes, moral, lieu des histoires. La carte « pilote de passage » (§4.2) reste ce qui fait venir quelqu'un ; le café fixe entre combien de pilotes on choisit (un, deux, puis trois). Au retour d'un vol, il rend un point de moral à qui en manque, jusqu'à 12 au comptoir et 16 dans la salle du soir : une aide pour ceux qui rentrent, jamais une corvée quotidienne. Et il ouvre les **soirées** (§4.2). Les tables du café restent une décoration.
 - **L'atelier** (26 décembre 2026) : améliorations d'avions, réparations rapides. Au deuxième niveau, on monte des moteurs et des réservoirs d'aile, et on remet un avion en état tout de suite ; au troisième, des soutes et des instruments (§4.3).

@@ -114,6 +114,20 @@ try {
   await page.waitForSelector('#aerodrome:not(.cache)');
   assert((await page.textContent('#soirees')).includes('Out of ten · Prosper and Garance'), 'la soirée en anglais');
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'rien ne déborde sur le côté');
+
+  // Le dernier pilote du pays engagé, une carte d'embauche peut rester en main : elle n'a plus
+  // personne à présenter. Elle le dit, sans bouton « Embaucher », et se laisse passer.
+  const { pilots } = await (await fetch(`${ORIGIN}/v1/world?locale=en`)).json();
+  const completer = db.prepare('INSERT INTO company_pilots (id, company_id, pilot, hired_at) SELECT ?, id, ?, 0 FROM companies WHERE NOT EXISTS (SELECT 1 FROM company_pilots WHERE pilot = ?)');
+  for (const { id } of pilots) completer.run(`tous-${id}`, id, id);
+  db.exec("DELETE FROM company_hand; INSERT INTO company_hand (company_id, card, drawn_at) SELECT id, 'o-pilote-nord', 0 FROM companies");
+  await recharger();
+  const derniere = page.locator('#main .carte', { hasText: 'Someone stamping their boots' });
+  assert((await derniere.textContent()).includes('there is nobody left to hire'), `la carte le dit (${await derniere.textContent()})`);
+  assert((await derniere.locator('button').allTextContents()).join(' / ') === 'Let it go', `un seul bouton (${(await derniere.locator('button').allTextContents()).join(' / ')})`);
+  await photo('#main', 'cafe-5-plus-personne');
+  await derniere.locator('button').click();
+  await derniere.waitFor({ state: 'detached' });
   db.close();
   process.stdout.write('e2e café : tout est passé.\n');
 } finally {
