@@ -126,7 +126,7 @@ export function localizeWorld(locale: Locale) {
     seasons: WORLD.seasons.map((x) => ({ id: x.id, name: tx(x.name), tagline: tx(x.tagline), effects: x.effects })),
     cards: WORLD.cards.map((c) => {
       const base = { kind: c.kind, id: c.id, title: tx(c.title), text: tx(c.text) };
-      if (c.kind === 'contract') return { ...base, destination: c.destination, cargo: c.cargo, bags: c.bags, reward: c.reward, softDeadlineHours: c.softDeadlineHours, bonus: c.bonus, ...(c.standing ? { standing: true } : {}), ...(c.heavy ? { heavy: true } : {}), ...(c.season ? { season: c.season } : {}) };
+      if (c.kind === 'contract') return { ...base, destination: c.destination, cargo: c.cargo, bags: c.bags, reward: c.reward, deadlineMin: c.deadlineMin, bonus: c.bonus, ...(c.urgent ? { urgent: true } : {}), ...(c.standing ? { standing: true } : {}), ...(c.heavy ? { heavy: true } : {}), ...(c.season ? { season: c.season } : {}) };
       if (c.kind === 'event') return { ...base, choices: c.choices.map((ch) => ({ id: ch.id, label: tx(ch.label), outcome: tx(ch.outcome), effects: ch.effects })) };
       // La région d'une carte d'avion ou d'embauche : elle ne vient au tirage qu'une fois cette
       // région ouverte (drawCards). Le cap la lit pour ne pas promettre un avion qui ne viendra pas.

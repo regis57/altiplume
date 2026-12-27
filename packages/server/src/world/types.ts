@@ -150,8 +150,11 @@ export interface ContractCard {
   /** Sacs à emporter. */
   readonly bags: number;
   readonly reward: number;
-  /** Délai souple en heures ; tenu → bonus. Jamais de pénalité. */
-  readonly softDeadlineHours: number;
+  /**
+   * Délai souple, en minutes, compté depuis le décollage : une carte attend en main sans rien
+   * perdre. Tenu → bonus ; dépassé → rien de plus, jamais de pénalité.
+   */
+  readonly deadlineMin: number;
   readonly bonus: number;
   /** Rareté : poids dans le tirage (1 = commun, 3 = rare). */
   readonly weight: 1 | 2 | 3;
@@ -162,6 +165,8 @@ export interface ContractCard {
    * seul. Il part en convoi, à deux avions et deux pilotes.
    */
   readonly heavy?: true;
+  /** Contrat urgent : un délai court, que l'avion choisi, le temps ou un incident peuvent faire manquer. */
+  readonly urgent?: true;
   /** Une page d'album que la livraison colle (en plus de celle de l'escale). */
   readonly stamp?: string;
   /** Une page d'album qu'il faut déjà avoir pour que la carte se tire. */

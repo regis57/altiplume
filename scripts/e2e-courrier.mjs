@@ -324,6 +324,45 @@ try {
   assert(!(await ligneFermee.locator('button', { hasText: 'Envoyer' }).isDisabled()), 'la ligne régulière part la caisse vide');
   db.prepare('UPDATE companies SET francs = ?').run(francsAvant);
 
+  // Un contrat urgent (27/12) : la carte dit le délai, le formulaire si la prime est à portée, et
+  // l'arrivée pourquoi elle manque. Le pli du préfet, vingt-cinq minutes : la Grive en met trente,
+  // le Martinet quinze.
+  const mainAvant = db.prepare('SELECT company_id, card, drawn_at FROM company_hand').all();
+  const pisteAvant = db.prepare("SELECT level FROM company_zones WHERE zone = 'runway'").get().level;
+  db.exec("DELETE FROM flights; DELETE FROM company_hand; UPDATE company_pilots SET fatigue = 0; INSERT INTO company_hand (company_id, card, drawn_at) SELECT id, 'c-urgent-combe', 0 FROM companies");
+  await page.reload();
+  await page.waitForSelector('#aerodrome:not(.cache)');
+  const prefet = page.locator('#main .carte', { hasText: 'Le pli du préfet' });
+  const urgente = (await prefet.textContent()).replace(/\s+/g, ' ');
+  assert(urgente.includes('Contrat urgent') && urgente.includes('Vingt-cinq minutes.') && urgente.includes('+63 F si livré en 25 min ou moins'), `la carte urgente dit son délai (${urgente})`);
+  const formulaire = async () => {
+    await prefet.locator('button', { hasText: 'Expédier' }).click();
+    return { avion: await prefet.locator('select[name=plane] option:checked').textContent(), dit: await prefet.locator('.expedition .aide').textContent() };
+  };
+  const seule = await formulaire();
+  assert(seule.avion.startsWith('Grive') && /≈ 30 min aller simple · trop lent pour la prime · coût/.test(seule.dit), `la Grive est trop lente, et c'est dit (${seule.dit})`);
+  // Un Martinet au hangar : le formulaire le propose, alors que la Grive vient avant lui.
+  db.exec("UPDATE company_zones SET level = 3 WHERE zone = 'runway'; INSERT INTO company_planes (id, company_id, model, wear, wear_at, acquired_at) SELECT 'martinet-essai', id, 'martinet', 0, 0, 9e12 FROM companies");
+  await page.reload();
+  await page.waitForSelector('#aerodrome:not(.cache)');
+  const deux = await formulaire();
+  assert(deux.avion.startsWith('Martinet') && /≈ 15 min aller simple · à temps pour la prime · coût/.test(deux.dit), `le Martinet est proposé, à temps (${deux.avion}, ${deux.dit})`);
+  if (shots) await page.screenshot({ path: join(shots, 'e2e-courrier-5-urgent.png'), fullPage: true });
+  // Le joueur choisit : avec la Grive, le vol part quand même, et arrive sans la prime.
+  await prefet.locator('select[name=plane]').selectOption({ label: seule.avion });
+  assert((await prefet.locator('.expedition .aide').textContent()).includes('trop lent pour la prime'), 'changer d\'avion change ce que dit le formulaire');
+  await prefet.locator('button', { hasText: 'Envoyer' }).click();
+  await page.waitForSelector('#vols .vol');
+  db.exec('UPDATE flights SET departed_at = departed_at - duration_ms - 60000, deadline_at = deadline_at - duration_ms - 60000');
+  await page.reload();
+  await page.waitForSelector('#aerodrome:not(.cache)');
+  const tard = await page.textContent('#nouvelles');
+  assert(tard.includes('à Combe-aux-Rosées') && tard.includes('trop tard pour la prime') && !tard.includes('délai tenu'), `l'arrivée dit pourquoi la prime manque (${tard})`);
+  // Le hangar, la piste et la main comme avant.
+  db.exec("DELETE FROM flights; DELETE FROM company_hand; DELETE FROM company_planes WHERE id = 'martinet-essai'");
+  db.prepare("UPDATE company_zones SET level = ? WHERE zone = 'runway'").run(pisteAvant);
+  for (const h of mainAvant) db.prepare('INSERT INTO company_hand (company_id, card, drawn_at) VALUES (?, ?, ?)').run(h.company_id, h.card, h.drawn_at);
+
   // Trop de demandes, ou une panne : la page le dit, et ne renvoie pas à la connexion quelqu'un
   // qui est connecté (27/12).
   await page.route('**/v1/account', (route) => route.fulfill({ status: 429, contentType: 'application/json', body: '{"error":"too_many_requests"}' }));

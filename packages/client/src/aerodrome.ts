@@ -8,7 +8,7 @@
 import { formatDate, formatNumber, getLocale, placeAfter, plural, t, translatePage } from './i18n.ts';
 import { convoyState } from './convoi.ts';
 import { cedeFrees, nextCap, worksFirst, type Blocker } from './cap.ts';
-import { ablePlanes, bagsTo, bestFreeReach, carriesAlone, carriesCan, crewEstimate, crewProblem, isResting, pickPlane, pilotFree, pilotReach, planeOf, WEATHER_DELAY_MIN } from './envoi.ts';
+import { ablePlanes, bagsTo, bestFreeReach, bonusOutlook, carriesAlone, carriesCan, crewEstimate, crewProblem, isResting, pickPlane, pilotFree, pilotReach, planeOf, WEATHER_DELAY_MIN } from './envoi.ts';
 import { foundingRefusal } from './fondation.ts';
 import { awaitedPilot, awaitedPlane, canAfford, planeOffer, secondPlaneHint, type AwaitedPilot } from './offre.ts';
 import { formatRemaining, waitsOf } from './time.ts';
@@ -31,7 +31,7 @@ interface WorldView {
   parts: { id: string; name: string; description: string; range?: number }[];
   seasons: { id: string; name: string; tagline: string; effects: { duration?: number; reward?: number } }[];
   // `region` : sur un avion d'occasion ou une embauche, la région qui fait venir la carte (le cap s'en sert).
-  cards: { kind: 'contract' | 'event' | 'opportunity'; id: string; title: string; text: string; region?: string; standing?: true; heavy?: true; season?: string; destination?: string; bags?: number; reward?: number; softDeadlineHours?: number; bonus?: number; choices?: { id: string; label: string; outcome: string; effects?: { francs?: number } }[]; offer?: { type: string; price?: number; cost?: number; model?: string; morale?: number; stamps?: number } }[];
+  cards: { kind: 'contract' | 'event' | 'opportunity'; id: string; title: string; text: string; region?: string; standing?: true; heavy?: true; urgent?: true; season?: string; destination?: string; bags?: number; reward?: number; deadlineMin?: number; bonus?: number; choices?: { id: string; label: string; outcome: string; effects?: { francs?: number } }[]; offer?: { type: string; price?: number; cost?: number; model?: string; morale?: number; stamps?: number } }[];
   traits: { id: string; name: string; description: string; range?: number; speed?: number; fuel?: number }[];
   pilots: { id: string; name: string; gender: 'f' | 'm'; origin: string; traits: string[]; portrait: string; greeting: string; storyTitle: string; scenes: number; age: number; wage: number }[];
   zones: { id: string; name: string; levels: { level: number; name: string; description: string; cost: number; maintenance?: number; runway?: string; planes?: number; seaplanes?: number; parts?: string[] }[] }[];
@@ -53,7 +53,7 @@ interface Flight {
 type News =
   | { kind: 'cards.drawn'; count: number }
   | { kind: 'cards.released'; count: number }
-  | { kind: 'flight.arrived'; destination: string; pilot: string; plane: string; francs: number; bonus: boolean; incident: boolean; storm?: true; wing?: { pilot: string; plane: string } }
+  | { kind: 'flight.arrived'; destination: string; pilot: string; plane: string; francs: number; bonus: boolean; late?: true; incident: boolean; storm?: true; wing?: { pilot: string; plane: string } }
   | { kind: 'stamp'; stamp: string };
 
 interface CompanyView {
@@ -703,7 +703,7 @@ function renderNews(world: WorldView, news: readonly News[]): void {
         : t(tpl?.gender === 'f' ? 'news.arrivedF' : 'news.arrived');
       const who = n.wing ? `${pilotTemplateName(world, n.pilot)} ${t('game.and')} ${pilotTemplateName(world, n.wing.pilot)}` : pilotTemplateName(world, n.pilot);
       li.textContent = `${who} ${placeAfter(arrived, destName(world, n.destination))} · +${formatNumber(n.francs)} F` +
-        (n.bonus ? ` · ${t('news.onTime')}` : '') + (n.incident ? ` · ${t('news.incident')}` : '') + (n.storm ? ` · ${t('news.storm')}` : '');
+        (n.bonus ? ` · ${t('news.onTime')}` : n.late ? ` · ${t('news.late')}` : '') + (n.incident ? ` · ${t('news.incident')}` : '') + (n.storm ? ` · ${t('news.storm')}` : '');
       li.classList.add('bonne');
     } else { li.textContent = `${t('news.stamp')} ${stampName(world, n.stamp)}`; li.classList.add('cachet-nouveau'); }
     box.append(li);
@@ -891,14 +891,14 @@ function renderHand(api: Api, setMessage: SetMessage, world: WorldView, c: Compa
     const heavyStop = card.heavy ? world.destinations.find((d) => d.id === card.destination) : undefined;
     const alone = heavyStop ? carriesAlone(world, c, card.bags ?? 1, heavyStop) : false;
     const seasonName = card.season ? world.seasons.find((x) => x.id === card.season)?.name.toLowerCase() : undefined;
-    li.append(el('p', 'carte-genre', card.standing ? t('card.standing') : card.heavy ? t(alone ? 'card.heavyAlone' : 'card.heavy') : `${t(`card.${card.kind}`)}${seasonName ? ` · ${seasonName}` : ''}`));
+    li.append(el('p', 'carte-genre', card.standing ? t('card.standing') : card.heavy ? t(alone ? 'card.heavyAlone' : 'card.heavy') : `${t(card.urgent ? 'card.urgent' : `card.${card.kind}`)}${seasonName ? ` · ${seasonName}` : ''}`));
     li.append(el('h3', undefined, card.title));
     li.append(el('p', undefined, card.text));
     const actions = el('div', 'actions');
     if (card.kind === 'contract') {
       // « 1 sac », pas « 1 sacs » ; et pas de « +0 F » : la ligne régulière n'a pas de prime.
       const bags = `${card.bags} ${t(card.bags === 1 ? 'game.bag' : 'game.bags')}`;
-      const bonus = card.bonus ? ` · +${formatNumber(card.bonus)} F ${t('card.ifWithin')} ${card.softDeadlineHours} h` : '';
+      const bonus = card.bonus ? ` · +${formatNumber(card.bonus)} F ${t('card.ifWithin').replace('{time}', formatRemaining((card.deadlineMin ?? 0) * 60_000, getLocale()))}` : '';
       const advance = card.standing ? ` · ${t('card.advanced')}` : '';
       // L'hiver, la prime de froid s'ajoute au tarif : on affiche ce qui sera payé.
       const rewardFactor = world.seasons.find((x) => x.id === c.season.id)?.effects.reward ?? 1;
@@ -1057,7 +1057,8 @@ function dispatchForm(api: Api, setMessage: SetMessage, world: WorldView, c: Com
     if ([...select.options].some((o) => o.value === keep && !o.disabled)) select.value = keep;
     // Sinon, le premier avion libre qui se pose là-bas et y porte (pas la Grive pour
     // l'eau) ; à défaut, le premier libre, et le formulaire dira pourquoi il ne part pas.
-    else select.value = pickPlane(world, c, dest, reach, exclude) ?? '';
+    // Pour un contrat urgent, d'abord un avion qui arrivera à temps.
+    else select.value = pickPlane(world, c, dest, reach, exclude, card.urgent ? { pilotId: pilotSelect.value, deadlineMin: card.deadlineMin ?? 0 } : undefined) ?? '';
   };
   const pilotOptions = (select: HTMLSelectElement, exclude?: string) => {
     const keep = select.value;
@@ -1089,7 +1090,7 @@ function dispatchForm(api: Api, setMessage: SetMessage, world: WorldView, c: Com
 
   const planeSelect = el('select'); planeSelect.name = 'plane';
   const pilotSelect = el('select'); pilotSelect.name = 'pilot';
-  planeOptions(planeSelect, reachOf('')); pilotOptions(pilotSelect);
+  pilotOptions(pilotSelect); planeOptions(planeSelect, reachOf(''));
   // Le convoi : caché tant qu'un seul avion suffit, et tant qu'aucun avion n'est choisi.
   const convoy = el('fieldset', 'convoi cache');
   const legend = el('legend', undefined, t('card.convoy'));
@@ -1150,11 +1151,13 @@ function dispatchForm(api: Api, setMessage: SetMessage, world: WorldView, c: Com
     // Le temps qu'il fait se tire au départ : avant, on dit ce qu'il peut ajouter.
     const delay = WEATHER_DELAY_MIN[dest.hazard];
     const weather = delay === undefined ? '' : ` (${t(`card.${dest.hazard}`).replace('{n}', String(delay))})`;
+    // Un contrat urgent : cet équipage arrivera-t-il à temps ? C'est tout le choix ; on le dit avant l'envoi.
+    const outlook = card.urgent ? ` · ${t(`card.bonus.${bonusOutlook(durationMs, dest.hazard, card.deadlineMin ?? 0)}`)}` : '';
     // Un départ que la caisse ne couvre pas : le serveur le refuserait. On le dit, bouton fermé.
     const affordable = card.standing || canAfford(c.francs, -cost);
     go.disabled = !affordable;
     const notes = [wing ? canNote(planeSelect.value, wingPlane.value) : canNote(planeSelect.value), affordable ? '' : t('error.not_enough_francs')].filter(Boolean);
-    estimate.textContent = `${wing ? `${t('flight.convoy')} · ` : ''}≈ ${formatRemaining(durationMs, getLocale())} ${t('card.oneWay')}${weather} · ${money}${short}${later}${notes.length > 0 ? `. ${notes.join(' ')}` : ''}`;
+    estimate.textContent = `${wing ? `${t('flight.convoy')} · ` : ''}≈ ${formatRemaining(durationMs, getLocale())} ${t('card.oneWay')}${weather}${outlook} · ${money}${short}${later}${notes.length > 0 ? `. ${notes.join(' ')}` : ''}`;
   };
   for (const s of [planeSelect, pilotSelect, wingPlane, wingPilot]) s.addEventListener('change', update);
 
