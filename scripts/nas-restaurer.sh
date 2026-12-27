@@ -55,8 +55,9 @@ JS
 # Démarre le jeu sur une copie. Elle est recopiée en mémoire : l'original reste intact, et
 # rien ne reste après. Sans réseau, aucun courriel ni aucune notification ne peut partir.
 # Au bout de dix minutes il s'arrête seul, si la tâche a été coupée net.
+# /data est donné à l'utilisateur du jeu : le Docker du NAS ne suit pas « mode=1777 ».
 essayer() { # <copie>
-  $DOCKER run -d --name altiplume-essai --network none --read-only --tmpfs /tmp --tmpfs /data:mode=1777 \
+  $DOCKER run -d --name altiplume-essai --network none --read-only --tmpfs /tmp --tmpfs /data:mode=1777,uid=1000,gid=1000 \
     -v "$DEST/$1:/copie.db:ro" -e PUBLIC_ORIGIN=https://essai.invalid -e MAIL_API_KEY=essai "$IMAGE" sh -c '
     cp /copie.db /data/altiplume.db && node --no-warnings=ExperimentalWarning -e "
       const { DatabaseSync } = require(\"node:sqlite\");
