@@ -496,6 +496,7 @@ Hors v0.1 : classement, saisons, autres régions. (La publicité, prévue ici à
 | **v0.2** | Côte de Saline + Archipel, hydravion, histoires de pilotes, décoration complète | Ouverture publique, en essai | ✅ 12 octobre 2026 (version `0.2.0`) |
 | **v0.3** | Saisons et événements, la Forêt de Cuivre, le fret lourd, l'aérodrome qui grandit | Première « année » de jeu | ✅ **17 octobre 2026** (étiquette `v0.3.0`) |
 | **v1.0** | Les sept régions, cinq avions, 20 pilotes, bande-son complète | Passage VPS si nécessaire | En cours |
+| **Après la v1.0** | Les grands travaux, un par région | Un but pour l'argent de la fin de partie | À écrire |
 
 **Où en est la v1.0** (compté le 27 décembre) : **7 régions** sur 7 ; **8 avions** sur les
 cinq demandés, l'objectif est donc dépassé ; **20 pilotes** sur 20, dix femmes et dix hommes ;
@@ -515,6 +516,13 @@ sur un compte de régions :
 2. **Une partie jouée de bout en bout sans trouver de mécanisme qui ment** : c'est le
    crible du jour 4 appliqué à la partie entière, et c'est ce que l'auteur fait depuis
    le jour 5 — le cap et la carte du Héron en sont sortis.
+
+**Après la v1.0 : les grands travaux** (décidé par l'auteur le 27 décembre 2026). Une fois
+les sept régions livrées, l'aérodrome bâti et le hangar plein, l'argent s'accumule sans
+emploi : au jour 240, la caisse du robot garde environ 150 000 F avec un passage par jour, et
+190 000 F avec deux (§4.4). Un grand chantier par région lui donnera un but. C'est du contenu
+nouveau : ce qu'on y bâtit, ce qu'il coûte et ce qu'il change restent à écrire. La v1.0 n'en
+dépend pas, et ses nombres ne bougent pas.
 
 ## 17. Risques et parades
 
