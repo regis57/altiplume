@@ -86,12 +86,25 @@ try {
   // Au moins la durée réelle du vol, qu'un incident allonge de 30 % : un décalage fixe
   // laissait parfois le vol en l'air, et le parcours échouait au hasard.
   db.exec('UPDATE flights SET departed_at = departed_at - MAX(30 * 60 * 1000, duration_ms + 60 * 1000)');
-  db.close();
   await page.reload();
   await page.waitForSelector('#aerodrome:not(.cache)');
   const news = await page.textContent('#nouvelles');
   assert(/se sont posés aux Tilleuls · \+226 F/.test(news), `nouvelle accordée et contractée (${news})`);
   assert(news.includes('Le premier convoi'), 'la page « Le premier convoi »');
+
+  // Un Martinet (un sac) acheté avant la Grive, et deux sacs à porter : le formulaire propose la
+  // Grive, qui suffit seule. Avant le 27/12, il prenait le premier avion et demandait une escorte.
+  db.exec("UPDATE company_planes SET model = 'martinet' WHERE id != 'grive-2'; UPDATE company_planes SET acquired_at = (SELECT MAX(acquired_at) + 1 FROM company_planes) WHERE id = 'grive-2'; UPDATE company_zones SET level = 2 WHERE zone = 'runway'; DELETE FROM company_hand; INSERT INTO company_hand (company_id, card, drawn_at) SELECT id, 'c-lettres-pont', 0 FROM companies");
+  db.close();
+  await page.reload();
+  await page.waitForSelector('#aerodrome:not(.cache)');
+  const lettres = page.locator('#main .carte', { hasText: '2 sacs' });
+  await lettres.locator('button', { hasText: 'Expédier' }).click();
+  const avions = await lettres.locator('.expedition select[name=plane] option').allTextContents();
+  assert(/^Martinet .* · 1 sac$/.test(avions[0]), `le Martinet est le premier de la liste (${avions})`);
+  const pris = await lettres.locator('.expedition select[name=plane] option:checked').textContent();
+  assert(/^Grive .* · 2 sacs$/.test(pris), `la Grive est proposée (${pris})`);
+  assert(await lettres.locator('.convoi').evaluate((x) => x.classList.contains('cache')), 'aucune escorte demandée');
   process.stdout.write('e2e convoi : tout est passé.\n');
 } finally {
   await browser.close();

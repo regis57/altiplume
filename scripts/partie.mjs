@@ -35,9 +35,9 @@
  * incident peuvent y ajouter, et il est rentré à l'heure dite. La prime est versée quand l'écran
  * l'avait annoncée, sauf incident sur un contrat urgent. Les cartes viennent à l'heure
  * dite, avec le pilote et l'avion que l'écran a promis pour ce tirage. L'équipage que le
- * formulaire propose peut faire le vol, dès qu'un autre le pourrait. Tant qu'une escale
- * attend, le cap dit quoi faire. Le livre de bord fait le compte de la caisse, et l'album
- * celui des cachets.
+ * formulaire propose peut faire le vol, dès qu'un autre le pourrait, et n'a pas d'escorte quand
+ * un seul avion suffit. Tant qu'une escale attend, le cap dit quoi faire. Le livre de bord fait
+ * le compte de la caisse, et l'album celui des cachets.
  *
  * Le résultat est un JSON en français, sur la sortie standard. Les jours se comptent depuis
  * 0 ; « médiane » compte tous les joueurs (`null` si plus de la moitié n'y arrive pas).
@@ -316,17 +316,21 @@ export async function jouerPartie(n, { profil, jours, graine = 'partie', debut =
       if (!memoire.has(cle)) memoire.set(cle, crewProblem(monde, c, avion.id, pilotReach(monde, c, pilote.id), ou) === null ? crewEstimate(monde, c, avion.id, pilote.id, ou) : {});
       return memoire.get(cle);
     };
-    // Là où un équipage peut partir, celui que le formulaire propose le peut aussi.
-    for (const ou of new Set(vols(estimer).map((v) => v.ou))) {
-      const pilote = pickPilot(monde, c, ou, Math.max(table.horloge.t, c.runwayClosedUntil ?? 0));
-      const avion = pilote && pickPlane(monde, c, ou, pilotReach(monde, c, pilote));
-      if (!avion || estimer({ id: avion }, { id: pilote }, ou).cost === undefined) ecart('proposition', { ou: ou.id, pilote, avion });
-    }
+    // Pour une carte qui peut partir, l'équipage que le formulaire propose peut y aller ; et il
+    // porte tout, dès qu'un équipage libre y suffit.
+    const proposer = ({ k, ou, ailier }) => {
+      const bags = k.bags, urgent = k.urgent && { deadlineMin: k.deadlineMin };
+      const pilote = pickPilot(monde, c, ou, Math.max(table.horloge.t, c.runwayClosedUntil ?? 0), { bags });
+      const avion = pilote && pickPlane(monde, c, ou, pilotReach(monde, c, pilote), { bags, urgent: urgent && { ...urgent, pilotId: pilote } });
+      const sacs = avion ? estimer({ id: avion }, { id: pilote }, ou).capacity ?? -1 : -1;
+      if (sacs < (ailier ? 0 : bags)) ecart('proposition', { carte: k.id, pilote, avion });
+    };
     for (;;) {
       const possibles = vols(estimer);
       const contrats = possibles.filter((v) => !v.k.standing && c.francs >= v.prix);
       const v = (contrats.length > 0 ? contrats : possibles.filter((x) => x.k.standing)).sort((a, b) => b.valeur - a.valeur || a.duree - b.duree)[0];
       if (!v) return;
+      proposer(v);
       const fait = await agir('POST', '/v1/company/flights', {
         corps: { card: v.k.id, plane: v.tete.avion.id, pilot: v.tete.pilote.id, ...(v.ailier ? { wingPlane: v.ailier.avion.id, wingPilot: v.ailier.pilote.id } : {}) },
         francs: v.k.standing ? 0 : -v.prix,

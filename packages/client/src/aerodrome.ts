@@ -1035,6 +1035,8 @@ function dispatchForm(api: Api, setMessage: SetMessage, world: WorldView, c: Com
   form.noValidate = true;
   /** Les sacs que cet avion porterait jusque-là, le bidon du retour déduit. */
   const bagsOf = (planeId: string) => { const m = planeOf(world, c, planeId); return m ? bagsTo(m, dest) : null; };
+  /** Les sacs à porter : tous, ou pour une escorte, ceux que l'avion de tête ne prend pas. */
+  const left = (lead?: string) => bags - (lead ? bagsOf(lead) ?? 0 : 0);
   /** Dit pourquoi un avion porte un sac de moins ici ; vide quand il n'y a pas de bidon à loger. */
   const canNote = (...planeIds: string[]) => (planeIds.some((id) => { const m = planeOf(world, c, id); return m !== undefined && carriesCan(m, dest); }) ? t('card.returnCan') : '');
   // L'heure du décollage, à l'horloge du serveur (pas celle du téléphone) : tout de suite,
@@ -1055,10 +1057,14 @@ function dispatchForm(api: Api, setMessage: SetMessage, world: WorldView, c: Com
       select.append(o);
     }
     if ([...select.options].some((o) => o.value === keep && !o.disabled)) select.value = keep;
-    // Sinon, le premier avion libre qui se pose là-bas et y porte (pas la Grive pour
-    // l'eau) ; à défaut, le premier libre, et le formulaire dira pourquoi il ne part pas.
-    // Pour un contrat urgent, d'abord un avion qui arrivera à temps.
-    else select.value = pickPlane(world, c, dest, reach, exclude, card.urgent ? { pilotId: pilotSelect.value, deadlineMin: card.deadlineMin ?? 0 } : undefined) ?? '';
+    // Sinon, le premier avion libre qui va jusque-là (pas la Grive pour l'eau) et porte tous
+    // les sacs : pas de convoi quand un seul avion suffit. À défaut, le premier libre, et le
+    // formulaire dira pourquoi il ne part pas. Pour un contrat urgent, d'abord un avion qui
+    // arrivera à temps.
+    else select.value = pickPlane(world, c, dest, reach, {
+      bags: left(exclude), exclude,
+      urgent: card.urgent ? { pilotId: pilotSelect.value, deadlineMin: card.deadlineMin ?? 0 } : undefined,
+    }) ?? '';
   };
   const pilotOptions = (select: HTMLSelectElement, exclude?: string) => {
     const keep = select.value;
@@ -1080,7 +1086,9 @@ function dispatchForm(api: Api, setMessage: SetMessage, world: WorldView, c: Com
     }
     if ([...select.options].some((o) => o.value === keep && !o.disabled)) select.value = keep;
     // Sinon, le pilote reposé avec qui on a le moins volé : chacun son tour, et les histoires s'ouvrent.
-    else select.value = pickPilot(world, c, dest, takeOff(), exclude ? { pilotId: exclude, planeId: planeSelect.value } : undefined) ?? '';
+    else select.value = pickPilot(world, c, dest, takeOff(), exclude
+      ? { bags: left(planeSelect.value), lead: { pilotId: exclude, planeId: planeSelect.value } }
+      : { bags }) ?? '';
   };
   const field = (label: string, id: string, select: HTMLSelectElement) => {
     const f = el('div', 'champ');
