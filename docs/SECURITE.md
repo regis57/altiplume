@@ -654,9 +654,13 @@ toute modification de la rotation se relit contre la page de confidentialité.
 5. **Ce que le NAS a refusé, le jour même.** Le Planificateur de tâches n'accepte pas plus de
    8 192 caractères, et le script en comptait 10 663 : la tâche n'a pas pu être créée. Rien ne
    vérifiait cette limite. Le code qui échange les bases est passé dans l'image du jeu, où il
-   est contrôlé comme le reste du serveur ; le script collé n'en compte plus que 7 234, et un
+   est contrôlé comme le reste du serveur ; le script collé tient de nouveau dans la limite, et un
    test refuse désormais tout script du NAS trop long.
-6. **Reste à constater** : une première exécution de la tâche sur le NAS.
+6. **Ce que le premier essai a montré.** Créée le même jour, la tâche s'est arrêtée au bout de
+   trois secondes, sans toucher au jeu : le Docker du NAS n'a pas suivi le réglage qui ouvre à
+   tous le dossier provisoire de l'essai, et le jeu ne pouvait pas y écrire. Ce dossier est
+   maintenant donné à l'utilisateur du jeu, et la vérification joue aussi ce cas.
+7. **Reste à constater** : un essai réussi sur le NAS.
 
 ## La supervision (15 octobre 2026)
 
