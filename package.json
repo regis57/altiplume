@@ -24,6 +24,7 @@
     "e2e": "node scripts/e2e-passkeys.mjs && node scripts/e2e-courrier.mjs && node scripts/e2e-editeur.mjs && node scripts/e2e-saline.mjs && node scripts/e2e-convoi.mjs && node scripts/e2e-cafe.mjs && node scripts/e2e-atelier.mjs && node scripts/e2e-plateaux.mjs && node scripts/e2e-desert.mjs && node scripts/e2e-blanc.mjs && node scripts/e2e-bande-son.mjs && node scripts/e2e-tiers.mjs && node scripts/e2e-mise-en-page.mjs && node scripts/e2e-accessibilite.mjs",
     "vapid": "node --no-warnings=ExperimentalWarning scripts/vapid-keys.mjs",
     "simulation": "node --no-warnings=ExperimentalWarning scripts/simulation.mjs",
+    "partie": "node --no-warnings=ExperimentalWarning scripts/partie.mjs",
     "partage": "npm run build && node scripts/partage-build.mjs"
   },
   "devDependencies": {

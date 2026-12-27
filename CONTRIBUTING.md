@@ -89,6 +89,29 @@ pas : le test ne voit que ce qui joue dans la première semaine. Une règle qui 
 tard (le prix du Pic, le grand hangar, l'atelier, l'Archipel, l'hiver) ne le fait pas casser : après
 elle, re-mesurez le § 4.5 avec l'outil sans attendre le test.
 
+## Une partie entière
+
+`scripts/partie.mjs` joue la partie jusqu'au bout, comme une personne devant sa page : il ne
+sait du jeu que ce que le serveur envoie au navigateur, il décide avec les fonctions de la
+page (« Le cap », l'offre d'avion, le formulaire d'envoi), et chaque geste est une requête que
+le serveur peut refuser.
+
+```
+npm run partie -- --profil un-passage
+npm run partie -- --profil soir --joueurs 1 --album
+```
+
+La première commande rejoue le tableau du § 4.4 de la Conception (douze joueurs, jusqu'à la
+dernière escale : 50 secondes, mesuré le 27 décembre 2026 sur quatre cœurs, deux mesures à la
+fois) ; la seconde va jusqu'à l'album complet. Ses durées sont **un plancher** : le robot ne se
+trompe pas. `controle.ecarts` compte les endroits où le serveur n'a pas fait ce que l'écran
+annonçait ; il doit rester à zéro, et l'outil sort en erreur sinon.
+
+`scripts/partie.test.mjs` joue une partie entière avec les autres tests. S'il échoue sur un
+écart, l'écran et le serveur ne disent plus la même chose : corrigez celui des deux qui a tort.
+S'il échoue sur une durée, la partie s'est allongée : cela se décide avec l'auteur, et le
+tableau du § 4.4 se re-mesure dans la même pull request.
+
 ## Licences des dépendances
 
 Seules MIT, BSD-2/3, Apache-2.0, ISC, 0BSD, CC0 et OFL sont acceptées. Une dépendance
