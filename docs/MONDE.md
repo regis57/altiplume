@@ -672,7 +672,7 @@ lointaine en vaut deux ou trois (chaque région le précise plus haut). Les cach
 dépensent qu'à ouvrir une route, et une route demande deux choses : son prix en
 cachets, et la page « toute la région » de la précédente. Une route fermée dit les
 deux, chacune avec son état, et nomme les escales qui restent à livrer. Dans l'album,
-chaque page porte sa valeur en coin (+1, +2, +3), et l'album affiche la somme : « 10
+chaque page porte sa valeur sur son bord (+1, +2, +3), et l'album affiche la somme : « 10
 pages sur 67 · 13 cachets gagnés ».
 
 ## Ce qui viendra (prévu, pas encore écrit)

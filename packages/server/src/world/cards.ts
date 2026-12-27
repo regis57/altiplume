@@ -351,7 +351,7 @@ export const CONTRACTS: readonly ContractCard[] = [
     { fr: 'Le cœur du four', en: 'The heart of the furnace' },
     { fr: "Le plus vieux four de la Soufflerie s'est fendu un jeudi, sans prévenir. Cinq sacs de briques à feu, et le bidon du retour en plus : un Héron n'y suffit pas seul, à moins d'être passé par l'atelier. En attendant, les souffleurs se partagent les cinq autres, et la politesse en souffre.", en: "The oldest furnace at Kilnsand cracked on a Thursday, without warning. Five bags of firebricks, and the can for the way home on top: a Heron can't do it alone, unless it's been through the workshop. Meanwhile the blowers are sharing the other five, and manners are suffering." }),
   heavy('c-cloche', 'sainte-lueur', 'fragile', 6, 1750, 96, 200, 3,
-    { fr: 'La cloche de Sainte-Lueur', en: 'The Glimmerkirk bell' },
+    { fr: 'La cloche de Sainte-Lueur', en: "Glimmerkirk's bell" },
     { fr: "Elle est coulée. Frère Anselme l'a fait sonner une fois dans le verger, une seule, pour savoir. Six sacs de bronze sous une bâche, et une chapelle sur l'eau qui n'a jamais eu de cloche. Il faut deux hydravions, et les enfants le savent déjà.", en: "It is cast. Brother Anselm rang it once in the orchard, just once, to be sure. Six bags of bronze under a tarpaulin, and a chapel on the water that has never had a bell. It takes two seaplanes, and the children already know." },
     { stamp: 's-cloche', requires: 's-fonderie' }),
   heavy('c-poele', 'haute-bergerie', 'parcels', 2, 700, 72, 95, 2,

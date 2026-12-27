@@ -822,30 +822,35 @@ input[aria-invalid='true'] { border-color: var(--erreur); }
 .portrait { font-style: italic; color: var(--encre-douce); }
 
 /* L'album : des timbres, pas des fiches. Petits, tous de la même taille, en grille
-   serrée sur toute la largeur — quarante-six pages tiennent dans un écran de PC.
-   Le nom et la légende tiennent chacun sur deux lignes ; la légende entière reste
-   lue par les lecteurs d'écran, et s'affiche au survol. */
-.album { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); gap: 0.45rem; }
+   serrée sur toute la largeur. Le nom tient toujours entier, sur deux lignes au plus :
+   aucun mot n'est cassé, et la largeur d'une case est celle du plus long, « Charbonnières ».
+   La légende est coupée à deux lignes ; entière, elle reste lue par les lecteurs d'écran
+   et s'affiche au survol. */
+.album { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); gap: 0.45rem 0.35rem; }
+@media (max-width: 30rem) { .album { margin-inline: -0.6rem; } }
 .album .page {
-  display: flex; flex-direction: column; gap: 0.15rem; padding: 0.45rem 0.5rem; width: 100%; max-width: none; height: 4.6rem; overflow: hidden;
+  display: flex; flex-direction: column; gap: 0.15rem; padding: 0.35rem 0.4rem; width: 100%; max-width: none; height: 5rem;
   border: 1.5px dashed var(--brume-fonce); border-radius: var(--rayon); color: var(--encre-douce); font-size: 0.78rem; line-height: 1.25;
 }
 .album .page strong, .album .page .aide {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;
 }
 .album .page .aide { font-size: inherit; margin-top: auto; }
-/* La valeur de la page, en coin : +1, ou +2 / +3 en gras pour une escale lointaine. */
+/* La valeur de la page, à cheval sur le bord : +1, ou +2 / +3 en gras pour une escale
+   lointaine. Posée là, elle laisse au nom toute la largeur du timbre. */
 .album .page { position: relative; }
-.album .page .valeur { position: absolute; top: 0.3rem; right: 0.4rem; font-size: 0.72rem; color: var(--encre-douce); }
+.album .page .valeur { position: absolute; top: -0.5rem; right: 0.35rem; padding: 0 0.25rem; border-radius: var(--rayon); background: var(--papier); font-size: 0.72rem; line-height: 1.2; color: var(--encre-douce); }
 .album .page .valeur.forte { font-weight: 700; color: var(--cachet-encre); }
-.album .page strong { padding-right: 1.3rem; }
 .album .page.gagnee { border: 1.5px solid var(--cachet); color: var(--encre); background: color-mix(in srgb, var(--cachet) 8%, transparent); transform: rotate(-1.5deg); }
 .album .page.gagnee:nth-child(3n) { transform: rotate(1deg); }
-.album .page.gagnee strong { color: var(--cachet-encre); font-family: var(--police-titre); font-size: 0.82rem; }
+.album .page.gagnee strong { color: var(--cachet-encre); font-family: var(--police-titre); font-size: 0.72rem; }
 /* Le compte des pages : une petite pastille couleur cachet, qui se lit aussi bien à la suite du titre qu'à la ligne. */
 .album-compte { display: inline-block; vertical-align: middle; margin-left: 0.3rem; padding: 0.1rem 0.55rem; border: 1px solid var(--cachet); border-radius: 999px; font-family: var(--police-texte); font-size: 0.85rem; font-weight: 400; color: var(--cachet-encre); white-space: nowrap; }
 .album-compte:empty { display: none; }
-@media (min-width: 40rem) { .album { grid-template-columns: repeat(auto-fill, minmax(7.2rem, 1fr)); } }
+@media (min-width: 40rem) { .album { grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); } .album .page.gagnee strong { font-size: 0.78rem; } }
+/* Sur un écran de PC, l'album déborde des colonnes : dix timbres par rangée, et ses pages
+   tiennent dans un écran, jusqu'à quatre-vingts. */
+@media (min-width: 80rem) { .bloc-album { margin-inline: -6rem; } }
 
 /* Le carnet d'histoires. */
 .histoire { max-width: min(100% - 2rem, 34rem); border: 0; border-radius: var(--rayon); padding: 1.4rem; background: var(--papier); color: var(--encre); }
