@@ -660,7 +660,11 @@ toute modification de la rotation se relit contre la page de confidentialité.
    trois secondes, sans toucher au jeu : le Docker du NAS n'a pas suivi le réglage qui ouvre à
    tous le dossier provisoire de l'essai, et le jeu ne pouvait pas y écrire. Ce dossier est
    maintenant donné à l'utilisateur du jeu, et la vérification joue aussi ce cas.
-7. **Reste à constater** : un essai réussi sur le NAS.
+7. **Constaté le 27 décembre 2026, à 14 h 29** : avec ce réglage, l'essai réussit sur le NAS, en
+   dix secondes. Le jeu a démarré sur la copie de la nuit ; joueurs, compagnies et dernier
+   départ y sont les mêmes que dans le jeu en service, qui n'a pas été touché.
+8. **Reste à constater** : un vrai remplacement de la base sur le NAS. Il n'est joué que par la
+   vérification, avec chaque image, avant sa publication.
 
 ## La supervision (15 octobre 2026)
 

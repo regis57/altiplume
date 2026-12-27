@@ -449,7 +449,9 @@ ensuite ce dossier : rien d'autre ne le ferait, et une copie ne doit pas rester 
 | 14 octobre 2026 | Lecture de la fenêtre de la tâche : dossiers copiés, rotation | Seul `sauvegardes` est coché ; rotation « versions les plus anciennes », 3 versions |
 | 20 octobre 2026 | Liste des versions de la tâche, et relecture de la rotation | 4 versions (17 au 20 octobre) ; rotation toujours « versions les plus anciennes », 3 versions |
 | 31 octobre 2026 | Liste des versions de la tâche | 4 versions (28 au 31 octobre), toutes réussies ; décision : on garde ainsi, promesse portée à 7 jours |
-| 27 décembre 2026 | Les deux scripts, avec l'image du jeu, sur un Docker hors du NAS : essai, tâche lancée deux fois, copie abîmée, jeu qui ne repart pas, copie remise en place, retour en arrière, base du jeu abîmée, NAS neuf | Réussi ; **reste à constater** sur le NAS |
+| 27 décembre 2026 | Les deux scripts, avec l'image du jeu, sur un Docker hors du NAS : essai, tâche lancée deux fois, copie abîmée, jeu qui ne repart pas, copie remise en place, retour en arrière, base du jeu abîmée, NAS neuf | Réussi |
+| 27 décembre 2026 | La tâche `Altiplume - restaurer` sur le NAS, telle quelle, à 13 h 28 | Arrêtée sans toucher au jeu : le dossier provisoire de l'essai n'était pas accessible au jeu. Corrigé le jour même |
+| 27 décembre 2026 | La même tâche, script corrigé, à 14 h 29, sur la copie de 3 h | Réussi en 10 secondes : même contenu que le jeu en service. Le vrai remplacement **reste à constater** sur le NAS |
 
 ## En cas de problème
 
