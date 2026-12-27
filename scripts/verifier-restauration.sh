@@ -115,6 +115,11 @@ dit "copie abîmée"; dit "Rien n'a été changé"
 egal "le jeu n'a pas bougé" "$maintenant" "$(jeu 'etat()')"
 $racine rm "$copies/altiplume-20200101-0000.db"
 
+echo "== Un jeu trop ancien pour la tâche est refusé avant d'être arrêté"
+if remplacer derniere "$(jour)" -e "s#^REMPLACEMENT=.*#REMPLACEMENT=absent.ts#"; then rate "un jeu trop ancien a été accepté"; fi
+dit "Lancer d'abord « Altiplume - redéployer »"
+egal "le jeu n'a pas bougé" "$maintenant" "$(jeu 'etat()')"
+
 echo "== Si le jeu ne répond pas sur la copie, la base d'avant revient"
 printf '#!/bin/sh\ncase "$*" in "exec altiplume-api wget"*) exit 1 ;; esac\nexec %s "$@"\n' "$(command -v docker)" > "$travail/docker-en-panne"
 chmod +x "$travail/docker-en-panne"

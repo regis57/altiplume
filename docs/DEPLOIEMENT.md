@@ -350,6 +350,9 @@ répond, puis efface tout. Le jeu des joueurs n'est pas touché.
 
 #### La tâche (à créer une fois)
 
+D'abord, exécuter une fois `Altiplume - redéployer` : le code qui échange les bases est dans
+l'image du jeu depuis le 27 décembre 2026, et la tâche refuse un jeu plus ancien. Ensuite :
+
 **Planificateur de tâches → Créer → Tâche planifiée → Script défini par l'utilisateur**.
 
 - *Général* : nom `Altiplume - restaurer`, utilisateur **root**, **Activé décoché** : on la
@@ -374,7 +377,8 @@ dernière avec le jeu, et se termine ainsi :
 arrêté de façon inattendue : c'est la tâche qui l'a arrêté, il n'y a rien à faire.
 
 Comme pour la sauvegarde, le script collé dans la tâche ne change pas tout seul : le
-recoller si `scripts/nas-restaurer.sh` change.
+recoller si `scripts/nas-restaurer.sh` change. DSM refuse un script de plus de 8 192
+caractères ; un test du dépôt arrête à 8 000 octets tout script à coller dans le NAS.
 
 #### Remettre une copie en place
 

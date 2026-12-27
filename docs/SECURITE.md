@@ -651,7 +651,12 @@ toute modification de la rotation se relit contre la page de confidentialité.
    retour à la base d'avant si le jeu ne repart pas, copie remise en place, retour en arrière,
    base du jeu abîmée, NAS neuf. Dix-neuf défauts introduits exprès dans le script ont tous été
    vus. Une image qui ne sait pas remettre sa propre sauvegarde en place n'est pas publiée.
-5. **Reste à constater** : une première exécution de la tâche sur le NAS.
+5. **Ce que le NAS a refusé, le jour même.** Le Planificateur de tâches n'accepte pas plus de
+   8 192 caractères, et le script en comptait 10 663 : la tâche n'a pas pu être créée. Rien ne
+   vérifiait cette limite. Le code qui échange les bases est passé dans l'image du jeu, où il
+   est contrôlé comme le reste du serveur ; le script collé n'en compte plus que 7 234, et un
+   test refuse désormais tout script du NAS trop long.
+6. **Reste à constater** : une première exécution de la tâche sur le NAS.
 
 ## La supervision (15 octobre 2026)
 
