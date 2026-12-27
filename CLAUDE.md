@@ -57,8 +57,7 @@ et aucun autre document du dépôt ne le fait.
 - Attendus de l'auteur, à ne pas devancer : DMARC en `reject` (plus tard), supervision
   au strict minimum (UptimeRobot ; l'alarme de sauvegarde est écartée, voir le
   manifeste), accessibilité **mesurée avec des personnes concernées** (plus tard, pas
-  seulement avec des outils), passage à Ubuntu 26 après le 19 octobre 2026 dans une
-  PR dédiée.
+  seulement avec des outils).
 
 ## Le dépôt et les PR
 
