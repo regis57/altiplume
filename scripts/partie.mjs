@@ -34,7 +34,8 @@
  * était annoncé. Un vol ne dure ni moins que l'estimation, ni plus que ce que le temps et un
  * incident peuvent y ajouter, et il est rentré à l'heure dite. La prime est versée quand l'écran
  * l'avait annoncée, sauf incident sur un contrat urgent. Les cartes viennent à l'heure
- * dite, avec le pilote et l'avion que l'écran a promis pour ce tirage. Tant qu'une escale
+ * dite, avec le pilote et l'avion que l'écran a promis pour ce tirage. L'équipage que le
+ * formulaire propose peut faire le vol, dès qu'un autre le pourrait. Tant qu'une escale
  * attend, le cap dit quoi faire. Le livre de bord fait le compte de la caisse, et l'album
  * celui des cachets.
  *
@@ -51,7 +52,7 @@ import { createSession } from '../packages/server/src/db/repos/sessions.ts';
 import { ConsoleMailer } from '../packages/server/src/mail/mailer.ts';
 import { localizeWorld } from '../packages/server/src/world/index.ts';
 import { nextCap } from '../packages/client/src/cap.ts';
-import { bonusOutlook, crewEstimate, crewProblem, pilotFree, pilotReach, WEATHER_DELAY_MIN } from '../packages/client/src/envoi.ts';
+import { bonusOutlook, crewEstimate, crewProblem, pickPilot, pickPlane, pilotFree, pilotReach, WEATHER_DELAY_MIN } from '../packages/client/src/envoi.ts';
 import { awaitedPilot, canAfford, HAND_SIZE, planeOffer, secondPlaneHint } from '../packages/client/src/offre.ts';
 import { nextDrawAt } from '../packages/client/src/time.ts';
 import { deriveSeed, makeRng } from '../packages/server/src/sim/rng.ts';
@@ -315,6 +316,12 @@ export async function jouerPartie(n, { profil, jours, graine = 'partie', debut =
       if (!memoire.has(cle)) memoire.set(cle, crewProblem(monde, c, avion.id, pilotReach(monde, c, pilote.id), ou) === null ? crewEstimate(monde, c, avion.id, pilote.id, ou) : {});
       return memoire.get(cle);
     };
+    // Là où un équipage peut partir, celui que le formulaire propose le peut aussi.
+    for (const ou of new Set(vols(estimer).map((v) => v.ou))) {
+      const pilote = pickPilot(monde, c, ou, Math.max(table.horloge.t, c.runwayClosedUntil ?? 0));
+      const avion = pilote && pickPlane(monde, c, ou, pilotReach(monde, c, pilote));
+      if (!avion || estimer({ id: avion }, { id: pilote }, ou).cost === undefined) ecart('proposition', { ou: ou.id, pilote, avion });
+    }
     for (;;) {
       const possibles = vols(estimer);
       const contrats = possibles.filter((v) => !v.k.standing && c.francs >= v.prix);

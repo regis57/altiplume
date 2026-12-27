@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ablePlanes, bagsTo, bonusOutlook, carriesAlone, carriesCan, crewEstimate, crewProblem, isResting, pickPlane, planeOf, type EnvoiCompany, type EnvoiWorld } from '../src/envoi.ts';
+import { ablePlanes, bagsTo, bonusOutlook, carriesAlone, carriesCan, crewEstimate, crewProblem, isResting, pickPilot, pickPlane, pilotReach, planeOf, type EnvoiCompany, type EnvoiWorld } from '../src/envoi.ts';
 import { convoyState } from '../src/convoi.ts';
 
 /** Le vrai monde (copie vérifiée par `packages/server/test/world.test.ts`). */
@@ -8,7 +8,7 @@ const world = JSON.parse(readFileSync(new URL('./monde-du-cap.json', import.meta
 const stop = (id: string) => world.destinations.find((d) => d.id === id)!;
 
 const plane = (id: string, model: string, busyUntil: number | null = null) => ({ id, model, busyUntil });
-const pilot = (id: string, tpl: string, restedAt: number | null = null) => ({ id, pilot: tpl, busyUntil: null, restedAt });
+const pilot = (id: string, tpl: string, restedAt: number | null = null, affinity = 0) => ({ id, pilot: tpl, affinity, busyUntil: null, restedAt });
 
 describe("l'estimation avant l'envoi dit ce que le serveur fera", () => {
   // Le scénario de la revue : l'atelier (entretien ÷ 1,5), la grande piste, un Héron.
@@ -152,5 +152,42 @@ describe('un contrat urgent (27 décembre 2026)', () => {
     expect(propose('combe-aux-rosees', 25, [plane('g', 'grive'), plane('p', 'pic')])).toBe('g');
     // Un contrat ordinaire ne regarde pas la montre.
     expect(pickPlane(world, c, stop('combe-aux-rosees'), 1)).toBe('g');
+  });
+});
+
+describe('le pilote proposé (27 décembre 2026)', () => {
+  const base: EnvoiCompany = { planes: [plane('g', 'grive')], pilots: [], zones: { runway: 3 }, season: { id: 'automne' } };
+  const propose = (pilots: EnvoiCompany['pilots'], id = 'combe-aux-rosees', { planes = base.planes, at = 1_000, lead = undefined as { pilotId: string; planeId: string } | undefined } = {}) => pickPilot(world, { ...base, planes, pilots }, stop(id), at, lead);
+
+  it('est celui avec qui on a le moins volé, et le premier engagé à égalité', () => {
+    expect(propose([pilot('a', 'prosper', null, 40), pilot('b', 'ilias', null, 3), pilot('c', 'garance', null, 3)])).toBe('b');
+    expect(propose([pilot('a', 'prosper'), pilot('b', 'ilias')])).toBe('a');
+  });
+
+  it("n'est ni en vol, ni fatigué à l'heure du décollage", () => {
+    const enVol = { ...pilot('b', 'ilias', null, 0), busyUntil: 5_000 };
+    expect(propose([pilot('a', 'prosper', null, 40), enVol, pilot('c', 'garance', 1_001, 1)])).toBe('a');
+    // Reposé à l'instant même où la piste rouvre : il est de nouveau proposé.
+    expect(propose([pilot('a', 'prosper', null, 40), enVol, pilot('c', 'garance', 1_000, 1)])).toBe('c');
+    expect(propose([enVol])).toBeNull();
+  });
+
+  it("peut faire ce vol : là où seule « Longues routes » mène la Grive, c'est Hedda, même si on vole surtout avec elle", () => {
+    const pilots = [pilot('a', 'prosper', null, 0), pilot('b', 'hedda', null, 40)];
+    expect(pilotReach(world, { ...base, pilots }, 'b')).toBe(1.2);
+    expect(propose(pilots, 'marais-blanc')).toBe('b');
+    expect(propose(pilots, 'combe-aux-rosees')).toBe('a');
+    // Le Martinet y va avec n'importe qui : on revient au moins connu.
+    expect(propose(pilots, 'marais-blanc', { planes: [plane('g', 'grive'), plane('m', 'martinet')] })).toBe('a');
+    // Personne ne peut y aller : le moins connu, et le formulaire dira pourquoi il ne part pas.
+    expect(propose([pilot('a', 'prosper', null, 5), pilot('c', 'garance', null, 2)], 'ile-sainte-ambre')).toBe('c');
+  });
+
+  it("pour l'escorte, ce n'est ni le pilote de tête, ni un pilote que seul l'avion de tête mènerait là-bas", () => {
+    const pilots = [pilot('a', 'prosper', null, 0), pilot('b', 'hedda', null, 40), pilot('c', 'garance', null, 3)];
+    const planes = [plane('g', 'grive'), plane('m', 'martinet')];
+    expect(propose(pilots, 'combe-aux-rosees', { planes, lead: { pilotId: 'a', planeId: 'g' } })).toBe('c');
+    // Le Martinet est en tête : il reste la Grive, que seule Hedda mène au Marais-Blanc.
+    expect(propose(pilots, 'marais-blanc', { planes, lead: { pilotId: 'a', planeId: 'm' } })).toBe('b');
   });
 });
