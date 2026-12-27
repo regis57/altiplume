@@ -505,6 +505,16 @@ export function drawCards(
 }
 
 /**
+ * Les cartes que le tirage laisse de côté, en plus de celles de la main : une carte en vol, et
+ * une carte qui raconte un jour unique (`once`), une fois livrée.
+ */
+export function offDeck(db: Database, companyId: string): string[] {
+  const flown = db.prepare('SELECT DISTINCT card, settled_at IS NULL AS aloft FROM flights WHERE company_id = ?').all(companyId) as { card: string; aloft: number }[];
+  const over = (id: string) => { const c = findCard(id); return c?.kind === 'contract' && c.once === true; };
+  return flown.filter((f) => f.aloft === 1 || over(f.card)).map((f) => f.card);
+}
+
+/**
  * Rattrape tout ce qui s'est passé depuis la dernière lecture : le tirage du jour,
  * les vols arrivés. Rend les nouvelles, à afficher une fois.
  */
@@ -606,7 +616,7 @@ export function settle(db: Database, company: Company, playerId: string, now: nu
       if (stuck.length > 0) news.push({ kind: 'cards.released', count: stuck.length });
       const luck = companyLuck(db, company.id);
       const regions = unlockedRegions(db, company.id);
-      const inFlight = (db.prepare('SELECT card FROM flights WHERE company_id = ? AND settled_at IS NULL').all(company.id) as { card: string }[]).map((r) => r.card);
+      const off = offDeck(db, company.id);
       const album = (db.prepare('SELECT stamp FROM company_stamps WHERE company_id = ?').all(company.id) as { stamp: string }[]).map((r) => r.stamp);
       const first = row.last_draw_day < 0 ? today : Math.max(row.last_draw_day + 1, today - 1);
       let added = 0;
@@ -615,7 +625,7 @@ export function settle(db: Database, company: Company, playerId: string, now: nu
         // La main a changé au passage précédent : la place et les exclusions se recalculent.
         const hand = listHand(db, company.id);
         room = HAND_SIZE - hand.length;
-        const drawn = drawCards(makeRng(deriveSeed(playerId, d, 'cards')), [...hand.map((h) => h.card), ...inFlight], luck, DAILY_DRAW, regions, album, seasonOf(now).season, fleet);
+        const drawn = drawCards(makeRng(deriveSeed(playerId, d, 'cards')), [...hand.map((h) => h.card), ...off], luck, DAILY_DRAW, regions, album, seasonOf(now).season, fleet);
         for (const card of drawn.slice(0, room)) {
           db.prepare('INSERT OR IGNORE INTO company_hand (company_id, card, drawn_at) VALUES (?, ?, ?)').run(company.id, card, now);
           added += 1;

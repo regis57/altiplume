@@ -69,7 +69,7 @@ import { openDatabase } from '../packages/server/src/db/database.ts';
 import { foundCompany, findCompanyByPlayer, awardStamp } from '../packages/server/src/db/repos/companies.ts';
 import {
   settle, planDispatch, dispatch, playCard, discardCard, pendingEvent, listHand, upgradeZone, openRegion,
-  companyFleet, companyLuck, unlockedRegions, canCarry, drawCards, HAND_SIZE, DAILY_DRAW,
+  companyFleet, companyLuck, unlockedRegions, canCarry, drawCards, offDeck, HAND_SIZE, DAILY_DRAW,
 } from '../packages/server/src/game/sim.ts';
 import { WORLD, cardRegion, findCard, regionDestinations, findDestination, findPlane } from '../packages/server/src/world/index.ts';
 import { makeRng, deriveSeed } from '../packages/server/src/sim/rng.ts';
@@ -242,14 +242,14 @@ function playOne(n, o) {
     if (lastDay >= today) return;
     const fleet = companyFleet(db, id);
     let hand = before.filter((c) => { const k = findCard(c); return !(k?.kind === 'contract' && !canCarry(k, fleet)); });
-    const inFlight = db.prepare('SELECT card FROM flights WHERE company_id = ? AND settled_at IS NULL').all(id).map((x) => x.card);
+    const off = offDeck(db, id);
     const album = db.prepare('SELECT stamp FROM company_stamps WHERE company_id = ?').all(id).map((x) => x.stamp);
     const luck = companyLuck(db, id), regions = unlockedRegions(db, id), season = seasonOf(now).season;
     const first = lastDay < 0 ? today : Math.max(lastDay + 1, today - 1);
     const kept = [];
     for (let d = first; d <= today; d += 1) {
       const room = Math.max(0, HAND_SIZE - hand.length);
-      const drawn = drawCards(makeRng(deriveSeed(playerId, d, 'cards')), [...hand, ...inFlight], luck, DAILY_DRAW, regions, album, season, fleet);
+      const drawn = drawCards(makeRng(deriveSeed(playerId, d, 'cards')), [...hand, ...off], luck, DAILY_DRAW, regions, album, season, fleet);
       for (const c of drawn.slice(room)) {
         r.lostToFullHand += 1;
         if (findCard(c)?.offer?.type === 'pilot') r.lostPilotCards += 1;

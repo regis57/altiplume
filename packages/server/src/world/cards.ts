@@ -37,7 +37,20 @@ export const REGULAR_LINE: ContractCard = {
   standing: true,
 };
 
-export const CONTRACTS: readonly ContractCard[] = [
+/**
+ * Ces cartes racontent un jour qui n'arrive qu'une fois : livrées, elles ne reviennent plus. Une
+ * chapelle « qui n'a jamais eu de cloche » en recevait jusqu'à trois. Les autres parlent de ce
+ * qui recommence : du courrier, des denrées, une pièce qui casse, une noce. Chaque escale garde
+ * au moins une de celles-là.
+ */
+const ONCE: ReadonlySet<string> = new Set([
+  'c-pressoir', 'c-chaudiere', 'c-bronze', 'c-cloche',
+  'c-ocre-volets', 'c-registre', 'c-axe-moulin', 'c-miroir', 'c-poele',
+  'c-corde-puits', 'c-lunettes', 'c-trois-mots', 'c-acacias', 'c-lentille-des-sables', 'c-four',
+  'c-laine-rouge', 'c-moufle-gauche', 'c-beau-fixe', 'c-trois-ans', 'c-piano',
+]);
+
+export const CONTRACTS: readonly ContractCard[] = ([
   REGULAR_LINE,
   // Pont-de-Brume — le pain quotidien
   contract('c-journal', 'pont-de-brume', 'newspapers', 1, 41, 4, 10, 1,
@@ -432,7 +445,7 @@ export const CONTRACTS: readonly ContractCard[] = [
   seasonal('hiver', 'c-couvertures', 'combe-aux-rosees', 'medicine', 1, 151, 12, 41, 2,
     { fr: 'Le sirop et les couvertures', en: 'Syrup and blankets' },
     { fr: "L'hiver est long au bout de la vallée, et il s'installe tôt à la Combe. Du sirop contre la toux, et des couvertures pour la salle commune.", en: "Winter is long at the end of the valley, and it settles in early at Dewcombe. Cough syrup, and blankets for the common room." }),
-];
+] satisfies ContractCard[]).map((c) => (ONCE.has(c.id) ? { ...c, once: true } : c));
 
 export const EVENTS: readonly EventCard[] = [
   // Tous les imprévus se passent ici, à l'aérodrome de la Croisette, avant un départ :

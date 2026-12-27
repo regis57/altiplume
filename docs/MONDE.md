@@ -584,6 +584,17 @@ multipliés par 1,25 et arrondis au franc ; le journal du matin passe de 33 F + 
 41 F + 10. Le tirage, lui, n'avait pas changé ce jour-là : c'est chaque carte qui vaut plus. La ligne régulière reste à 25 F sans bonus. Un vol
 déjà parti garde le tarif de son départ.
 
+**Un jour unique ne revient pas** (règle du 27/12). Vingt contrats racontent quelque chose qui
+n'arrive qu'une fois : livrés, ils ne se tirent plus (`once`, dans
+`packages/server/src/world/cards.ts`). Tant qu'on ne les a pas livrés, on peut les laisser
+passer, ils repassent. Dans la vallée, le pressoir et la chaudière ; dans la forêt, le bronze ;
+dans l'Archipel, la cloche ; sur les Plateaux, l'échange des ocres, la chambre de l'auberge,
+l'axe du septième moulin, le miroir de la coupole, le poêle ; dans le Désert, la corde du puits,
+les lunettes du doyen, les trois mots sur du verre, le bosquet d'acacias, la lentille de
+rechange, le cœur du four ; dans le Grand Blanc, la laine rouge, la moufle gauche, le baromètre,
+la lettre de trois ans, le piano. Les autres parlent de ce qui recommence : du courrier, des
+denrées, une pièce qui casse, une noce. Chaque escale en garde au moins une toute l'année.
+
 La liste ci-dessous est celle de la vallée, hors fret lourd et saisons, qui ont leurs
 sections.
 
@@ -786,7 +797,8 @@ au pied du pommier.
   contrats gardent ensemble le même poids, donc ni plus ni moins d'imprévus. Sans
   cette règle, la dernière escale d'une région ne dépendait que de la chance. Depuis le
   27 décembre 2026, elle vaut aussi pour les deux cargaisons qui ont leur propre page, le
-  bronze et la cloche, tant que cette page n'est pas collée.
+  bronze et la cloche, tant que cette page n'est pas collée. Et vingt contrats, qui racontent
+  un jour unique, ne reviennent plus une fois livrés.
 
 ## L'album de cachets
 
