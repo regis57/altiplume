@@ -109,10 +109,57 @@ try {
   assert((await page.textContent('#album')).includes('Une soirée au café'), "la page de l'album");
   assert(await page.locator('#album .page.gagnee', { hasText: 'Une soirée au café' }).count() === 1, 'elle est gagnée');
 
+  // Une histoire attend ce qu'elle raconte : sept vols avec Hedda ne suffisent pas, il faut l'île
+  // d'où elle rentre, et Teodor pour l'écouter. L'écran dit les deux, et la scène s'ouvre ensuite.
+  const engager = (pilote, vols) => db.prepare('INSERT INTO company_pilots (id, company_id, pilot, affinity, hired_at) SELECT ?, id, ?, ?, 0 FROM companies').run(`p-${pilote}`, pilote, vols);
+  engager('hedda', 7);
+  await recharger();
+  const hedda = page.locator('#pilotes .fiche-pilote', { hasText: 'Hedda Vilmorin' });
+  const scenes = async () => (await hedda.locator('.actions button').allTextContents()).join(' / ');
+  assert((await scenes()) === 'Ce que le nord garde · 1 / Histoire · attend la page « Île-du-Bout » et Teodor Vashti / Histoire · après le vol 12', `la scène dit ce qu'elle attend (${await scenes()})`);
+  assert(await hedda.locator('button', { hasText: 'attend la page' }).isDisabled(), 'et reste fermée');
+  await hedda.scrollIntoViewIfNeeded();
+  if (shots) await hedda.screenshot({ path: join(shots, 'cafe-4-histoire-attend.png') });
+  engager('teodor', 0);
+  await recharger();
+  assert((await scenes()).includes('Histoire · attend la page « Île-du-Bout » /'), `Teodor est là : il ne manque que l'île (${await scenes()})`);
+  db.exec("INSERT INTO company_stamps (company_id, stamp, earned_at) SELECT id, 's-ile-du-bout', 0 FROM companies");
+  await recharger();
+  await hedda.locator('button', { hasText: 'Ce que le nord garde · 2' }).click();
+  await page.waitForSelector('#histoire[open]');
+  assert((await page.textContent('#histoire')).includes('Au retour de l\'Île-du-Bout, Hedda pose une petite boîte'), 'la scène se lit');
+  await page.locator('#histoire button').last().click();
+  db.exec("UPDATE company_pilots SET affinity = 12 WHERE pilot = 'hedda'");
+  // Et une histoire s'écoute dans l'ordre : la fin de Rosalie attend que son milieu puisse s'ouvrir.
+  engager('rosalie', 12);
+  await recharger();
+  const rosalie = (await page.locator('#pilotes .fiche-pilote', { hasText: 'Rosalie Martel' }).locator('.actions button').allTextContents()).join(' / ');
+  assert(rosalie.endsWith(' · 1 / Histoire · attend Solenn Darrieux / Histoire · après la scène 2'), `dans l'ordre (${rosalie})`);
+
+  // Une soirée peut être la suite d'une histoire : Maud raconte ce qu'est devenue la lettre que
+  // Teodor dépose dans sa dernière scène. Elle attend qu'il l'ait racontée.
+  engager('yse', 0); engager('maud', 7);
+  db.exec("UPDATE company_pilots SET affinity = 12 WHERE pilot = 'teodor'");
+  await recharger();
+  const suite = page.locator('#soirees li', { hasText: "Celle d'à côté" });
+  assert((await suite.locator('p').allTextContents()).join(' / ') === 'Quand Teodor vous aura raconté toute son histoire.', `la soirée dit ce qu'elle attend (${await suite.textContent()})`);
+  assert(await suite.locator('button').isDisabled(), 'et reste fermée');
+  await suite.scrollIntoViewIfNeeded();
+  if (shots) await suite.screenshot({ path: join(shots, 'cafe-5-soiree-attend.png') });
+  await page.locator('#pilotes .fiche-pilote', { hasText: 'Teodor Vashti' }).locator('button', { hasText: 'Le compte des étoiles · 3' }).click();
+  await page.waitForSelector('#histoire[open]');
+  assert((await page.textContent('#histoire')).includes("Et j'en ai mis une à côté."), 'la dernière scène de Teodor');
+  await page.locator('#histoire button').last().click();
+  await suite.locator('button:enabled').click();
+  await page.waitForSelector('#histoire[open]');
+  assert((await page.textContent('#histoire')).includes('Le vent ne repose pas les pierres.'), 'la soirée la continue');
+  await page.locator('#histoire button').last().click();
+
   // En anglais.
   await Promise.all([page.waitForEvent('load'), page.click('[data-action=toggle-lang]')]);
   await page.waitForSelector('#aerodrome:not(.cache)');
   assert((await page.textContent('#soirees')).includes('Out of ten · Prosper and Garance'), 'la soirée en anglais');
+  assert((await scenes()).endsWith('Story · waiting for the “Glimmerkirk” page and Solenn Darrieux'), `l'histoire qui attend, en anglais (${await scenes()})`);
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'rien ne déborde sur le côté');
 
   // Le dernier pilote du pays engagé, une carte d'embauche peut rester en main : elle n'a plus
@@ -125,7 +172,7 @@ try {
   const derniere = page.locator('#main .carte', { hasText: 'Someone stamping their boots' });
   assert((await derniere.textContent()).includes('there is nobody left to hire'), `la carte le dit (${await derniere.textContent()})`);
   assert((await derniere.locator('button').allTextContents()).join(' / ') === 'Let it go', `un seul bouton (${(await derniere.locator('button').allTextContents()).join(' / ')})`);
-  await photo('#main', 'cafe-5-plus-personne');
+  await photo('#main', 'cafe-6-plus-personne');
   await derniere.locator('button').click();
   await derniere.waitFor({ state: 'detached' });
   db.close();

@@ -130,7 +130,7 @@ describe('le café : les soirées', () => {
   it('le catalogue public dit qui et quand, jamais ce qui s\'y dit', () => {
     const world = localizeWorld('fr');
     expect(world.evenings).toHaveLength(WORLD.evenings.length);
-    for (const e of world.evenings) expect(Object.keys(e).sort()).toEqual(['affinity', 'crew', 'id', 'level', 'pilots', 'title']);
+    for (const e of world.evenings) expect(Object.keys(e).filter((k) => k !== 'after').sort()).toEqual(['affinity', 'crew', 'id', 'level', 'pilots', 'title']);
     const text = JSON.stringify(world);
     for (const e of WORLD.evenings) for (const l of e.lines) if (l.text.fr.length > 25) expect(text).not.toContain(JSON.stringify(l.text.fr).slice(1, -1));
   });

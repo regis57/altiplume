@@ -16,7 +16,7 @@ import { deriveSeed } from '../sim/rng.ts';
 import { findCard, findEvening, findPilot, findPlane, localizeEvening, localizeScene } from '../world/index.ts';
 import { cleanCompanyName, suggestNames } from '../world/names.ts';
 import {
-  cedable, cedePlane, resaleValue, busyUntil, candidates, companyFleet, currentFatigue, discardCard, dispatch, eveningOpen, fatiguePoints, fitPart, fittedParts, hearEvening, heardEvenings, listFlights, listHand, listLedger, openRegion, pendingEvent, placeDecoration, planDispatch, planesAwaited, playCard, repairPlane, restedAt, runwayClosedUntil, settle, unlockedRegions, upgradeZone, type News,
+  cedable, cedePlane, resaleValue, busyUntil, candidates, companyFleet, currentFatigue, discardCard, dispatch, eveningOpen, fatiguePoints, fitPart, fittedParts, hearEvening, heardEvenings, listFlights, listHand, listLedger, openRegion, pendingEvent, placeDecoration, planDispatch, planesAwaited, playCard, repairPlane, restedAt, runwayClosedUntil, settle, storyWaits, unlockedRegions, upgradeZone, type News,
 } from './sim.ts';
 import { equip } from '../world/pieces.ts';
 import type { Database } from '../db/database.ts';
@@ -65,6 +65,10 @@ const cardSchema = {
   params: { type: 'object', required: ['card'], properties: { card: { type: 'string', maxLength: 40 } } },
 } as const;
 
+/** Les scènes de ce pilote qui attendent une page de l'album, un autre pilote, ou la scène d'avant. */
+const waitsOf = (state: CompanyState, p: CompanyState['pilots'][number]) =>
+  storyWaits(findPilot(p.pilot)!, p.scenesSeen, state.stamps.map((s) => s.stamp), state.pilots.map((x) => x.pilot));
+
 /** L'état de la compagnie tel que le client le reçoit, à l'instant `now`. */
 function view(db: Database, state: CompanyState, now: number, news: News[] = []) {
   const rows = listFlights(db, state.company.id, now);
@@ -107,7 +111,7 @@ function view(db: Database, state: CompanyState, now: number, news: News[] = [])
     pilots: state.pilots.map((p) => {
       const minutes = currentFatigue({ fatigue: p.fatigue, fatigue_at: p.fatigueAt }, now);
       return {
-        id: p.id, pilot: p.pilot, affinity: p.affinity, morale: p.morale, scenesSeen: p.scenesSeen,
+        id: p.id, pilot: p.pilot, affinity: p.affinity, morale: p.morale, scenesSeen: p.scenesSeen, waits: waitsOf(state, p),
         fatigue: fatiguePoints(minutes), restedAt: restedAt(minutes, now), busyUntil: busyPilots.get(p.id) ?? null,
       };
     }),
@@ -346,20 +350,23 @@ export function registerGameRoutes(app: FastifyInstance, ctx: AppContext): void 
   });
 
   /**
-   * Une scène d'histoire, si l'affinité avec ce pilote l'a débloquée. Les scènes
-   * ne sont jamais dans le catalogue public : elles se gagnent, vol après vol.
+   * Une scène d'histoire, si l'affinité avec ce pilote l'a débloquée, et si ce qu'elle
+   * raconte est arrivé (`storyWaits`). Les scènes ne sont jamais dans le catalogue public :
+   * elles se gagnent, vol après vol.
    */
   app.get('/v1/company/pilots/:pilot/story/:index', { schema: sceneSchema, preHandler: requirePlayer }, async (request, reply) => {
     const { pilot: pilotId, index } = request.params as { pilot: string; index: string };
     const company = findCompanyByPlayer(ctx.db, request.player!.id);
     if (!company) return reply.code(404).send({ error: 'no_company' });
     const template = findPilot(pilotId);
-    const hired = loadCompanyState(ctx.db, company).pilots.find((p) => p.pilot === pilotId);
+    const state = loadCompanyState(ctx.db, company);
+    const hired = state.pilots.find((p) => p.pilot === pilotId);
     if (!template || !hired) return reply.code(404).send({ error: 'not_found' });
     const i = Number(index);
     const scene = template.story.scenes[i];
     if (!scene) return reply.code(404).send({ error: 'not_found' });
     if (hired.affinity < scene.affinity) return reply.code(403).send({ error: 'scene_locked', affinity: scene.affinity });
+    if (waitsOf(state, hired).some((w) => w.scene === i)) return reply.code(403).send({ error: 'scene_locked' });
     if (hired.scenesSeen <= i) ctx.db.prepare('UPDATE company_pilots SET scenes_seen = ? WHERE id = ?').run(i + 1, hired.id);
     // Première histoire entendue : une page dans l'album, quel que soit l'ordre de
     // lecture. Lire la scène 2 avant la 1 ne doit pas la faire perdre ; elle ne se

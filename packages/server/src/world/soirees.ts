@@ -3,8 +3,9 @@
  *
  * Chaque pilote a la sienne (pilots.ts) ; ici, deux pilotes se parlent, et leurs
  * histoires se répondent. Une soirée s'ouvre quand le café a son comptoir, que ceux
- * qu'elle réunit sont dans la compagnie, et qu'on a assez volé avec chacun. Comme les
- * scènes des pilotes, elles ne sont pas dans le catalogue public : elles se gagnent.
+ * qu'elle réunit sont dans la compagnie, et qu'on a assez volé avec chacun. Celle qui
+ * continue l'histoire d'un pilote attend qu'il l'ait finie (`after`). Comme les scènes des
+ * pilotes, elles ne sont pas dans le catalogue public : elles se gagnent.
  */
 import type { Evening } from './types.ts';
 
@@ -133,7 +134,7 @@ export const EVENINGS: readonly Evening[] = [
     ],
   },
   {
-    id: 'so-celle-d-a-cote', pilots: ['maud', 'teodor'], level: 2, crew: 2,
+    id: 'so-celle-d-a-cote', pilots: ['maud', 'teodor'], level: 2, crew: 2, after: 'teodor',
     title: { fr: "Celle d'à côté", en: 'The one beside it' },
     lines: [
       { who: 'narrator', text: { fr: "Maud range les tasses. Elle s'arrête sur la manche de Teodor, retroussée au coude : trois chiffres, au crayon.", en: 'Maud is putting the cups away. She stops at the sight of Teodor\'s sleeve, turned back to the elbow: three numbers, in pencil.' } },

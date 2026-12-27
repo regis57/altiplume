@@ -81,7 +81,7 @@ export const PILOTS: readonly PilotTemplate[] = [
           affinity: 7,
           title: { fr: 'Plein gaz', en: 'Full throttle' },
           lines: [
-            { who: 'narrator', text: { fr: "Le Martinet est rentré chaud, avec un bruit nouveau dans le moteur. Ilias a gagné vingt minutes sur l'horaire et perdu une bougie.", en: 'The Swift came back hot, with a new noise in the engine. Ilias gained twenty minutes on the schedule and lost a spark plug.' } },
+            { who: 'narrator', text: { fr: "L'avion est rentré chaud, avec un bruit nouveau dans le moteur. Ilias a gagné cinq minutes sur l'horaire et perdu une bougie.", en: 'The plane came back hot, with a new noise in the engine. Ilias gained five minutes on the schedule and lost a spark plug.' } },
             { who: 'you', text: { fr: "Vous économisez sur tout sauf sur le moteur.", en: 'You save on everything except the engine.' } },
             { who: 'pilot', text: { fr: "Sur le col, quand la neige vient, on ne ralentit pas pour ménager le mulet. On passe, ou on reste de l'autre côté jusqu'au printemps. J'ai appris à voler comme ça.", en: 'Up at the pass, when the snow comes, you don\'t slow down to spare the mule. You get through, or you stay on the other side until spring. That\'s how I learned to fly.' } },
             { who: 'pilot', text: { fr: "Mais vous avez raison. Je vais apprendre l'autre façon. Un peu.", en: 'But you\'re right. I\'ll learn the other way. A little.' } },
@@ -91,10 +91,10 @@ export const PILOTS: readonly PilotTemplate[] = [
           affinity: 12,
           title: { fr: 'Le Grand Blanc, un jour', en: 'The Great White, someday' },
           lines: [
-            { who: 'narrator', text: { fr: "Sur la carte punaisée au mur du café, Ilias a tracé au crayon une ligne qui part de la Croisette et monte, monte, jusqu'au bord du papier.", en: 'On the map pinned to the café wall, Ilias has drawn a pencil line that leaves Crosslet Field and climbs, climbs, to the edge of the paper.' } },
-            { who: 'pilot', text: { fr: "Le Grand Blanc. Huit heures de glace sans un village. Personne de chez moi n'y est allé.", en: 'The Great White. Eight hours of ice without a single village. No one from home has ever been.' } },
-            { who: 'you', text: { fr: "Et vous voulez y aller avec le Martinet ?", en: 'And you want to go there in the Swift?' } },
-            { who: 'pilot', text: { fr: "Non. Avec vous. Quand la compagnie aura un long-courrier et que j'aurai appris à ménager un moteur. Vous voyez, j'écoute. Je mets juste du temps.", en: 'No. With you. When the company has a long-hauler and I\'ve learned to nurse an engine. See, I do listen. I just take my time.' } },
+            { who: 'narrator', text: { fr: "Sur la carte dépliée au café, Ilias a tracé au crayon une ligne qui part de la Croisette et monte, monte, jusqu'au bord du papier.", en: 'On the map spread out at the café, Ilias has drawn a pencil line that leaves Crosslet Field and climbs, climbs, to the edge of the paper.' } },
+            { who: 'pilot', text: { fr: "Le Grand Blanc, après la dernière lampe. Huit heures de glace, à ce qu'on dit, et pas un village. Personne n'y est jamais allé.", en: 'The Great White, past the last lamp. Eight hours of ice, they say, and not a single village. No one has ever been.' } },
+            { who: 'you', text: { fr: "Et vous voulez y aller plein gaz ?", en: 'And you want to go there at full throttle?' } },
+            { who: 'pilot', text: { fr: "Non. Avec vous. Quand on fera des moteurs pour ça, et que j'aurai appris à les ménager. Vous voyez, j'écoute. Je mets juste du temps.", en: 'No. With you. Once they build engines for it, and I\'ve learned to nurse one. See, I do listen. I just take my time.' } },
             { who: 'narrator', text: { fr: "Il efface un bout de la ligne, et la retrace, un peu moins droite. Plus prudente.", en: 'He rubs out part of the line and draws it again, a little less straight. More careful.' } },
           ],
         },
@@ -138,11 +138,11 @@ export const PILOTS: readonly PilotTemplate[] = [
           affinity: 12,
           title: { fr: 'La poutre', en: 'The beam' },
           lines: [
-            { who: 'narrator', text: { fr: "Un soir, Garance s'arrête devant la poutre du hangar, là où une seule marque au crayon est tracée à hauteur d'épaule.", en: 'One evening, Garance stops in front of the hangar beam, where a single pencil mark is drawn at shoulder height.' } },
-            { who: 'pilot', text: { fr: "Prosper m'a expliqué. Bastien mesurait les pilotes ici, le jour de leur premier vol seul. Moi, mon premier vol seul, je l'ai fait à seize ans, sur un appareil qui n'était pas à moi, et personne ne m'a mesurée.", en: "Prosper explained it to me. Bastien measured pilots here, the day of their first solo. My first solo was at sixteen, in a machine that wasn't mine, and nobody measured me." } },
+            { who: 'narrator', text: { fr: "Un soir, Garance s'arrête devant la poutre du hangar, là où Prosper a sa marque au crayon, à hauteur d'épaule.", en: 'One evening, Garance stops in front of the hangar beam, where Prosper has his pencil mark, at shoulder height.' } },
+            { who: 'pilot', text: { fr: "Il m'a expliqué. Bastien mesurait les pilotes ici, le jour de leur premier vol seul. Moi, mon premier vol seul, je l'ai fait à seize ans, sur un appareil qui n'était pas à moi, et personne ne m'a mesurée.", en: "He explained it to me. Bastien measured pilots here, the day of their first solo. My first solo was at sixteen, in a machine that wasn't mine, and nobody measured me." } },
             { who: 'you', text: { fr: "Vous voulez qu'on le fasse maintenant ?", en: 'Do you want us to do it now?' } },
-            { who: 'pilot', text: { fr: "Treize ans après ? Oui. Pas pour la marque. Pour qu'il y en ait deux sur cette poutre au lieu d'une.", en: "Thirteen years late? Yes. Not for the mark. So that there are two on this beam instead of one." } },
-            { who: 'narrator', text: { fr: "Prosper sort son crayon. Il le tenait depuis le premier jour, et il n'a jamais dit pour qui.", en: 'Prosper takes out his pencil. He has been carrying it since the first day, and he never said who for.' } },
+            { who: 'pilot', text: { fr: "Treize ans après ? Oui. Pas pour la marque. Pour la compagnie qu'elle fera à la sienne.", en: "Thirteen years late? Yes. Not for the mark. For the company it'll keep his." } },
+            { who: 'narrator', text: { fr: "Prosper sort son crayon. Il l'a sur lui depuis le premier jour.", en: 'Prosper takes out his pencil. He has had it on him since the first day.' } },
           ],
         },
       ],
@@ -184,7 +184,7 @@ export const PILOTS: readonly PilotTemplate[] = [
           affinity: 12,
           title: { fr: 'La lanterne de cuivre', en: 'The copper lantern' },
           lines: [
-            { who: 'narrator', text: { fr: "Ysé décroche la lanterne de cuivre de son sac et la pose sur le comptoir du café, entre vous deux.", en: 'Ysé unhooks the copper lantern from her bag and sets it on the café counter, between the two of you.' } },
+            { who: 'narrator', text: { fr: "Au café, Ysé décroche la lanterne de cuivre de son sac et la pose entre vos deux tasses.", en: 'At the café, Ysé unhooks the copper lantern from her bag and sets it down between your two cups.' } },
             { who: 'pilot', text: { fr: "C'est celle du bateau. La seule chose qui soit revenue. Je la porte depuis six ans et je ne l'ai jamais allumée.", en: 'It\'s the one from the boat. The only thing that came back. I\'ve carried it six years and never lit it.' } },
             { who: 'pilot', text: { fr: "Je voudrais qu'elle reste ici. Au bout de la piste, du côté du chemin de la Croisette. Pour ceux qui rentrent tard.", en: 'I\'d like it to stay here. At the end of the strip, on the Crosslet Lane side. For those who come home late.' } },
             { who: 'you', text: { fr: "On l'allumera tous les soirs.", en: 'We\'ll light it every evening.' } },
@@ -222,7 +222,7 @@ export const PILOTS: readonly PilotTemplate[] = [
             { who: 'narrator', text: { fr: "La photo est tombée de la casquette pendant qu'il se penchait sur le moteur. Une petite fille sur une jetée, les pieds dans l'eau.", en: 'The photograph fell from his cap as he bent over the engine. A little girl on a jetty, feet in the water.' } },
             { who: 'pilot', text: { fr: "Ma petite-fille. Lise. Huit ans. Elle vit sur la Côte avec sa mère. Elle croit que je suis chef mécanicien d'une grande compagnie.", en: 'My granddaughter. Lise. Eight. She lives on the Shore with her mother. She thinks I\'m chief engineer of a great company.' } },
             { who: 'you', text: { fr: "Vous l'êtes. On est juste une petite compagnie.", en: 'You are. We\'re just a small company.' } },
-            { who: 'pilot', text: { fr: "Vous voyez ? C'est pour ça que je suis resté. Les gens d'ici disent les choses simplement. Je lui écris chaque semaine. Un jour, vous aurez un hydravion, et je lui porterai la lettre moi-même.", en: 'See? That\'s why I stayed. People here say things plainly. I write her every week. One day you\'ll have a seaplane, and I\'ll carry the letter myself.' } },
+            { who: 'pilot', text: { fr: "Vous voyez ? C'est pour ça que je suis resté. Les gens d'ici disent les choses simplement. Je lui écris chaque semaine. Un de ces jours, je lui porterai la lettre moi-même.", en: 'See? That\'s why I stayed. People here say things plainly. I write her every week. One of these days, I\'ll carry the letter myself.' } },
           ],
         },
         {
@@ -231,7 +231,7 @@ export const PILOTS: readonly PilotTemplate[] = [
           lines: [
             { who: 'narrator', text: { fr: "Aurèle a rangé le hangar sans qu'on le lui demande. Chaque outil a sa place dessinée au crayon sur la planche.", en: 'Aurel has tidied the hangar without being asked. Every tool has its place drawn in pencil on the board.' } },
             { who: 'pilot', text: { fr: "Sur la Côte, j'avais un atelier comme ça. Je l'ai vendu quand ma femme est partie. Je pensais que je n'en voudrais plus jamais.", en: 'On the Shore I had a workshop like this. I sold it when my wife died. I thought I\'d never want another.' } },
-            { who: 'pilot', text: { fr: "Et puis il y a ce hangar qui ferme mal, et vos avions qui toussent, et ce chemin avec sa petite croix où tout le monde pose la main. On dirait que l'endroit avait besoin de quelqu'un.", en: 'And then there\'s this hangar that doesn\'t shut, and your coughing planes, and that lane with its little cross where everyone rests a hand. It\'s as if the place needed someone.' } },
+            { who: 'pilot', text: { fr: "Et puis il y a eu ce hangar qui fermait mal, et vos avions qui toussaient, et ce chemin avec sa petite croix où tout le monde pose la main. On aurait dit que l'endroit avait besoin de quelqu'un.", en: 'And then there was this hangar that wouldn\'t shut, and your coughing planes, and that lane with its little cross where everyone rests a hand. It was as if the place needed someone.' } },
             { who: 'you', text: { fr: "Il avait besoin de vous.", en: 'It needed you.' } },
             { who: 'pilot', text: { fr: "Alors on dira que c'est mon atelier. Et je ne le vendrai pas, celui-là.", en: 'Then we\'ll call it my workshop. And this one I\'m not selling.' } },
           ],
@@ -274,7 +274,7 @@ export const PILOTS: readonly PilotTemplate[] = [
           ],
         },
         {
-          affinity: 12,
+          affinity: 12, needs: { pages: ['s-route-archipel'] },
           title: { fr: 'La lanterne de cuivre', en: 'The copper lantern' },
           lines: [
             { who: 'narrator', text: { fr: "Le soir où vous ouvrez la route des îles, Solenn décroche sa petite lanterne et vous la tend.", en: 'The evening you open the island road, Solenn unhooks her little lantern and holds it out to you.' } },
@@ -310,7 +310,7 @@ export const PILOTS: readonly PilotTemplate[] = [
           ],
         },
         {
-          affinity: 7,
+          affinity: 7, needs: { pilots: ['yse'] },
           title: { fr: 'Le porte-bonheur', en: 'The lucky charm' },
           lines: [
             { who: 'narrator', text: { fr: "Ysé prétend que Teodor a de la chance. Il a traversé un grain sans une goutte, trouvé une pièce rare au marché, et le bac était à quai quand il est arrivé.", en: 'Ysé claims Teodor is lucky. He crossed a squall without a drop, found a rare part at the market, and the ferry was at the quay when he arrived.' } },
@@ -321,10 +321,10 @@ export const PILOTS: readonly PilotTemplate[] = [
           ],
         },
         {
-          affinity: 12,
+          affinity: 12, needs: { pages: ['s-ile-du-bout'] },
           title: { fr: "La dernière île", en: 'The last island' },
           lines: [
-            { who: 'narrator', text: { fr: "Teodor rentre de l'Île-du-Bout à l'aube. Il ne descend pas tout de suite du Goéland. Il regarde vers le nord.", en: 'Teodor comes back from Lastholm at dawn. He does not climb out of the Gull straight away. He is looking north.' } },
+            { who: 'narrator', text: { fr: "Teodor rentre de l'Île-du-Bout à l'aube. Il ne descend pas tout de suite de l'hydravion. Il regarde vers le nord.", en: 'Teodor comes back from Lastholm at dawn. He does not climb out of the seaplane straight away. He is looking north.' } },
             { who: 'pilot', text: { fr: "Il y avait une lettre à la dernière lanterne. Pour quelqu'un parti vers le Grand Blanc. Personne ne l'a prise depuis trois ans.", en: 'There was a letter at the last lantern. For someone gone to the Great White. No one has collected it in three years.' } },
             { who: 'you', text: { fr: "Vous l'avez laissée ?", en: 'Did you leave it?' } },
             { who: 'pilot', text: { fr: "Je l'ai laissée. Et j'en ai mis une à côté. Pour mon frère. Le désert et la glace, c'est le même endroit, vu d'assez haut : un endroit où on ne revient pas, et où quelqu'un pose quand même une lettre.", en: "I left it. And I put one beside it. For my brother. The desert and the ice are the same place, seen from high enough: a place you don't come back from, where someone still leaves a letter." } },
@@ -357,7 +357,7 @@ export const PILOTS: readonly PilotTemplate[] = [
           ],
         },
         {
-          affinity: 7,
+          affinity: 7, needs: { pages: ['s-ile-du-bout'], pilots: ['teodor'] },
           title: { fr: 'Les boîtes de la dernière lanterne', en: 'The boxes at the last lantern' },
           lines: [
             { who: 'narrator', text: { fr: "Au retour de l'Île-du-Bout, Hedda pose une petite boîte en fer-blanc sur l'établi. Teodor s'approche sans rien demander.", en: 'Back from Lastholm, Hedda sets a small tin box on the workbench. Teodor comes over without asking anything.' } },
@@ -368,10 +368,10 @@ export const PILOTS: readonly PilotTemplate[] = [
           ],
         },
         {
-          affinity: 12,
+          affinity: 12, needs: { pages: ['s-sainte-lueur'], pilots: ['solenn'] },
           title: { fr: 'Pourquoi elle est descendue', en: 'Why she came south' },
           lines: [
-            { who: 'narrator', text: { fr: "Un soir d'hiver, sous la lanterne de cuivre du ponton, Hedda parle sans qu'on lui demande.", en: 'One winter evening, under the copper lantern on the pontoon, Hedda speaks without being asked.' } },
+            { who: 'narrator', text: { fr: "Tard un soir, sous la lanterne de cuivre du ponton, Hedda parle sans qu'on lui demande.", en: 'Late one evening, under the copper lantern on the pontoon, Hedda speaks without being asked.' } },
             { who: 'pilot', text: { fr: "Vingt-deux ans au Grand Blanc. J'ai porté du courrier à des gens que je n'ai jamais vus, dans des endroits qui n'ont pas de nom sur les cartes. Un jour, j'ai posé l'appareil et je me suis dit : je ne sais plus à quoi ressemble quelqu'un qui attend sa lettre.", en: "Twenty-two years in the Great White. I carried mail to people I never saw, in places with no name on the charts. One day I set the machine down and thought: I no longer know what someone waiting for their letter looks like." } },
             { who: 'you', text: { fr: "Et maintenant ?", en: 'And now?' } },
             { who: 'pilot', text: { fr: "Maintenant je le sais. Ils sont douze sur un ponton avec des lanternes de couleur, et ils comptent les hublots. Je volerai encore loin, mais je veux voir qui reçoit.", en: "Now I know. They're twelve on a jetty with coloured lanterns, counting the portholes. I'll still fly far, but I want to see who receives." } },
@@ -394,7 +394,7 @@ export const PILOTS: readonly PilotTemplate[] = [
       title: { fr: 'Trente ans à pied', en: 'Thirty Years on Foot' },
       scenes: [
         {
-          affinity: 3,
+          affinity: 3, needs: { pages: ['s-route-cuivre'] },
           title: { fr: 'Par en dessous', en: 'From underneath' },
           lines: [
             { who: 'narrator', text: { fr: "Au-dessus de la Forêt de Cuivre, Gaspard colle le front au hublot. Il ne regarde pas le cap. Il regarde les trous dans les feuilles.", en: 'Over Copperwood, Gaspard presses his forehead to the window. He is not watching the heading. He is watching the gaps in the leaves.' } },
@@ -405,7 +405,7 @@ export const PILOTS: readonly PilotTemplate[] = [
           ],
         },
         {
-          affinity: 7,
+          affinity: 7, needs: { pages: ['s-le-hetre-roi'], pilots: ['hedda'] },
           title: { fr: 'Le creux du Hêtre-Roi', en: 'The hollow in the King Beech' },
           lines: [
             { who: 'narrator', text: { fr: "Au Hêtre-Roi, Gaspard descend avant que l'hélice ait fini de tourner. Il va droit à l'arbre — il faut six personnes pour en faire le tour — et passe le bras dans un creux, à hauteur d'homme.", en: 'At Kingbeech, Gaspard climbs down before the propeller has stopped. He goes straight to the tree — it takes six people to ring it with their arms — and reaches into a hollow at head height.' } },
@@ -453,7 +453,7 @@ export const PILOTS: readonly PilotTemplate[] = [
           ],
         },
         {
-          affinity: 7,
+          affinity: 7, needs: { pilots: ['solenn'] },
           title: { fr: 'Le poinçon', en: "The maker's mark" },
           lines: [
             { who: 'narrator', text: { fr: "Rosalie demande à voir la petite lanterne de cuivre de Solenn. Solenn la lui tend sans comprendre. Rosalie la retourne et passe le pouce sur le fond.", en: "Rosalie asks to see Solenn's little copper lantern. Solenn hands it over without understanding. Rosalie turns it upside down and runs her thumb across the base." } },
@@ -468,10 +468,10 @@ export const PILOTS: readonly PilotTemplate[] = [
           title: { fr: 'La cloche de Sonnefeuille', en: 'The Ringleaf bell' },
           lines: [
             { who: 'narrator', text: { fr: "Un soir, Rosalie déplie sur l'établi un dessin à l'encre : une cloche, ses cotes, son épaisseur, la courbe de ses flancs.", en: 'One evening Rosalie spreads an ink drawing across the workbench: a bell, its measurements, its thickness, the curve of its sides.' } },
-            { who: 'pilot', text: { fr: "Les moines de Sonnefeuille fondaient les cloches de toute la forêt. La dernière a quarante ans. Le vieux frère Anselme veut en couler une encore, une seule, avant de ne plus pouvoir. Il m'a demandé de l'aider.", en: 'The Ringleaf monks cast the bells for the whole forest. The last one is forty years old. Old Brother Anselm wants to pour one more — just one — before he no longer can. He asked me to help.' } },
+            { who: 'pilot', text: { fr: "Les moines de Sonnefeuille fondaient les cloches de toute la forêt. La dernière avait quarante ans. Le vieux frère Anselme voulait en couler une encore, une seule, avant de ne plus pouvoir. Il m'a demandé de l'aider.", en: 'The Ringleaf monks cast the bells for the whole forest. The last one was forty years old. Old Brother Anselm wanted to pour one more — just one — before he no longer could. He asked me to help.' } },
             { who: 'you', text: { fr: "Pour qui ?", en: 'Who is it for?' } },
-            { who: 'pilot', text: { fr: "Pour Sainte-Lueur. La chapelle de l'île n'a jamais eu de cloche : les enfants guettent le courrier en comptant les hublots. Je voudrais qu'ils l'entendent arriver.", en: 'For Glimmerkirk. The island chapel has never had a bell: the children watch for the mail by counting portholes. I\'d like them to hear it coming.' } },
-            { who: 'narrator', text: { fr: "Elle pose le doigt sur le chiffre écrit sous la cloche : son poids. Puis elle vous regarde. « Ça ne tiendra jamais dans un seul avion. »", en: 'She puts her finger on the number written under the bell: its weight. Then she looks at you. "It\'ll never fit in one plane."' } },
+            { who: 'pilot', text: { fr: "Pour Sainte-Lueur. La chapelle de l'île n'avait pas de cloche : les enfants guettaient le courrier en comptant les hublots. Je voulais qu'ils l'entendent arriver.", en: 'For Glimmerkirk. The island chapel had no bell: the children watched for the mail by counting portholes. I wanted them to hear it coming.' } },
+            { who: 'narrator', text: { fr: "Elle pose le doigt sur le chiffre écrit sous la cloche : son poids. Puis elle vous regarde. « Aucun avion ne porte ça tout seul. »", en: 'She puts her finger on the number written under the bell: its weight. Then she looks at you. "There isn\'t a plane that can carry that alone."' } },
           ],
         },
       ],
@@ -512,7 +512,7 @@ export const PILOTS: readonly PilotTemplate[] = [
           ],
         },
         {
-          affinity: 12,
+          affinity: 12, needs: { pages: ['s-champ-des-vents'] },
           title: { fr: 'Dix, et puis onze', en: 'Ten, and then eleven' },
           lines: [
             { who: 'narrator', text: { fr: "Un colis attend dans le hangar, plus long qu'un homme, adressé au Champ-des-Vents. C'est de la toile neuve. Nour a payé le port avec ses trois dernières paies.", en: 'There is a parcel waiting in the hangar, longer than a man is tall, addressed to Windlow. It is new canvas. Nour has paid the postage with her last three wages.' } },
@@ -548,7 +548,7 @@ export const PILOTS: readonly PilotTemplate[] = [
           ],
         },
         {
-          affinity: 7,
+          affinity: 7, needs: { pilots: ['ilias'] },
           title: { fr: 'Cent treize', en: 'A hundred and thirteen' },
           lines: [
             { who: 'narrator', text: { fr: "Au retour d'un vol, Basile raconte sans qu'on lui demande rien, en délaçant ses bottes.", en: 'Back from a flight, Basile starts telling it without being asked, while he unlaces his boots.' } },
@@ -607,7 +607,7 @@ export const PILOTS: readonly PilotTemplate[] = [
           ],
         },
         {
-          affinity: 12,
+          affinity: 12, needs: { pages: ['s-route-archipel'] },
           title: { fr: 'La petite tache', en: 'The little spot' },
           lines: [
             { who: 'narrator', text: { fr: "Vous l'avez emmenée dans les îles pour la poste du soir. Sur le ponton, les lanternes s'allument une par une. Zélie n'a pas encore posé son sac.", en: "You've taken her out to the Isles for the evening post. Along the landing stage the lanterns are being lit, one by one. Zélie hasn't put her bag down yet." } },
@@ -655,7 +655,7 @@ export const PILOTS: readonly PilotTemplate[] = [
           ],
         },
         {
-          affinity: 12,
+          affinity: 12, needs: { pages: ['s-grand-miroir'] },
           title: { fr: 'Quarante ans de verre', en: 'Forty years of glass' },
           lines: [
             { who: 'narrator', text: { fr: "Sa mère a rendu son balai. Quarante ans, et les genoux. Idriss a demandé l'avion pour l'après-midi, et il a volé haut, pour une fois.", en: "His mother has handed in her broom. Forty years, and her knees. Idriss asked for the plane for the afternoon, and for once he flew high." } },
@@ -703,10 +703,10 @@ export const PILOTS: readonly PilotTemplate[] = [
           ],
         },
         {
-          affinity: 12,
+          affinity: 12, needs: { pages: ['s-route-archipel', 's-route-verre'] },
           title: { fr: 'Au tableau', en: 'Up at the board' },
           lines: [
-            { who: 'narrator', text: { fr: "Colombe est retournée à l'école des Tilleuls, un jeudi de novembre, en combinaison de vol. On lui avait demandé de parler du courrier. Elle a demandé la carte.", en: 'Colombe went back to Lindenhollow school, one Thursday in November, in her flying suit. They had asked her to talk about the mail. She asked for the map.' } },
+            { who: 'narrator', text: { fr: "Colombe est retournée à l'école des Tilleuls, un jeudi, en combinaison de vol. On lui avait demandé de parler du courrier. Elle a demandé la carte.", en: 'Colombe went back to Lindenhollow school, one Thursday, in her flying suit. They had asked her to talk about the mail. She asked for the map.' } },
             { who: 'pilot', text: { fr: "La baguette n'avait pas bougé. Le parquet grince toujours devant le Grand Blanc. J'ai commencé par les îles.", en: "The pointer was where I left it. The floorboard still creaks in front of the Great White. I started with the Isles." } },
             { who: 'you', text: { fr: "Et quelqu'un a levé la main ?", en: 'And did somebody put their hand up?' } },
             { who: 'pilot', text: { fr: "Une petite, au deuxième rang. Des oreilles que j'ai reconnues tout de suite. « Et vous, madame, vous y êtes allée ? »", en: "A little girl, second row. I knew those ears at once. “And have you been there, miss?”" } },
@@ -751,7 +751,7 @@ export const PILOTS: readonly PilotTemplate[] = [
           ],
         },
         {
-          affinity: 12,
+          affinity: 12, needs: { pages: ['s-phare-des-sables'] },
           title: { fr: 'La nuit du gardien', en: "The keeper's night off" },
           lines: [
             { who: 'narrator', text: { fr: "Corentin rentre du Phare-des-Sables avec un jour de retard, du sable dans la barbe, et l'air de quelqu'un qui a très bien dormi, ou pas du tout.", en: 'Corentin is back from Sandlight a day late, with sand in his beard, and the look of a man who has slept very well, or not at all.' } },
@@ -793,7 +793,7 @@ export const PILOTS: readonly PilotTemplate[] = [
           affinity: 7,
           title: { fr: 'Onze longueurs', en: 'Eleven lengths' },
           lines: [
-            { who: 'narrator', text: { fr: "Liv mesure le tuyau du poêle, au café, avec son avant-bras. Personne ne le lui a demandé.", en: 'Liv is measuring the café stovepipe against her forearm. Nobody asked her to.' } },
+            { who: 'narrator', text: { fr: "Liv mesure le tuyau du poêle avec son avant-bras. Personne ne le lui a demandé.", en: 'Liv is measuring the stovepipe against her forearm. Nobody asked her to.' } },
             { who: 'pilot', text: { fr: "Quand le ciel donne trop, on rajoute une longueur. À ma naissance, notre cheminée en avait quatre. Elle en a onze.", en: "When the sky overdoes it, we add a length. When I was born our chimney had four. It has eleven now." } },
             { who: 'you', text: { fr: "La maison s'enfonce ?", en: 'Is the house sinking?' } },
             { who: 'pilot', text: { fr: "Non, c'est le reste qui monte. Ma grand-mère dit que la maison n'a pas bougé, et que c'est au ciel de s'expliquer.", en: "No, it's everything else that's coming up. My grandmother says the house hasn't moved, and the sky can explain itself." } },
@@ -802,7 +802,7 @@ export const PILOTS: readonly PilotTemplate[] = [
           ],
         },
         {
-          affinity: 12,
+          affinity: 12, needs: { pages: ['s-route-blanc'] },
           title: { fr: 'La couleur', en: 'The colour' },
           lines: [
             { who: 'narrator', text: { fr: "Une lettre des Cheminées. Liv la lit debout, puis elle la lit assise, puis elle vous la tend sans rien dire.", en: 'A letter from Stovepipe. Liv reads it standing up, then she reads it sitting down, then she hands it to you without a word.' } },
@@ -857,7 +857,7 @@ export const PILOTS: readonly PilotTemplate[] = [
           lines: [
             { who: 'narrator', text: { fr: "Au café, quelqu'un déplie le journal de la vallée et lit le bas de la page deux : averses en fin de journée. Evert n'a pas levé les yeux, mais son crayon s'est arrêté.", en: 'In the café someone opens the valley paper and reads out the foot of page two: showers towards evening. Evert has not looked up, but his pencil has stopped.' } },
             { who: 'pilot', text: { fr: "Ça, c'est nous. C'est parti de là-haut au crayon, il y a trois jours. Je ne l'avais jamais entendu arriver.", en: "That's us. That left up there in pencil, three days ago. I had never heard it arrive." } },
-            { who: 'narrator', text: { fr: "Par la fenêtre, de l'autre côté du chemin de la Croisette, une dame sort, regarde le ciel, qui est entièrement bleu, et rentre son linge. Pièce par pièce, sans se presser.", en: 'Through the window, across Crosslet Lane, a woman comes out, looks at the sky, which is entirely blue, and takes in her washing. Piece by piece, in no hurry.' } },
+            { who: 'narrator', text: { fr: "De l'autre côté du chemin de la Croisette, une dame sort, regarde le ciel, qui est entièrement bleu, et rentre son linge. Pièce par pièce, sans se presser.", en: 'Across Crosslet Lane, a woman comes out, looks at the sky, which is entirely blue, and takes in her washing. Piece by piece, in no hurry.' } },
             { who: 'pilot', text: { fr: "Elle l'a cru.", en: 'She believed it.' } },
             { who: 'narrator', text: { fr: "À cinq heures, il pleut. Evert va se mettre dessous, au milieu du pré, et il y reste un bon moment.", en: 'At five it rains. Evert goes and stands in it, in the middle of the meadow, and stays there for quite a while.' } },
             { who: 'narrator', text: { fr: "Cette nuit-là, il dort d'une traite. À trois heures, vous lisez le thermomètre pour lui, et vous notez le chiffre dans son cahier. Au matin, il a ajouté à côté : « probablement ».", en: 'That night he sleeps straight through. At three you read the thermometer for him, and write the number in his notebook. In the morning he has added, beside it: “probably”.' } },
@@ -900,7 +900,7 @@ export const PILOTS: readonly PilotTemplate[] = [
           ],
         },
         {
-          affinity: 12,
+          affinity: 12, needs: { pages: ['s-la-poste-restante'] },
           title: { fr: "La personne qui allume", en: 'The one who lights it' },
           lines: [
             { who: 'narrator', text: { fr: "Maud rentre de La Poste-Restante à l'aube. Elle reste un moment assise dans l'avion, moteurs arrêtés.", en: 'Maud is back from Tillcalled at dawn. She stays sitting in the plane for a while, engines off.' } },

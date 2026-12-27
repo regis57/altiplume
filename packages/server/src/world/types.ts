@@ -109,6 +109,12 @@ export type Gender = 'f' | 'm';
 export interface StoryScene {
   /** Affinité (nombre de vols ensemble) qui débloque la scène. */
   readonly affinity: number;
+  /**
+   * Ce que la scène raconte doit être arrivé : ces pages sont dans l'album, ces pilotes sont de
+   * la compagnie. Sans cela, Teodor rentrait d'une île où personne n'était encore allé. Les
+   * scènes suivantes attendent avec elle (`storyWaits`).
+   */
+  readonly needs?: { readonly pages?: readonly string[]; readonly pilots?: readonly string[] };
   readonly title: Text;
   /** Répliques : qui parle (`pilot`, `you` ou `narrator`) et quoi. */
   readonly lines: readonly { readonly who: 'pilot' | 'you' | 'narrator'; readonly text: Text }[];
@@ -263,6 +269,12 @@ export interface Evening {
   readonly level: number;
   /** Combien de pilotes la compagnie doit compter. */
   readonly crew: number;
+  /**
+   * Le pilote dont l'histoire doit avoir été lue jusqu'au bout : la soirée en est la suite.
+   * Maud dit ce qu'est devenue la lettre que Teodor dépose dans sa dernière scène ; sans cela,
+   * la lettre pouvait disparaître avant d'avoir été posée.
+   */
+  readonly after?: string;
   readonly lines: readonly { readonly who: string; readonly text: Text }[];
 }
 
