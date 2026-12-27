@@ -31,8 +31,7 @@
  * l'affichage met les mots.
  */
 
-/** Du plus court au plus long ; l'eau à part. Le même ordre que le serveur. */
-const RUNWAY_ORDER: Readonly<Record<string, number>> = { clearing: 0, short: 1, medium: 2, long: 3, water: 4 };
+import { lands, RUNWAY_ORDER } from './piste.ts';
 
 export interface CapWorld {
   readonly regions: readonly { readonly id: string; readonly page: string; readonly route?: { readonly requires: string; readonly cost: number } }[];
@@ -73,6 +72,8 @@ export type Need =
   | 'water'
   /** En clairière : il faut l'avion des clairières. */
   | 'clearing'
+  /** Sur une corniche : il faut un planeur. */
+  | 'ledge'
   /** Une piste trop courte pour tous les avions de la flotte. */
   | 'strip';
 
@@ -120,13 +121,8 @@ export type Cap = RouteCap | { readonly kind: 'album'; readonly missing: number 
 type Plane = CapWorld['planes'][number] & { readonly tanked?: boolean };
 type Stop = CapWorld['destinations'][number];
 
-function canLand(plane: Plane, stop: Stop): boolean {
-  if (plane.runway === 'water' || stop.runway === 'water') return plane.runway === stop.runway;
-  return (RUNWAY_ORDER[plane.runway] ?? 9) <= (RUNWAY_ORDER[stop.runway] ?? -1);
-}
-
 function reaches(plane: Plane, stop: Stop, reach: number): boolean {
-  return canLand(plane, stop) && stop.distance <= plane.range * reach;
+  return lands(plane, stop) && stop.distance <= plane.range * reach;
 }
 
 /** La pièce qui fait porter plus loin (`packages/server/src/world/pieces.ts`). */
@@ -254,10 +250,11 @@ function tankFor(world: CapWorld, c: CapCompany, plane: Plane): { flying: Plane;
  * puis l'ordre du monde.
  */
 function blockerFor(world: CapWorld, c: CapCompany, fleet: Fleet, stop: Stop): Omit<Blocker, 'stops'> {
-  const landers = fleet.models.filter((m) => canLand(m, stop));
+  const landers = fleet.models.filter((m) => lands(m, stop));
   const need: Need = landers.length > 0 ? 'range'
     : stop.runway === 'water' ? 'water'
     : stop.runway === 'clearing' ? 'clearing'
+    : stop.runway === 'ledge' ? 'ledge'
     : 'strip';
   const remedies: Remedy[] = [];
   // Le 18 octobre, un Martinet acheté sur le pré : il lui faut sa piste, pas un avion de plus.

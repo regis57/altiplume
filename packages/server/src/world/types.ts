@@ -15,7 +15,7 @@ export type { Season };
 /** Un texte dans chaque langue du jeu. */
 export type Text = Readonly<Record<Locale, string>>;
 
-export type RegionId = 'brume' | 'saline' | 'archipel' | 'cuivre';
+export type RegionId = 'brume' | 'saline' | 'archipel' | 'cuivre' | 'ocre';
 
 export interface Region {
   readonly id: RegionId;
@@ -34,11 +34,16 @@ export interface Region {
 /**
  * `water` : un plan d'eau — seul un hydravion s'y pose, et il ne se pose que là.
  * `clearing` : une clairière, plus courte qu'une piste courte — seul un avion
- * fait pour (le Pic) s'y pose ; lui, en revanche, se pose partout sur la terre.
+ * fait pour (le Pic) s'y pose ; lui, en revanche, se pose sur toutes les pistes.
+ * `ledge` : une corniche — seul un planeur s'y pose ; lui aussi se pose sur toutes les
+ * pistes, mais pas entre les arbres d'une clairière.
  */
-export type Runway = 'clearing' | 'short' | 'medium' | 'long' | 'water';
-/** `canopy` : l'humidité des sous-bois — le risque d'incident est multiplié par 1,5. */
-export type Hazard = 'fog' | 'wind' | 'night' | 'ridge' | 'seawind' | 'canopy' | 'none';
+export type Runway = 'ledge' | 'clearing' | 'short' | 'medium' | 'long' | 'water';
+/**
+ * `canopy` : l'humidité des sous-bois — le risque d'incident est multiplié par 1,5.
+ * `altitude` : l'air rare — un moteur s'y essouffle, et le vol dure un quart de plus.
+ */
+export type Hazard = 'fog' | 'wind' | 'night' | 'ridge' | 'seawind' | 'canopy' | 'altitude' | 'none';
 
 export interface Destination {
   readonly id: string;
@@ -55,11 +60,11 @@ export interface Destination {
   readonly firstDeliveryStamps: number;
 }
 
-export type CargoKind = 'letters' | 'parcels' | 'urgent' | 'fragile' | 'seeds' | 'parts' | 'medicine' | 'loveletters' | 'newspapers' | 'salt' | 'shellfish' | 'copper';
+export type CargoKind = 'letters' | 'parcels' | 'urgent' | 'fragile' | 'seeds' | 'parts' | 'medicine' | 'loveletters' | 'newspapers' | 'salt' | 'shellfish' | 'copper' | 'ochre';
 
 export interface PlaneModel {
   readonly id: string;
-  readonly archetype: 'biplane' | 'monoplane' | 'trimotor' | 'seaplane' | 'highwing';
+  readonly archetype: 'biplane' | 'monoplane' | 'trimotor' | 'seaplane' | 'highwing' | 'glider';
   readonly name: Text;
   readonly description: Text;
   /** Portée en lieues, aller simple. */
@@ -77,6 +82,8 @@ export interface PlaneModel {
   readonly upkeep: number;
   /** Disponible dès l'ouverture de l'aérodrome. */
   readonly starter: boolean;
+  /** Sans moteur : ni l'air rare ni l'humidité ne le gênent, et l'atelier n'a ni cylindres ni réservoir à lui monter. */
+  readonly engineless?: boolean;
 }
 
 export type TraitId = 'nightowl' | 'thrifty' | 'daredevil' | 'weathersense' | 'goldenhands' | 'longhaul' | 'homeheart' | 'luckycharm';
@@ -227,6 +234,8 @@ export type PartId = 'moteur' | 'reservoir' | 'soute' | 'instruments';
 
 /** Une pièce de l'atelier : ce qu'elle coûte (une part du prix de l'avion) et ce qu'elle change. */
 export interface PartDef {
+  /** Une pièce de moteur : elle ne se monte pas sur un avion qui n'en a pas. */
+  readonly engine?: boolean;
   readonly id: PartId;
   readonly name: Text;
   readonly description: Text;

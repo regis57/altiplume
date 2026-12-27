@@ -692,12 +692,14 @@ input[aria-invalid='true'] { border-color: var(--erreur); }
 .scene .place .modele { display: none; }
 .scene .place[data-modele='grive'] .modele-grive, .scene .place[data-modele='martinet'] .modele-martinet,
 .scene .place[data-modele='heron'] .modele-heron, .scene .place[data-modele='pic'] .modele-pic,
-.scene .place[data-modele='sterne'] .modele-sterne, .scene .place[data-modele='goeland'] .modele-goeland { display: inline; }
+.scene .place[data-modele='milan'] .modele-milan, .scene .place[data-modele='sterne'] .modele-sterne,
+.scene .place[data-modele='goeland'] .modele-goeland { display: inline; }
 .scene .avion .verriere { fill: #a9c8de; } .scene .avion .moteur { fill: #3a3a38; } .scene .avion .tole { fill: #c3c8cc; }
 .scene .avion .flotteur { fill: #4fb3b0; } .scene .avion .coque { fill: #e9ecef; }
 .scene .modele-martinet .fuselage { fill: #7d2f22; } .scene .modele-martinet .empennage, .scene .modele-martinet .helice { fill: #2a2f33; }
 .scene .modele-heron .fuselage { fill: #9aa0a4; } .scene .modele-heron .aile { fill: #b6bcc0; } .scene .modele-heron .empennage { fill: #2f4f7a; } .scene .modele-heron .helice { fill: #2a2f33; }
 .scene .modele-pic .fuselage { fill: #2f4f7a; } .scene .modele-pic .aile { fill: #e6c67a; } .scene .modele-pic .empennage { fill: #b23a2f; }
+.scene .modele-milan .fuselage { fill: #e9e2cf; } .scene .modele-milan .aile { fill: #f6f1e7; } .scene .modele-milan .empennage { fill: #b8622e; } .scene .modele-milan .flotteur { fill: #6b5236; }
 .scene .modele-sterne .empennage { fill: #4fb3b0; }
 .scene .modele-goeland .fuselage { fill: #2a2f33; } .scene .modele-goeland .empennage { fill: #4fb3b0; } .scene .modele-goeland .helice { fill: #2a2f33; }
 @media (prefers-reduced-motion: reduce) { .scene .helice-debout, .scene .helice-couchee, .scene .hangar .fumee, [data-moment='nuit'] .scene .feu, [data-moment='crepuscule'] .scene .feu { animation: none; } }
@@ -966,6 +968,13 @@ input[aria-invalid='true'] { border-color: var(--erreur); }
 .vignette .v-aile { fill: #c9b27a; } .vignette .v-hauban { fill: #6b5a3a; } .vignette .v-fuselage { fill: #7d2f22; } .vignette .v-empennage { fill: #5a2219; } .vignette .v-helice { fill: #3a3631; } .vignette .v-roue { fill: #1f2326; }
 [data-moment='nuit'] .vignette .v-ciel-cuivre { fill: #2a2630; } [data-moment='nuit'] .vignette .v-brume-cuivre { fill: #3a3440; } [data-moment='nuit'] .vignette .v-cime-loin { fill: #3d3330; }
 [data-moment='nuit'] .vignette .v-cime-claire { fill: #6e4a2c; } [data-moment='nuit'] .vignette .v-cime { fill: #563620; } [data-moment='nuit'] .vignette .v-cime-sombre { fill: #3a2414; } [data-moment='nuit'] .vignette .v-clairiere { fill: #3a4430; } [data-moment='nuit'] .vignette .v-sous-bois { fill: #1f271b; } [data-moment='nuit'] .vignette .v-foret-fond { fill: #2e221c; } [data-moment='nuit'] .vignette .v-foret-ombre { fill: #3d3330; }
+/* Les Hauts-Plateaux d'Ocre : falaises rouges à bandes jaunes, ciel violet, moulins et planeur. */
+.vignette .v-ciel-ocre { fill: #b9a3c4; } .vignette .v-soir-ocre { fill: #d8b0b4; } .vignette .v-lueur-ocre { fill: #efc79a; } .vignette .v-mesa { fill: #c98d78; }
+.vignette .v-falaise { fill: #a9512f; } .vignette .v-falaise-haut { fill: #d98a55; } .vignette .v-ocre-jaune { fill: #dba24a; } .vignette .v-porte { fill: #5a2a1c; } .vignette .v-plateau { fill: #b5673a; }
+.vignette .v-moulin { fill: #efe3cb; } .vignette .v-toit-moulin { fill: #6b4a3a; } .vignette .v-aile-moulin { fill: #4a3a34; } .vignette .v-planeur { fill: #f1ece0; }
+[data-moment='nuit'] .vignette .v-ciel-ocre { fill: #231f33; } [data-moment='nuit'] .vignette .v-soir-ocre { fill: #2e2638; } [data-moment='nuit'] .vignette .v-lueur-ocre { fill: #43303c; } [data-moment='nuit'] .vignette .v-mesa { fill: #3a2a34; }
+[data-moment='nuit'] .vignette .v-falaise { fill: #55291c; } [data-moment='nuit'] .vignette .v-falaise-haut { fill: #7a4a34; } [data-moment='nuit'] .vignette .v-ocre-jaune { fill: #7d5c30; } [data-moment='nuit'] .vignette .v-porte { fill: #2a1510; } [data-moment='nuit'] .vignette .v-plateau { fill: #5a3424; }
+[data-moment='nuit'] .vignette .v-moulin { fill: #8f8778; } [data-moment='nuit'] .vignette .v-toit-moulin { fill: #3a2a24; } [data-moment='nuit'] .vignette .v-aile-moulin { fill: #241d1b; } [data-moment='nuit'] .vignette .v-planeur { fill: #b9b2a8; }
 
 /* ---- La scène vivante ---- */
 

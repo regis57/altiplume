@@ -4,7 +4,7 @@ import { ablePlanes, crewEstimate, crewProblem, isResting, pickPlane, type Envoi
 import { convoyState } from '../src/convoi.ts';
 
 /** Le vrai monde (copie vérifiée par `packages/server/test/world.test.ts`). */
-const world = JSON.parse(readFileSync(new URL('./monde-du-cap.json', import.meta.url), 'utf8')) as EnvoiWorld & { destinations: { id: string; distance: number; runway: string }[] };
+const world = JSON.parse(readFileSync(new URL('./monde-du-cap.json', import.meta.url), 'utf8')) as EnvoiWorld & { destinations: { id: string; distance: number; runway: string; hazard: string }[] };
 const stop = (id: string) => world.destinations.find((d) => d.id === id)!;
 
 const plane = (id: string, model: string, busyUntil: number | null = null) => ({ id, model, busyUntil });
@@ -80,5 +80,24 @@ describe('le repos du pilote se compte à l\'horloge du serveur', () => {
     expect(isResting({ restedAt: 1_000 }, 999)).toBe(true);
     expect(isResting({ restedAt: 1_000 }, 1_000)).toBe(false);
     expect(isResting({ restedAt: null }, 0)).toBe(false);
+  });
+});
+
+describe("l'air rare et les corniches", () => {
+  const c: EnvoiCompany = {
+    planes: [plane('p1', 'pic'), plane('p2', 'milan')], pilots: [pilot('a', 'prosper')], zones: { hangar: 3 }, season: { id: 'automne' },
+  };
+
+  it("annonce un quart de plus pour un moteur dans l'air rare, et rien de plus pour le planeur", () => {
+    const { distance } = stop('roussiere');
+    expect(crewEstimate(world, c, 'p1', 'a', stop('roussiere'))!.durationMs).toBe(Math.round((distance / 13) * 3_600_000 * 1.25));
+    expect(crewEstimate(world, c, 'p2', 'a', stop('roussiere'))!.durationMs).toBe(Math.round((distance / 11) * 3_600_000));
+  });
+
+  it('choisit le planeur pour une corniche, le Pic pour une clairière', () => {
+    expect(crewProblem(world, c, 'p1', 1, stop('auberge-du-col'))).toBe('needs_glider');
+    expect(crewProblem(world, c, 'p2', 1, stop('sonnefeuille'))).toBe('needs_clearing_plane');
+    expect(pickPlane(world, c, stop('auberge-du-col'), 1)).toBe('p2');
+    expect(pickPlane(world, c, stop('sonnefeuille'), 1)).toBe('p1');
   });
 });

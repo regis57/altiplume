@@ -135,6 +135,15 @@ export const STAMPS: readonly Stamp[] = [
   { id: 's-vert-de-gris', name: { fr: 'Vert-de-Gris', en: 'Verdigris' }, description: { fr: "Première livraison à la mine verte.", en: 'First delivery to the green mine.' } },
   { id: 's-le-hetre-roi', name: { fr: 'Le Hêtre-Roi', en: 'Kingbeech' }, description: { fr: "Première livraison au cœur de la forêt.", en: 'First delivery to the heart of the forest.' } },
   { id: 's-clairiere', name: { fr: 'Dans la clairière', en: 'Into the clearing' }, description: { fr: "Le premier atterrissage de la compagnie entre les arbres.", en: "The company's first landing among the trees." } },
+  // Hauts-Plateaux d'Ocre
+  { id: 's-route-ocre', name: { fr: 'La route du col', en: 'The pass road' }, description: { fr: "Une boussole neuve et un manteau de laine contre dix-huit cachets. Au-dessus du col, la terre change de couleur.", en: 'A new compass and a wool coat for eighteen stamps. Above the pass, the earth changes colour.' } },
+  { id: 's-pied-du-col', name: { fr: 'Le Pied-du-Col', en: 'Passfoot' }, description: { fr: "Première livraison sous les lacets.", en: 'First delivery below the hairpins.' } },
+  { id: 's-roussiere', name: { fr: 'Roussière', en: 'Ruddlestone' }, description: { fr: "Première livraison entre la falaise rouge et la jaune.", en: 'First delivery between the red cliff and the yellow.' } },
+  { id: 's-auberge-du-col', name: { fr: "L'Auberge du Col", en: 'Highpass Inn' }, description: { fr: "Première livraison à la lampe de la mère d'Ilias.", en: "First delivery to the lamp Ilias's mother keeps." } },
+  { id: 's-champ-des-vents', name: { fr: 'Le Champ-des-Vents', en: 'Windlow' }, description: { fr: "Première livraison aux onze moulins.", en: 'First delivery to the eleven mills.' } },
+  { id: 's-haute-bergerie', name: { fr: 'La Haute-Bergerie', en: 'Ewelaw' }, description: { fr: "Première livraison au deuxième coup de sifflet.", en: 'First delivery, on the second whistle.' } },
+  { id: 's-table-aux-etoiles', name: { fr: 'La Table-aux-Étoiles', en: 'Starledge' }, description: { fr: "Première livraison à trois lanternes rouges.", en: 'First delivery to three red lanterns.' } },
+  { id: 's-corniche', name: { fr: 'Sur la corniche', en: 'On the ledge' }, description: { fr: "Le premier atterrissage de la compagnie sans moteur, là où il n'y a pas de piste.", en: "The company's first landing without an engine, where there is no strip at all." } },
   // Les saisons : une page pour la première livraison de chacune, et une pour l'année entière
   { id: 's-printemps', name: { fr: 'Premier printemps', en: 'First spring' }, description: { fr: "Une livraison au-dessus des vergers en fleur.", en: 'A delivery over the orchards in blossom.' } },
   { id: 's-ete', name: { fr: 'Premier été', en: 'First summer' }, description: { fr: "Une livraison sous un ciel sans brume.", en: 'A delivery under a sky without fog.' } },
@@ -146,4 +155,5 @@ export const STAMPS: readonly Stamp[] = [
   { id: 's-fonderie', name: { fr: 'La coulée', en: 'The pour' }, description: { fr: "Le bronze est arrivé à Sonnefeuille. Frère Anselme a rallumé le four.", en: 'The bronze has reached Ringleaf. Brother Anselm has lit the furnace again.' } },
   { id: 's-cloche', name: { fr: 'La cloche de Sainte-Lueur', en: 'The Glimmerkirk bell' }, description: { fr: "Elle sonne au-dessus de l'eau quand le courrier arrive. Les enfants ne comptent plus les hublots.", en: "It rings out over the water when the mail comes in. The children don't count portholes any more." } },
   { id: 's-foret', name: { fr: 'Toute la forêt', en: 'The whole wood' }, description: { fr: "Les six clairières ont reçu votre courrier. Sous les hêtres, on connaît maintenant le bruit de votre moteur.", en: 'All six clearings have had your mail. Under the beeches, they know the sound of your engine now.' } },
+  { id: 's-ocre', name: { fr: 'Tous les plateaux', en: 'The whole Reach' }, description: { fr: "Les six villages perchés ont reçu votre courrier. Les meuniers disent qu'ils vous entendent venir au silence que vous faites.", en: 'All six perched villages have had your mail. The millers say they can hear you coming by the silence you make.' } },
 ];

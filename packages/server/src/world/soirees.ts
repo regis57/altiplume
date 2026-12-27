@@ -87,6 +87,21 @@ export const EVENINGS: readonly Evening[] = [
     ],
   },
   {
+    id: 'so-le-bon-vent', pilots: ['nour', 'basile'], level: 2, crew: 2,
+    title: { fr: 'Le vent de quatre heures', en: "The four o'clock wind" },
+    lines: [
+      { who: 'narrator', text: { fr: "La porte du café bat. Nour et Basile se tournent vers elle en même temps, du même côté, avec la même grimace.", en: 'The café door bangs. Nour and Basile turn towards it at the same moment, on the same side, pulling the same face.' } },
+      { who: 'basile', text: { fr: "Celui-là, chez nous, on l'appelle le Voleur. Il passe à quatre heures et il prend les chapeaux.", en: 'We call that one the Thief, where I come from. Comes by at four and takes the hats.' } },
+      { who: 'nour', text: { fr: "Chez nous, c'est la Meunière. Elle passe à quatre heures et demie. C'est elle qui finit la journée.", en: "We call her the Miller's Wife. She comes by at half past four. She's the one who finishes the day's work." } },
+      { who: 'you', text: { fr: "C'est le même vent ?", en: 'Is it the same wind?' } },
+      { who: 'nour', text: { fr: "Il lui faut une demi-heure pour aller de chez lui à chez moi.", en: 'It takes half an hour to get from his place to mine.' } },
+      { who: 'narrator', text: { fr: "Basile compte quelque chose sur ses doigts. Il s'arrête, regarde Nour, recompte.", en: 'Basile is counting something on his fingers. He stops, looks at Nour, and counts again.' } },
+      { who: 'basile', text: { fr: "Dites. Il y a vingt ans, j'ai perdu un chapeau de paille. Avec un ruban bleu.", en: 'Tell me. Twenty years ago I lost a straw hat. It had a blue ribbon.' } },
+      { who: 'nour', text: { fr: "Sur l'aile du troisième moulin. Il y a tourné tout un été. On croyait que c'était un cadeau.", en: 'On the sail of the third mill. It went round there all summer. We thought it was a present.' } },
+      { who: 'narrator', text: { fr: "La porte bat encore. Basile se lève et la cale avec une chaise, sans se presser, comme on raccompagne quelqu'un.", en: 'The door bangs again. Basile gets up and wedges it with a chair, taking his time, the way you see a visitor out.' } },
+    ],
+  },
+  {
     id: 'so-grande-tablee', pilots: ['prosper'], level: 3, crew: 6,
     title: { fr: 'La grande tablée', en: 'The long table' },
     lines: [

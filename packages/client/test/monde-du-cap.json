@@ -27,6 +27,14 @@
         "requires": "s-vallee",
         "cost": 12
       }
+    },
+    {
+      "id": "ocre",
+      "page": "s-ocre",
+      "route": {
+        "requires": "s-foret",
+        "cost": 18
+      }
     }
   ],
   "destinations": [
@@ -34,145 +42,211 @@
       "id": "pont-de-brume",
       "region": "brume",
       "distance": 1,
-      "runway": "medium"
+      "runway": "medium",
+      "hazard": "none"
     },
     {
       "id": "les-tilleuls",
       "region": "brume",
       "distance": 1.6,
-      "runway": "short"
+      "runway": "short",
+      "hazard": "none"
     },
     {
       "id": "moulin-gris",
       "region": "brume",
       "distance": 2.2,
-      "runway": "medium"
+      "runway": "medium",
+      "hazard": "fog"
     },
     {
       "id": "haut-ferrand",
       "region": "brume",
       "distance": 2.8,
-      "runway": "short"
+      "runway": "short",
+      "hazard": "ridge"
     },
     {
       "id": "lanterne-du-val",
       "region": "brume",
       "distance": 3.6,
-      "runway": "medium"
+      "runway": "medium",
+      "hazard": "night"
     },
     {
       "id": "combe-aux-rosees",
       "region": "brume",
       "distance": 6,
-      "runway": "long"
+      "runway": "long",
+      "hazard": "wind"
     },
     {
       "id": "port-sel",
       "region": "saline",
       "distance": 7.5,
-      "runway": "medium"
+      "runway": "medium",
+      "hazard": "seawind"
     },
     {
       "id": "les-oeillets",
       "region": "saline",
       "distance": 7.9,
-      "runway": "short"
+      "runway": "short",
+      "hazard": "none"
     },
     {
       "id": "marais-blanc",
       "region": "saline",
       "distance": 9.6,
-      "runway": "medium"
+      "runway": "medium",
+      "hazard": "fog"
     },
     {
       "id": "anse-aux-goemons",
       "region": "saline",
       "distance": 10.5,
-      "runway": "water"
+      "runway": "water",
+      "hazard": "seawind"
     },
     {
       "id": "phare-de-brisant",
       "region": "saline",
       "distance": 11.5,
-      "runway": "water"
+      "runway": "water",
+      "hazard": "night"
     },
     {
       "id": "ile-sainte-ambre",
       "region": "saline",
       "distance": 13,
-      "runway": "water"
+      "runway": "water",
+      "hazard": "seawind"
     },
     {
       "id": "ile-aux-fanaux",
       "region": "archipel",
       "distance": 14,
-      "runway": "water"
+      "runway": "water",
+      "hazard": "night"
     },
     {
       "id": "grand-recif",
       "region": "archipel",
       "distance": 15,
-      "runway": "water"
+      "runway": "water",
+      "hazard": "seawind"
     },
     {
       "id": "sainte-lueur",
       "region": "archipel",
       "distance": 16,
-      "runway": "water"
+      "runway": "water",
+      "hazard": "night"
     },
     {
       "id": "le-rocher-noir",
       "region": "archipel",
       "distance": 17,
-      "runway": "water"
+      "runway": "water",
+      "hazard": "seawind"
     },
     {
       "id": "anse-des-lanternes",
       "region": "archipel",
       "distance": 18,
-      "runway": "water"
+      "runway": "water",
+      "hazard": "night"
     },
     {
       "id": "ile-du-bout",
       "region": "archipel",
       "distance": 19,
-      "runway": "water"
+      "runway": "water",
+      "hazard": "night"
     },
     {
       "id": "les-charbonnieres",
       "region": "cuivre",
       "distance": 7,
-      "runway": "short"
+      "runway": "short",
+      "hazard": "canopy"
     },
     {
       "id": "villechaudron",
       "region": "cuivre",
       "distance": 8,
-      "runway": "medium"
+      "runway": "medium",
+      "hazard": "none"
     },
     {
       "id": "les-scieries",
       "region": "cuivre",
       "distance": 9,
-      "runway": "short"
+      "runway": "short",
+      "hazard": "canopy"
     },
     {
       "id": "sonnefeuille",
       "region": "cuivre",
       "distance": 10,
-      "runway": "clearing"
+      "runway": "clearing",
+      "hazard": "canopy"
     },
     {
       "id": "vert-de-gris",
       "region": "cuivre",
       "distance": 11,
-      "runway": "clearing"
+      "runway": "clearing",
+      "hazard": "canopy"
     },
     {
       "id": "le-hetre-roi",
       "region": "cuivre",
       "distance": 12,
-      "runway": "clearing"
+      "runway": "clearing",
+      "hazard": "night"
+    },
+    {
+      "id": "pied-du-col",
+      "region": "ocre",
+      "distance": 9.3,
+      "runway": "medium",
+      "hazard": "ridge"
+    },
+    {
+      "id": "roussiere",
+      "region": "ocre",
+      "distance": 10.2,
+      "runway": "short",
+      "hazard": "altitude"
+    },
+    {
+      "id": "auberge-du-col",
+      "region": "ocre",
+      "distance": 11.2,
+      "runway": "ledge",
+      "hazard": "altitude"
+    },
+    {
+      "id": "champ-des-vents",
+      "region": "ocre",
+      "distance": 12.5,
+      "runway": "short",
+      "hazard": "altitude"
+    },
+    {
+      "id": "haute-bergerie",
+      "region": "ocre",
+      "distance": 13.5,
+      "runway": "ledge",
+      "hazard": "altitude"
+    },
+    {
+      "id": "table-aux-etoiles",
+      "region": "ocre",
+      "distance": 14.5,
+      "runway": "ledge",
+      "hazard": "night"
     }
   ],
   "planes": [
@@ -259,6 +333,19 @@
         "soute": 1290,
         "instruments": 370
       }
+    },
+    {
+      "id": "milan",
+      "range": 15,
+      "runway": "ledge",
+      "capacity": 1,
+      "speed": 11,
+      "upkeep": 2,
+      "parts": {
+        "soute": 1010,
+        "instruments": 290
+      },
+      "engineless": true
     }
   ],
   "parts": [
@@ -356,6 +443,22 @@
         "homeheart"
       ],
       "wage": 9
+    },
+    {
+      "id": "nour",
+      "traits": [
+        "weathersense",
+        "longhaul"
+      ],
+      "wage": 11
+    },
+    {
+      "id": "basile",
+      "traits": [
+        "luckycharm",
+        "homeheart"
+      ],
+      "wage": 8
     }
   ],
   "traits": [
@@ -576,6 +679,16 @@
         "price": 3150
       },
       "region": "cuivre"
+    },
+    {
+      "id": "o-milan",
+      "kind": "opportunity",
+      "offer": {
+        "type": "plane",
+        "model": "milan",
+        "price": 2450
+      },
+      "region": "ocre"
     }
   ],
   "stamps": [
@@ -700,6 +813,30 @@
       "id": "s-clairiere"
     },
     {
+      "id": "s-route-ocre"
+    },
+    {
+      "id": "s-pied-du-col"
+    },
+    {
+      "id": "s-roussiere"
+    },
+    {
+      "id": "s-auberge-du-col"
+    },
+    {
+      "id": "s-champ-des-vents"
+    },
+    {
+      "id": "s-haute-bergerie"
+    },
+    {
+      "id": "s-table-aux-etoiles"
+    },
+    {
+      "id": "s-corniche"
+    },
+    {
       "id": "s-printemps"
     },
     {
@@ -725,6 +862,9 @@
     },
     {
       "id": "s-foret"
+    },
+    {
+      "id": "s-ocre"
     }
   ],
   "seasons": [

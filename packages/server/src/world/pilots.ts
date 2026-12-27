@@ -313,7 +313,7 @@ export const PILOTS: readonly PilotTemplate[] = [
           affinity: 7,
           title: { fr: 'Le porte-bonheur', en: 'The lucky charm' },
           lines: [
-            { who: 'narrator', text: { fr: "Yse prétend que Teodor a de la chance. Il a traversé un grain sans une goutte, trouvé une pièce rare au marché, et le bac était à quai quand il est arrivé.", en: 'Ysé claims Teodor is lucky. He crossed a squall without a drop, found a rare part at the market, and the ferry was at the quay when he arrived.' } },
+            { who: 'narrator', text: { fr: "Ysé prétend que Teodor a de la chance. Il a traversé un grain sans une goutte, trouvé une pièce rare au marché, et le bac était à quai quand il est arrivé.", en: 'Ysé claims Teodor is lucky. He crossed a squall without a drop, found a rare part at the market, and the ferry was at the quay when he arrived.' } },
             { who: 'you', text: { fr: "C'est le foulard ?", en: 'Is it the scarf?' } },
             { who: 'pilot', text: { fr: "Le foulard est à mon frère. Il est resté dans le désert. La chance, c'est de regarder plus longtemps que les autres avant de décider. Les gens appellent ça de la chance parce qu'ils ne voient pas le regard.", en: "The scarf is my brother's. He stayed in the desert. Luck is looking longer than the others before deciding. People call it luck because they don't see the looking." } },
             { who: 'pilot', text: { fr: "Mais je ne contredis pas Ysé. Ça lui fait plaisir, et ça ne coûte rien.", en: "But I don't contradict Ysé. It makes her happy, and it costs nothing." } },
@@ -472,6 +472,101 @@ export const PILOTS: readonly PilotTemplate[] = [
             { who: 'you', text: { fr: "Pour qui ?", en: 'Who is it for?' } },
             { who: 'pilot', text: { fr: "Pour Sainte-Lueur. La chapelle de l'île n'a jamais eu de cloche : les enfants guettent le courrier en comptant les hublots. Je voudrais qu'ils l'entendent arriver.", en: 'For Glimmerkirk. The island chapel has never had a bell: the children watch for the mail by counting portholes. I\'d like them to hear it coming.' } },
             { who: 'narrator', text: { fr: "Elle pose le doigt sur le chiffre écrit sous la cloche : son poids. Puis elle vous regarde. « Ça ne tiendra jamais dans un seul avion. »", en: 'She puts her finger on the number written under the bell: its weight. Then she looks at you. "It\'ll never fit in one plane."' } },
+          ],
+        },
+      ],
+    },
+  },
+  // ---- Les Hauts-Plateaux d'Ocre — une femme, un homme ; la parité tient à douze ----
+  {
+    id: 'nour', gender: 'f', age: 33,
+    name: { fr: 'Nour Vasseur', en: 'Nour Vasseur' },
+    origin: { fr: 'Le Champ-des-Vents', en: 'Windlow' },
+    traits: ['weathersense', 'longhaul'],
+    portrait: { fr: "Un foulard clair noué sur la nuque, les yeux plissés par l'habitude du plein vent, et au poignet un ruban de toile qu'elle regarde plus souvent que l'heure.", en: 'A pale scarf tied at the nape, eyes narrowed by years of open wind, and round her wrist a ribbon of canvas she checks more often than the time.' },
+    greeting: { fr: "J'ai appris à voler sans moteur. Avec un moteur, j'ai un peu l'impression de tricher. Je m'y ferai.", en: "I learned to fly without an engine. With one, I feel I'm cheating a little. I'll get used to it." },
+    wage: 11, starter: false,
+    story: {
+      title: { fr: 'Le onzième moulin', en: 'The Eleventh Mill' },
+      scenes: [
+        {
+          affinity: 3,
+          title: { fr: 'Le ruban', en: 'The ribbon' },
+          lines: [
+            { who: 'narrator', text: { fr: "Avant chaque départ, Nour lève le poignet et laisse pendre son ruban de toile. Elle attend qu'il se décide.", en: 'Before every departure, Nour lifts her wrist and lets the canvas ribbon hang. She waits for it to make up its mind.' } },
+            { who: 'you', text: { fr: "Nous avons une manche à air, vous savez.", en: 'We do have a windsock, you know.' } },
+            { who: 'pilot', text: { fr: "Elle dit d'où vient le vent. Le ruban me dit s'il compte rester.", en: 'That tells you where the wind is from. The ribbon tells me whether it means to stay.' } },
+            { who: 'narrator', text: { fr: "Le ruban frémit, retombe, frémit encore. Elle hoche la tête, comme si on lui avait répondu.", en: 'The ribbon stirs, drops, stirs again. She nods, as if someone had answered.' } },
+            { who: 'pilot', text: { fr: "Vingt minutes. Après, il ira voir ailleurs. Lui aussi, il a du courrier.", en: "Twenty minutes. After that it'll be off somewhere else. It has its own mail to deliver." } },
+          ],
+        },
+        {
+          affinity: 7,
+          title: { fr: 'La toile', en: 'The canvas' },
+          lines: [
+            { who: 'narrator', text: { fr: "Il pleut. Nour recoud un accroc dans une aile, à petits points très serrés. Le fil est ciré, l'aiguille est courbe : ce ne sont pas des outils d'aviation.", en: "It's raining. Nour is mending a tear in a wing, in tiny close stitches. The thread is waxed and the needle is curved: these are not an airman's tools." } },
+            { who: 'pilot', text: { fr: "C'est l'aiguille de mon père. Il y a onze moulins au Champ-des-Vents, et le onzième, c'était le nôtre.", en: "It's my father's needle. There are eleven mills at Windlow, and the eleventh was ours." } },
+            { who: 'you', text: { fr: "C'était ?", en: 'Was?' } },
+            { who: 'pilot', text: { fr: "Un hiver, il a démonté les ailes. J'avais quinze ans, je regardais les buses toute la journée. Il a pris la toile, les lattes, tout, et il m'a fait un planeur. Le moulin n'a plus tourné. Il disait qu'il n'avait jamais aimé la farine.", en: "One winter he took the sails down. I was fifteen, and I spent my days watching the buzzards. He took the canvas, the laths, all of it, and built me a glider. The mill never turned again. He used to say he'd never cared for flour." } },
+            { who: 'narrator', text: { fr: "Elle coupe le fil avec les dents, et lisse la toile du plat de la main, longtemps.", en: 'She bites off the thread, and smooths the canvas with the flat of her hand, for a long time.' } },
+          ],
+        },
+        {
+          affinity: 12,
+          title: { fr: 'Dix, et puis onze', en: 'Ten, and then eleven' },
+          lines: [
+            { who: 'narrator', text: { fr: "Un colis attend dans le hangar, plus long qu'un homme, adressé au Champ-des-Vents. C'est de la toile neuve. Nour a payé le port avec ses trois dernières paies.", en: 'There is a parcel waiting in the hangar, longer than a man is tall, addressed to Windlow. It is new canvas. Nour has paid the postage with her last three wages.' } },
+            { who: 'pilot', text: { fr: "Quatre ailes. J'ai fait couper à ses mesures, il les avait notées derrière la porte. Il va dire que c'est de l'argent jeté.", en: "Four sails. I had them cut to his measurements; he'd written them down behind the door. He'll say it's money thrown away." } },
+            { who: 'you', text: { fr: "Et ensuite ?", en: 'And then?' } },
+            { who: 'pilot', text: { fr: "Ensuite, il ira voir si les cordes tiennent. Juste pour voir.", en: "Then he'll go and see whether the ropes still hold. Just to see." } },
+            { who: 'narrator', text: { fr: "Une semaine plus tard, en passant au-dessus du plateau, elle coupe les gaz sans prévenir. Dans le silence, vous comptez ensemble. Dix. Et puis, un peu en retard sur les autres, onze.", en: 'A week later, passing over the plateau, she cuts the engine without a word of warning. In the silence, the two of you count together. Ten. And then, a little behind the others, eleven.' } },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    id: 'basile', gender: 'm', age: 63,
+    name: { fr: 'Basile Roumieu', en: 'Basile Roumieu' },
+    origin: { fr: 'La Haute-Bergerie', en: 'Ewelaw' },
+    traits: ['luckycharm', 'homeheart'],
+    portrait: { fr: "Une moustache blanche, une veste de laine qui sent la brebis malgré les lavages, et une façon de siffler entre ses dents qui fait lever la tête à tous les chiens du chemin.", en: 'A white moustache, a wool jacket that smells of sheep however often it is washed, and a way of whistling through his teeth that makes every dog on the lane look up.' },
+    greeting: { fr: "J'ai laissé le troupeau à mon frère. Quarante ans à regarder passer les autres par en dessous, ça suffit. J'ai mon brevet, et je sais compter.", en: "I've left the flock to my brother. Forty years of watching other people go over is enough. I've got my licence, and I can count." },
+    wage: 8, starter: false,
+    story: {
+      title: { fr: 'Cent douze', en: 'A Hundred and Twelve' },
+      scenes: [
+        {
+          affinity: 3,
+          title: { fr: 'Le compte', en: 'The count' },
+          lines: [
+            { who: 'narrator', text: { fr: "Tous les soirs, avant de rentrer, Basile fait le tour du terrain en remuant les lèvres. Il touche une aile, une roue, le dossier d'une chaise.", en: 'Every evening, before going in, Basile walks round the field with his lips moving. He touches a wing, a wheel, the back of a chair.' } },
+            { who: 'you', text: { fr: "Vous cherchez quelque chose ?", en: 'Have you lost something?' } },
+            { who: 'pilot', text: { fr: "Non. Je compte. Les avions, les gens, le chat. Là-haut j'en avais cent douze ; ici, c'est plus vite fait, mais ça bouge davantage.", en: "No. I'm counting. The planes, the people, the cat. Up there I had a hundred and twelve; it's quicker here, but they move about more." } },
+            { who: 'narrator', text: { fr: "Il vous regarde, et sa main se pose une seconde sur votre épaule.", en: 'He looks at you, and for a second his hand rests on your shoulder.' } },
+            { who: 'pilot', text: { fr: "Vous, je vous compte en dernier. Comme le berger.", en: 'You I count last. Like the shepherd.' } },
+          ],
+        },
+        {
+          affinity: 7,
+          title: { fr: 'Cent treize', en: 'A hundred and thirteen' },
+          lines: [
+            { who: 'narrator', text: { fr: "Au retour d'un vol, Basile raconte sans qu'on lui demande rien, en délaçant ses bottes.", en: 'Back from a flight, Basile starts telling it without being asked, while he unlaces his boots.' } },
+            { who: 'pilot', text: { fr: "Un soir de neige, j'ai compté cent treize. J'ai recommencé trois fois. On en perd, des bêtes. On n'en gagne pas.", en: "One snowy night I counted a hundred and thirteen. I did it over three times. You lose animals. You don't gain them." } },
+            { who: 'you', text: { fr: "Et alors ?", en: 'And?' } },
+            { who: 'pilot', text: { fr: "Un gamin. Sept ans, au milieu des brebis, avec une écharpe rouge et la moitié d'un pain. Il était parti de l'auberge pour voir où dormaient les avions. Je l'ai ramené sur mon dos. Il a compté les virages tout haut, pour savoir ce que ça coûtait.", en: "A boy. Seven years old, in among the ewes, with a red scarf and half a loaf. He'd walked out of the inn to find out where the planes slept. I took him home on my back. He counted the bends out loud, to work out what it cost." } },
+            { who: 'narrator', text: { fr: "De l'autre côté du hangar, quelqu'un resserre une écharpe rouge délavée, et fait comme s'il n'avait rien entendu.", en: 'On the other side of the hangar, somebody tightens a faded red scarf and pretends not to have heard.' } },
+          ],
+        },
+        {
+          affinity: 12,
+          title: { fr: 'Le compte est bon', en: 'All present' },
+          lines: [
+            { who: 'narrator', text: { fr: "Il est tard, et un avion n'est pas rentré. Rien de grave : du vent, un détour. Tout le monde est allé se coucher, sauf Basile, assis sur la barrière.", en: "It's late, and one plane isn't back. Nothing serious: some wind, the long way round. Everyone has gone to bed except Basile, who is sitting on the gate." } },
+            { who: 'you', text: { fr: "Vous n'êtes pas obligé d'attendre.", en: "You don't have to wait up." } },
+            { who: 'pilot', text: { fr: "Un compte, ça ne se finit pas à une près. Mon frère m'a écrit : il en a cent douze ce soir. Moi, il m'en manque une.", en: "You can't leave a count one short. My brother's written: he has his hundred and twelve tonight. I've one missing." } },
+            { who: 'narrator', text: { fr: "Il siffle, deux coups, entre ses dents. C'est absurde, à cette distance. Un moteur répond, derrière la crête.", en: 'He whistles, twice, through his teeth. It makes no sense, at that distance. An engine answers, behind the ridge.' } },
+            { who: 'pilot', text: { fr: "Là. Le compte est bon. On peut fermer.", en: "There. That's everyone. We can shut the gate." } },
           ],
         },
       ],

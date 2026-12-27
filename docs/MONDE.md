@@ -150,6 +150,42 @@ le relevé des clairières du garde, une lettre de candidature) ne se tirent qu'
 la route ouverte. Deux contrats préparent la suite : la cire pour le moule de
 Sonnefeuille, et une lettre pour le creux du Hêtre-Roi.
 
+## Les Hauts-Plateaux d'Ocre (*Ochre Reach*) — 26 décembre 2026
+
+Passé Combe-aux-Rosées, une route monte en lacets jusqu'à un col ; derrière le col, la
+terre devient rouge, puis jaune, puis violette quand le soir tombe. On y vit perché : un
+village taillé dans une falaise d'ocre, onze moulins sur un plateau nu, l'auberge que
+tient la mère d'Ilias. **La route s'ouvre** contre **18 cachets**, une fois « Toute la
+forêt » dans l'album.
+
+| Escale | Anglais | Lieues | Vol (Milan) | Piste | Particularité | Courrier |
+|---|---|---|---|---|---|---|
+| **Le Pied-du-Col** | Passfoot | 9,3 | 51 min | moyenne | Le dernier village avant la montée, ses muletiers | lettres, urgent, colis |
+| **Roussière** | Ruddlestone | 10,2 | 56 min | courte | Une falaise rouge, une falaise jaune, l'ocre de tous les volets de la vallée ; air rare | ocre, pièces, lettres |
+| **L'Auberge du Col** | Highpass Inn | 11,2 | 61 min | **corniche** | La mère d'Ilias, une lampe qui ne s'éteint jamais ; air rare | lettres, colis, journaux |
+| **Le Champ-des-Vents** | Windlow | 12,5 | 68 min | courte | Onze moulins qu'on entend de loin ; air rare | pièces, semences, lettres |
+| **La Haute-Bergerie** | Ewelaw | 13,5 | 74 min | **corniche** | Le berger siffle deux fois quand le rebord est libre ; air rare | médicaments, lettres, colis |
+| **La Table-aux-Étoiles** | Starledge | 14,5 | 79 min | **corniche** | Trois astronomes qui vivent à l'envers, trois lanternes rouges ; nuit | fragile, lettres, urgent |
+
+**La corniche** n'est pas une piste : un rebord d'herbe au-dessus du vide. Seul un planeur
+s'y pose, le **Milan**. Lui se pose aussi sur toutes les pistes, mais ni sur l'eau, ni dans
+une clairière : ses longues ailes n'y entrent pas. Le Pied-du-Col est à portée du Martinet
+et du Pic, et de la Grive avec un réservoir d'aile ou un pilote de Longues routes
+(8 × 1,2 = 9,6). Roussière demande le Pic ou le Milan ; le Champ-des-Vents, le Milan, ou le
+Pic avec un réservoir ou un pilote de Longues routes (12 × 1,2 = 14,4). Le premier
+atterrissage sur une corniche colle « Sur la corniche » ; les six escales, « Tous les
+plateaux ».
+
+**L'air rare** (Roussière, l'Auberge, le Champ-des-Vents, la Haute-Bergerie) essouffle les
+moteurs : un vol y dure **un quart de plus**. Le Milan n'a pas de moteur : le Pic met 59
+minutes jusqu'à Roussière, le Milan, moins rapide, 56. La Table-aux-Étoiles suit la règle
+des lanternes : une arrivée après le coucher du soleil vaut « Vol de nuit ».
+
+Douze contrats, un fret lourd (le poêle de la bergerie), deux imprévus (la poussière rouge
+dans les filtres, un train de mules arrêté au bout de la piste) et trois opportunités (le
+Milan des meuniers, la carte des vents, un voyageur qui regarde un avion se poser) ne se
+tirent qu'une fois la route ouverte.
+
 ## Le fret lourd — v0.3
 
 Certains courriers pèsent plus qu'aucun avion capable de se poser là-bas n'en
@@ -169,6 +205,7 @@ Le premier convoi colle « Le premier convoi ».
 | Sel pour les quais | Port-Sel | 3 | Grive, Martinet, Pic (2) | 413 F + 50 |
 | Le treuil de la capitainerie | Port-Sel | 3 | Grive, Martinet, Pic (2) | 475 F + 63 |
 | Le bronze de la cloche | Sonnefeuille | 3 | le Pic seul (2) | 650 F + 88 |
+| Le poêle de la bergerie | La Haute-Bergerie | 2 | le Milan seul (1) | 700 F + 95 |
 | La cloche de Sainte-Lueur | Sainte-Lueur | 6 | Sterne (3), Goéland (4) | 1 750 F + 200 |
 
 **La cloche** est une chaîne : la cire pour le moule (un contrat ordinaire de
@@ -221,25 +258,30 @@ bouton, seule la saison du jour choisit le thème.
 | **Sterne S-1** | Tern S-1 | hydravion | 14 | 3 | 14 l/h | 90 % | **eau** | 4 725 F (3 850 F en occasion, à Port-Sel) |
 | **Goéland G-4** | Gull G-4 | hydravion long-courrier | 22 | 4 | 16 l/h | 91 % | **eau** | 7 800 F (6 600 F en occasion, à Port-Sel) |
 | **Pic P-1** | Woodpecker W-1 | monoplan à aile haute | 12 | 2 | 13 l/h | 93 % | **clairière** | 3 675 F (3 150 F en occasion, à Villechaudron) |
+| **Milan V-0** | Kite V-0 | planeur postal | 15 | 1 | 11 l/h | 88 % | **corniche** | 2 900 F (2 450 F en occasion, au Champ-des-Vents) |
 
-Six oiseaux, six caractères : la Grive pardonne tout, le Martinet file et
+Sept oiseaux, sept caractères : la Grive pardonne tout, le Martinet file et
 casse, le Héron porte et exige une grande piste, la Sterne se pose sur l'eau — et
 seulement sur l'eau. Elle ne dort pas au hangar : il lui faut un **ponton**. Le Goéland
 porte plus loin et plus lourd, et préfère la nuit calme au vent de mer. Le **Pic** se
 pose où se pose un pic : sur cinquante pas, entre les arbres. Il n'est pas rapide ; il
-n'a pas besoin de l'être. Il dort au hangar, comme la Grive.
+n'a pas besoin de l'être. Il dort au hangar, comme la Grive. Le **Milan** n'a pas de
+moteur : il monte au treuil, attend le vent et se pose sur un rebord d'herbe. Il ne coûte
+presque rien à faire voler (2 F d'entretien) et ne porte qu'un sac ; quand le vent tombe, il
+faut aller le chercher plus loin, et c'est là son incident. Il dort au hangar, lui aussi.
 
 ## Les pilotes
 
-Dix pilotes, cinq femmes et cinq hommes, dix lieux d'origine.
+Douze pilotes, six femmes et six hommes, douze lieux d'origine.
 
 > **Parité.** La règle du projet, depuis le premier jour. Le renommage du 12 octobre
 > (Marthe Vaudrin → Prosper Chickenman, homme) l'avait rompue ; Garance Thuillier et
 > Hedda Vilmorin la rétablissent le jour même. La Forêt de Cuivre en amène deux de plus,
-> un homme et une femme. Un test la vérifie à chaque PR.
+> un homme et une femme ; les Hauts-Plateaux, une femme et un homme. Un test la vérifie à
+> chaque PR.
 
 L'ordre du tableau est aussi l'ordre de recrutement : la carte « pilote de passage »
-propose toujours le premier qui n'est pas encore embauché ; les trois cartes de ce
+propose toujours le premier qui n'est pas encore embauché ; les quatre cartes de ce
 genre ne disent donc ni d'où il vient ni où il se présente, pour que le texte ne
 démente jamais le pilote qui arrive. Chacun a deux
 traits (qui changent des chiffres de la simulation, pas seulement une phrase) et une
@@ -247,12 +289,12 @@ histoire en trois scènes qui s'ouvrent à 3, 7 et 12 vols faits ensemble.
 
 **Le hangar attend son pilote** (règle du 31/10). Un pilote ne mène qu'un avion à la
 fois. Tant que la compagnie a plus d'avions que de pilotes, la première carte du tirage
-est l'une de ces trois cartes — celle de la vallée, ou, routes ouvertes, celle de la
-Forêt ou de l'Archipel, choisie au poids —, sauf si l'une d'elles attend déjà en main ;
+est l'une de ces quatre cartes — celle de la vallée, ou, routes ouvertes, celle de la
+Forêt, de l'Archipel ou des Plateaux, choisie au poids —, sauf si l'une d'elles attend déjà en main ;
 une main pleine ne reçoit aucune carte, celle-ci comprise. Le reste du temps, elles
 viennent au hasard du tirage. Avant la règle, avec deux Grives et Prosper seul, Côte et
 Forêt ouvertes et la main vide, une carte d'embauche ne sortait que 7,7 % des jours, et
-45 % des joueurs passaient dix jours sans en voir une. Quand les dix pilotes sont
+45 % des joueurs passaient dix jours sans en voir une. Quand tous les pilotes sont
 engagés, elles ne sortent plus du paquet. Les effets mesurés sont dans la
 [Conception](Conception), au §4.4.
 
@@ -268,10 +310,13 @@ engagés, elles ne sortent plus du paquet. Les effets mesurés sont dans la
 | **Hedda Vilmorin** | 49 | Grand Blanc | Longues routes · Économe | *Ce que le nord garde* — le litre de trop, les boîtes de la dernière lanterne, pourquoi elle est descendue |
 | **Gaspard Sorbier** | 52 | Villechaudron (Forêt de Cuivre) | Météo dans la peau · Économe | *Trente ans à pied* — la forêt vue à l'endroit, le creux du Hêtre-Roi, le sac de Bastien |
 | **Rosalie Martel** | 26 | Haut-Ferrand | Mains d'or · Cœur de village | *La marque au marteau* — ce qui sonne encore, le poinçon sur la lanterne de Solenn, la cloche de Sonnefeuille |
+| **Nour Vasseur** | 33 | Le Champ-des-Vents (Hauts-Plateaux d'Ocre) | Météo dans la peau · Longues routes | *Le onzième moulin* — le ruban qui dit si le vent compte rester, les ailes du moulin devenues un planeur, dix et puis onze |
+| **Basile Roumieu** | 63 | La Haute-Bergerie (Hauts-Plateaux d'Ocre) | Porte-bonheur · Cœur de village | *Cent douze* — le tour du terrain en comptant, le garçon au milieu des brebis, le compte qui n'est bon que quand tout le monde est rentré |
 
 Prosper est là dès le premier jour. Les autres passent au café et se recrutent
 avec une carte « pilote de passage », ou ses cousines de la Forêt (une lettre de
-candidature) et de l'Archipel (un pilote qui attend près du hangar). Ils passent dans
+candidature), de l'Archipel (un pilote qui attend près du hangar) et des Plateaux
+(quelqu'un sur la route). Ils passent dans
 l'ordre du tableau : un à la fois devant la cafetière, deux au comptoir, trois dans la
 salle du soir, et le joueur choisit parmi ceux-là (26 décembre 2026). **Bastien**,
 l'ancien propriétaire, est mort avant le début du jeu ; il n'apparaît que dans ce
@@ -312,6 +357,15 @@ reste vrai quand on en ajoute.
   à Sonnefeuille — et elle ne tiendra pas dans un seul avion. C'est la porte du fret
   lourd.
 
+- **L'enfant à l'écharpe rouge.** Un soir de neige, Basile a compté cent treize brebis au
+  lieu de cent douze : un garçon de sept ans, parti de l'auberge du col pour voir où
+  dorment les avions, une écharpe rouge et la moitié d'un pain. Il l'a ramené sur son dos,
+  et l'enfant comptait les virages « pour savoir ce que ça coûtait ». Personne ne dit son
+  nom. Ilias, l'Économe, porte une écharpe rouge délavée.
+- **Le onzième moulin.** Le père de Nour a démonté les ailes de son moulin pour lui faire un
+  planeur. L'escale du Champ-des-Vents compte onze moulins ; à la fin de son histoire, le
+  onzième tourne de nouveau, un peu en retard sur les autres.
+
 ### Les soirées au café
 
 Dès que le café a son comptoir, deux pilotes engagés se parlent devant le joueur, quand
@@ -325,6 +379,7 @@ la sienne, toujours un homme et une femme.
 | *À l'oreille* | Aurèle et Solenn | Deux façons d'entendre un moteur qui boite, et le même écrou au bout |
 | *La carte trop petite* | Teodor et Hedda | Le désert et la glace, et combien de carburant garder ici |
 | *Le jeudi* | Gaspard et Rosalie | Le banc de Villechaudron, une boucle de besace, le poinçon de la grand-mère |
+| *Le vent de quatre heures* | Nour et Basile | Le même vent a deux noms, à une demi-heure d'écart ; et où finit un chapeau de paille |
 | *La grande tablée* | Prosper et tous les autres | Salle du soir, six pilotes. Du temps de Bastien, on était deux |
 
 ## Les traits
@@ -350,15 +405,15 @@ Quatre par jour, dans une main de sept, y compris les jours où le joueur ne vie
 (règle du 26 décembre 2026 ; trois et cinq jusque-là). Tirage déterministe (graine par joueur et par
 jour) : rejouable, auditable, impossible à manipuler depuis le navigateur.
 
-Le monde compte **105 cartes qui se tirent** (compté sur le monde chargé, le 18 octobre
-2026) : **72 contrats** — 28 pour la vallée (dont 3 de fret lourd et 6 de saison), 18
-pour la Côte (dont 2 de fret lourd et 2 de saison), 13 pour l'Archipel et 13 pour la
-forêt (dont 1 de fret lourd chacun) —, **20 imprévus** (14 pour la vallée, dont 4 de
-saison ; 2 pour chacune des trois autres régions) et **13 opportunités** (6 pour la
-vallée, 2 pour la Côte, 2 pour l'Archipel, 3 pour la forêt).
+Le monde compte **123 cartes qui se tirent** (compté sur le monde chargé, le 26 décembre
+2026) : **85 contrats** — 28 pour la vallée (dont 3 de fret lourd et 6 de saison), 18
+pour la Côte (dont 2 de fret lourd et 2 de saison), 13 pour l'Archipel, 13 pour la
+forêt et 13 pour les Plateaux (dont 1 de fret lourd chacun) —, **22 imprévus** (14 pour la
+vallée, dont 4 de saison ; 2 pour chacune des quatre autres régions) et **16 opportunités**
+(6 pour la vallée, 2 pour la Côte, 2 pour l'Archipel, 3 pour la forêt, 3 pour les Plateaux).
 
 **Chaque contrat paie un quart de plus** (règle du 31/10) : la récompense et le bonus
-des 72 contrats qui se tirent — toutes régions, fret lourd et saisons compris — sont
+des 72 contrats qui se tiraient alors — toutes régions, fret lourd et saisons compris — sont
 multipliés par 1,25 et arrondis au franc ; le journal du matin passe de 33 F + 8 à
 41 F + 10. Le tirage, lui, n'avait pas changé ce jour-là : c'est chaque carte qui vaut plus. La ligne régulière reste à 25 F sans bonus. Un vol
 déjà parti garde le tarif de son départ.
@@ -457,7 +512,8 @@ Six zones à restaurer :
   qu'on y fait est à la section suivante.
 
 **À l'atelier.** Quatre pièces, une fois chacune par avion, montées au sol et pour
-toujours. Leur prix est une part du prix neuf de l'avion, arrondie à dix francs :
+toujours ; deux seulement pour le Milan, qui n'a ni cylindres ni réservoir : la soute et le
+tableau de bord. Leur prix est une part du prix neuf de l'avion, arrondie à dix francs :
 
 | Pièce | Effet | Part du prix | Pour la Grive | Pour le Goéland | Niveau |
 |---|---|---|---|---|---|
@@ -468,8 +524,8 @@ toujours. Leur prix est une part du prix neuf de l'avion, arrondie à dix francs
 
 Ce que cela ouvre, compté sur le monde chargé : avec un réservoir, la Grive atteint
 Marais-Blanc et Les Scieries, la Sterne Grand-Récif et Sainte-Lueur. Avec une soute
-rallongée, la Grive et le Pic portent seuls les fret lourds de trois sacs, et le Héron la
-chaudière de la Combe ; la cloche de Sainte-Lueur demande toujours un convoi. La carte dit
+rallongée, la Grive et le Pic portent seuls les fret lourds de trois sacs, le Héron la
+chaudière de la Combe et le Milan le poêle de la bergerie ; la cloche de Sainte-Lueur demande toujours un convoi. La carte dit
 alors « un de vos avions suffit ». Dans un convoi, la brume et le vent de mer comptent les
 instruments de l'avion de tête ; chaque avion garde les siens pour ses incidents. La
 fiche « Le cap » compte aussi le réservoir : pour Marais-Blanc, l'atelier et un réservoir
@@ -482,7 +538,7 @@ avion neuf, pas un passage obligé.
 
 **Les avions sont sur le terrain.** Chaque avion au repos a sa place et son dessin :
 la Grive en biplan, le Martinet en monoplan rouge, le Héron en trimoteur de tôle
-ondulée, le Pic avec ses pneus ballons ; la Sterne au ponton, le Goéland avec sa
+ondulée, le Pic avec ses pneus ballons, le Milan et ses longues ailes de toile ; la Sterne au ponton, le Goéland avec sa
 coque blanche. Un avion en vol laisse sa place vide.
 
 Et douze décorations, sans effet sur la simulation sauf un léger moral : jardinières,
@@ -502,12 +558,13 @@ au pied du pommier.
   et par 1,5 avec le grand hangar) — sauf sur la ligne régulière, où la poste avance tout.
 - **Les chiffres d'un avion** sont ceux de son modèle, avec ses pièces (voir *À l'atelier*) :
   portée, sacs, vitesse et incidents.
-- **Durée** = distance ÷ vitesse (× « Tête brûlée »). L'aller livre ; le retour dure
+- **Durée** = distance ÷ vitesse (× « Tête brûlée »), et un quart de plus dans l'air rare des
+  Plateaux, sauf pour un planeur. L'aller livre ; le retour dure
   autant ; avion et pilote sont occupés jusqu'au retour.
 - **Aléas**, tirés d'une graine par joueur et par vol, donc rejouables : un incident
   (probabilité 1 − fiabilité, aggravée par l'usure ; **× 2 la nuit aux lanternes**, ÷ 4
   pour un pilote Nocturne ; **× 0,75 à 20 de moral, × 1,25 à 0** — un pilote heureux
-  casse moins ; **× 1,5 dans les sous-bois de la forêt**) allonge le vol de 30 % et use l'avion ; la brume de Moulin-Gris ajoute vingt minutes une fois sur deux (une sur
+  casse moins ; **× 1,5 dans les sous-bois de la forêt**, sauf pour un planeur) allonge le vol de 30 % et use l'avion ; la brume de Moulin-Gris ajoute vingt minutes une fois sur deux (une sur
   quatre avec « Météo dans la peau »).
 - **À l'arrivée** : la récompense, plus le bonus si le délai souple est tenu ; jamais
   de pénalité. Affinité +1 avec le pilote ; moral +1 si à l'heure, −1 si incident.
@@ -550,7 +607,8 @@ Douze pages pour la vallée : Fondation, Premier vol, une par village, Vol de nu
 À l'heure (dix délais de contrat tenus), Une histoire, Toute la vallée. Neuf pour la Côte : La
 route de la Côte, une par escale, Sur l'eau, Toute la Côte. Huit pour l'Archipel : La
 route des îles, une par île, Tout l'Archipel. Neuf pour la forêt : La route de la
-forêt, une par escale, Dans la clairière, Toute la forêt. Trois pour le fret lourd :
+forêt, une par escale, Dans la clairière, Toute la forêt. Neuf pour les Plateaux : La route
+du col, une par escale, Sur la corniche, Tous les plateaux. Trois pour le fret lourd :
 Le premier convoi, La coulée, La cloche de Sainte-Lueur. Cinq pour l'année : une par
 saison, et Une année. Deux pour le café : Une soirée au café, La grande tablée.
 Une pour l'atelier : Première pièce. Une collection, pas un classement.
@@ -561,22 +619,20 @@ dépensent qu'à ouvrir une route, et une route demande deux choses : son prix e
 cachets, et la page « toute la région » de la précédente. Une route fermée dit les
 deux, chacune avec son état, et nomme les escales qui restent à livrer. Dans l'album,
 chaque page porte sa valeur en coin (+1, +2, +3), et l'album affiche la somme : « 10
-pages sur 49 · 13 cachets gagnés ».
+pages sur 58 · 13 cachets gagnés ».
 
 ## Ce qui viendra (prévu, pas encore écrit)
 
-**Avions.** Il en manque deux pour couvrir les sept régions du document de conception :
-un **planeur postal** léger pour les plateaux (décollage court, pas de carburant, à la
-merci du vent) et un **long-courrier terrestre** pour le Grand Blanc (très grande
-portée, grande piste obligatoire, chauffage de cabine). Un **autogire** reste en débat :
+**Avions.** Il en manque un pour couvrir les sept régions du document de conception : un
+**long-courrier terrestre** pour le Grand Blanc (très grande portée, grande piste
+obligatoire, chauffage de cabine). Un **autogire** reste en débat :
 il se pose n'importe où, ce qui rendrait les niveaux de piste inutiles — le Pic en a
 pris la part raisonnable.
 
-**Pilotes.** Dix, cinq femmes et cinq hommes. Les deux suivants seront une femme et un
-homme, pour que la parité tienne à chaque palier ; objectif v1.0 : vingt pilotes.
+**Pilotes.** Douze, six femmes et six hommes. Les suivants viendront par paires, une femme
+et un homme, pour que la parité tienne à chaque palier ; objectif v1.0 : vingt pilotes.
 
-**Au-delà.** Les trois régions restantes : les Hauts-Plateaux d'Ocre (et le planeur),
-le Désert de Verre, le Grand Blanc (et le long-courrier terrestre qu'Ilias attend).
+**Au-delà.** Les deux régions restantes : le Désert de Verre, le Grand Blanc (et le long-courrier terrestre qu'Ilias attend).
 
 ## Ce qu'on commence avec
 
