@@ -50,7 +50,7 @@ gratuit, sans mot de passe. Le jeu : [altiplume.com](https://altiplume.com). Le 
 - **[Journal](Journal)** — le récit de l'aventure, chapitre par chapitre.
 - **[Coûts](Couts)** — ce que le projet coûte, euro par euro, et le temps passé.
 - **[Monde](Monde)** — les Vallées de Brume, les pilotes, les avions, les cartes.
-- **[Conception](Conception)** — le document de conception.
+- **[Conception](Conception)** — le document de conception, et le suivi des textes juridiques (§ 13).
 - **[Démarrage](Demarrage)** — comment le projet a été mis en route.
 - **[Déploiement](Deploiement)** — le NAS, le tunnel, les tâches planifiées.
 - **[Sécurité](Securite)** — vérifiée de l'extérieur (les notes A+) et de l'intérieur (Trivy, ZAP, Opengrep, Socket), ce qu'il reste à faire.
