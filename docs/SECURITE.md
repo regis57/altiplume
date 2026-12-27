@@ -666,6 +666,21 @@ toute modification de la rotation se relit contre la page de confidentialité.
 8. **Reste à constater** : un vrai remplacement de la base sur le NAS. Il n'est joué que par la
    vérification, avec chaque image, avant sa publication.
 
+## Avant la v1.0 (27 décembre 2026)
+
+**Décision de l'auteur, le 27 décembre 2026 : le jeu reste en essai.** Tout ce que la v1.0
+demande est dans le jeu, mais « 1.0 » veut dire qu'il sort d'essai, et cela se constate
+(voir la feuille de route, § 16 de la [Conception](Conception)). L'auteur joue d'abord,
+quelques jours ou quelques semaines, puis confirme la v1.0, ou non.
+
+| Ce qu'il faut avoir constaté | Où on en est le 27 décembre |
+|---|---|
+| Aucune infraction WCAG 2.2 A ou AA, vue par les outils | ✅ à chaque PR sur dix pages, à la main sur les trois autres |
+| Le jeu au lecteur d'écran et au clavier seul, avec des personnes concernées | **reste à constater** |
+| Une partie entière où le jeu fait ce qu'il annonce, jouée par le robot du dépôt | ✅ à chaque PR (`scripts/partie.mjs`) |
+| La même chose, vue par une personne qui joue | **reste à constater** : l'auteur s'y met |
+| Une copie de la base se remet en place | ✅ à chaque image ; sur le NAS, l'essai a réussi, le vrai remplacement reste à constater |
+
 ## La supervision (15 octobre 2026)
 
 Jusqu'ici, la supervision était « plus tard ». Elle existe, en petit. **UptimeRobot** (offre
