@@ -27,7 +27,7 @@ chemin anglais. On n'a pas traduit *Cannes*.
 ## Les Vallées de Brume (*Mistvale*)
 
 La région de départ. Douce, verte, une rivière lente, des vergers, et un brouillard
-qui s'attarde jusqu'à dix heures. Six villages, de la plus proche à la plus lointaine.
+qui s'attarde. Six villages, du plus proche au plus lointain.
 Les distances sont en **lieues** (l'unité du monde) ; la Grive fait 12 lieues à
 l'heure, soit cinq minutes la lieue.
 
@@ -35,7 +35,7 @@ l'heure, soit cinq minutes la lieue.
 |---|---|---|---|---|---|---|
 | **Pont-de-Brume** | Mistbridge | 1 | 5 min | moyenne | La ville de marché, le bureau de poste, le journal | lettres, journaux, colis, plis urgents |
 | **Les Tilleuls** | Lindenhollow | 1,6 | 8 min | courte | Un pré ; les vaches ont la priorité | semences, colis, lettres |
-| **Moulin-Gris** | Greymill | 2,2 | 11 min | moyenne | Brume jusqu'à dix heures | lettres, colis, fragile |
+| **Moulin-Gris** | Greymill | 2,2 | 11 min | moyenne | Le moulin ; la brume s'y attarde, à toute heure | lettres, colis, fragile |
 | **Haut-Ferrand** | Ferncrest | 2,8 | 14 min | courte | Perché, forge, vent de crête | pièces, colis, lettres, urgent |
 | **Lanterne-du-Val** | Lanternhollow | 3,6 | 18 min | moyenne | Lanternes le long de la piste, poste du soir | lettres d'amour, lettres, fragile |
 | **Combe-aux-Rosées** | Dewcombe | 6 | 30 min | longue | Le bout de la vallée, dispensaire, route des plateaux | médicaments, urgent, lettres, colis |
@@ -70,9 +70,11 @@ de la vallée (la Combe est à 6 lieues). Trois escales sont des plans d'eau.
 | **Île Sainte-Ambre** | Amber Holm | 13 | 56 min | **eau** | L'île du large, sa chapelle, ses lettres attendues | lettres d'amour, lettres, fragile, coquillages |
 
 Port-Sel et les Œillets sont à portée de la Grive ; Marais-Blanc demande le
-Martinet, le Pic, ou la Grive avec un pilote de Longues routes (8 × 1,2 = 9,6) ; les trois escales sur l'eau demandent la **Sterne**. Chaque première
-livraison vaut 2 ou 3 cachets ; les six escales collent « Toute la Côte » (au large,
-des lanternes — l'Archipel viendra). Le premier amerrissage colle « Sur l'eau ».
+Martinet, le Pic, ou la Grive avec un réservoir d'aile ou un pilote de Longues routes
+(8 × 1,2 = 9,6) ; les trois escales sur l'eau demandent la **Sterne**. Le réservoir et le
+pilote se cumulent, ici comme partout : 8 × 1,2 × 1,2 = 11,5. Chaque première
+livraison vaut 2 ou 3 cachets ; les six escales collent « Toute la Côte » (au large, on voit
+des lanternes). Le premier amerrissage colle « Sur l'eau ».
 
 **Le vent de mer** (Port-Sel, l'Anse, Sainte-Ambre) ajoute un quart d'heure deux fois
 sur cinq (une sur cinq avec « Météo dans la peau »). La brume de Marais-Blanc suit la
@@ -96,13 +98,14 @@ l'album.
 |---|---|---|---|---|---|
 | **Île-aux-Fanaux** | Beacon Holm | 14 | 52 min | Douze lanternes, une par famille ; nuit | lettres, colis, lettres d'amour |
 | **Grand-Récif** | Long Reef | 15 | 56 min | Un lagon, à quitter avant la marée basse ; vent | coquillages, lettres, pièces |
-| **Sainte-Lueur** | Glimmerkirk | 16 | 60 min | La chapelle, l'école, les enfants sur le ponton ; nuit | lettres, journaux, colis, médicaments |
+| **Sainte-Lueur** | Glimmerkirk | 16 | 60 min | La chapelle, l'école, les enfants sur le ponton ; nuit | lettres, journaux, colis, médicaments, fragile (la cloche) |
 | **Le Rocher-Noir** | Blackstack | 17 | 64 min | Trois guetteurs, un chien, un sémaphore ; vent | pièces, journaux, lettres, urgent |
 | **Anse-des-Lanternes** | Lanterncove | 18 | 68 min | Le bourg, la fabrique de lanternes, la poste de minuit ; nuit | lettres, colis, fragile, urgent |
 | **Île-du-Bout** | Lastholm | 19 | 71 min | La dernière île ; après, le Grand Blanc ; nuit | lettres, lettres d'amour, fragile |
 
-La Sterne atteint l'Île-aux-Fanaux (14 lieues, sa portée) ; Grand-Récif et Sainte-Lueur,
-seulement avec un pilote de Longues routes (14 × 1,2 = 16,8) ; le **Goéland** atteint tout. Chaque première livraison vaut 3 cachets ; les six îles
+La Sterne atteint l'Île-aux-Fanaux (14 lieues, sa portée) ; Grand-Récif et Sainte-Lueur, avec
+un réservoir d'aile ou un pilote de Longues routes (14 × 1,2 = 16,8) ; les trois dernières, avec
+les deux (20,2). Le **Goéland** atteint tout. Chaque première livraison vaut 3 cachets ; les six îles
 collent « Tout l'Archipel ». Deux imprévus (la lanterne du ponton fendue, l'invitation des îles),
 une opportunité (un pilote qui se présente au hangar), et le Goéland, vendu à Port-Sel une fois la
 route de l'Archipel ouverte (jusqu'au 18 octobre, il venait dès la Côte : à 6 600 F, c'était une
@@ -128,15 +131,15 @@ forêt » s'ajoute à l'album.
 | **Les Charbonnières** | Charwood | 7 | 32 min | courte | Le camp des charbonniers, les meules qui fument ; sous-bois | lettres, colis, pièces |
 | **Villechaudron** | Kettleby | 8 | 37 min | moyenne | Les cent marteaux des chaudronniers, le bureau de poste de la forêt | cuivre, lettres, colis, urgent |
 | **Les Scieries** | Millhurst | 9 | 42 min | courte | Trois scieries, le parc à grumes ; le père de Solenn y a réparé toutes les roues ; sous-bois | pièces, lettres, colis |
-| **Sonnefeuille** | Ringleaf | 10 | 46 min | **clairière** | L'abbaye, la fonderie de cloches ; les moines sonnent pour guider l'approche ; sous-bois | lettres, fragile, semences |
+| **Sonnefeuille** | Ringleaf | 10 | 46 min | **clairière** | L'abbaye, la fonderie de cloches ; les moines sonnent pour guider l'approche ; sous-bois | lettres, fragile, semences, cuivre (le bronze) |
 | **Vert-de-Gris** | Verdigris | 11 | 51 min | **clairière** | La vieille mine ; tout y est vert ; sous-bois | pièces, médicaments, lettres, cuivre |
 | **Le Hêtre-Roi** | Kingbeech | 12 | 55 min | **clairière** | L'arbre du cœur de la forêt, le creux où le facteur des bois relevait le courrier ; nuit | lettres, lettres d'amour, journaux |
 
 **La clairière** est une piste plus courte qu'une piste courte. Seul le **Pic** s'y
 pose ; lui, en revanche, se pose partout sur la terre et décolle de la Croisette
 sans qu'on ait roulé la piste. Les Charbonnières et Villechaudron sont à portée de la
-Grive ; les Scieries aussi, avec un pilote de Longues routes (8 × 1,2 = 9,6). Le
-premier atterrissage en clairière colle « Dans la clairière » ; les six escales,
+Grive ; les Scieries aussi, avec un réservoir d'aile ou un pilote de Longues routes
+(8 × 1,2 = 9,6). Le premier atterrissage en clairière colle « Dans la clairière » ; les six escales,
 « Toute la forêt ».
 
 **L'humidité des sous-bois** (les Charbonnières, les Scieries, Sonnefeuille,
@@ -171,8 +174,8 @@ forêt » dans l'album.
 s'y pose, le **Milan**. Lui se pose aussi sur toutes les pistes, mais ni sur l'eau, ni dans
 une clairière : ses longues ailes n'y entrent pas. Le Pied-du-Col est à portée du Martinet
 et du Pic, et de la Grive avec un réservoir d'aile ou un pilote de Longues routes
-(8 × 1,2 = 9,6). Roussière demande le Pic ou le Milan ; le Champ-des-Vents, le Milan, ou le
-Pic avec un réservoir ou un pilote de Longues routes (12 × 1,2 = 14,4). Le premier
+(8 × 1,2 = 9,6). Roussière demande le Pic, le Milan, ou la Grive avec les deux (11,5) ; le
+Champ-des-Vents, le Milan, ou le Pic avec l'un ou l'autre (12 × 1,2 = 14,4). Le premier
 atterrissage sur une corniche colle « Sur la corniche » ; les six escales, « Tous les
 plateaux ».
 
@@ -202,8 +205,9 @@ de verre où l'on voit ses propres roues monter à sa rencontre. C'est le pays d
 | **Le Phare-des-Sables** | Sandlight | 22,6 | 75 min | oui | Un phare à trois semaines de marche de la mer ; nuit | lettres, fragile, pièces, lettres d'amour |
 
 Tout y est grande piste : n'importe quel avion à roues s'y pose, s'il y arrive. Le Milan
-atteint la Dernière-Fontaine ; le Héron, La Soufflerie aussi, et avec un réservoir d'aile
-(16 × 1,2 = 19,2) Le Grand-Miroir et Les Écritoires. La **Bernache** va partout.
+atteint la Dernière-Fontaine ; le Héron, La Soufflerie aussi ; avec un réservoir d'aile ou un
+pilote de Longues routes (16 × 1,2 = 19,2), Le Grand-Miroir et Les Écritoires ; avec les deux
+(23), les six escales. La **Bernache** va partout sans aide.
 
 **Le bidon du retour.** Quatre escales n'ont pas de pompe : on emporte de quoi rentrer, et
 le bidon **prend la place d'un sac**. Un réservoir d'aile la rend ; le Milan, qui n'a pas de
@@ -303,7 +307,7 @@ ne punit l'absence :
 | **Automne** | la brume revient une fois et demie plus souvent | les feuillus roussissent, des feuilles qui tombent |
 | **Hiver** | les vols durent 15 % de plus, et **tous les tarifs paient 20 % de plus** (la prime de froid) | la neige au sol et sur le toit, le givre, des flocons |
 
-Huit contrats de saison (deux chacune : les greffons et les clochettes de mai ; la
+Huit contrats de saison (deux chacune : les greffons et les clochettes blanches ; la
 glace des poissonniers et les cartes postales de Sainte-Ambre ; les bondes du cidre
 nouveau et les sacs des châtaignes ; les étrennes et le sirop de la Combe) et quatre
 imprévus (les giboulées, l'orage de chaleur, les feuilles sur la piste, la neige) ne
@@ -402,7 +406,7 @@ engagés, elles ne sortent plus du paquet. Les effets mesurés sont dans la
 | **Zélie Marchetti** | 38 | La Soufflerie (Désert de Verre) | Mains d'or · Économe | *La bulle* — elle entend quel four a soufflé une vitre, quatre mille panneaux de lanterne avec un défaut en bas à gauche, et la petite tache de lumière qui se promène |
 | **Idriss Ouari** | 24 | Le Grand-Miroir (Désert de Verre) | Tête brûlée · Longues routes | *L'avion d'en bas* — son reflet pour compagnie, les douze balayeurs avant l'aube, et sa mère qui voit enfin son travail d'en haut |
 | **Colombe Aubrac** | 61 | Les Tilleuls (Vallées de Brume) | Économe · Porte-bonheur | *La leçon de géographie* — le crayon rouge dans le carnet de vol, un seul mensonge en trente-quatre ans d'école, et la même question vingt-deux ans après |
-| **Corentin Le Bihan** | 47 | Phare de Brisant (Côte Saline) | Nocturne · Météo dans la peau | *Le phare sans la mer* — trois éclats, douze secondes de noir ; un avion qui balance les ailes ; une nuit de garde au Phare-des-Sables |
+| **Corentin Le Bihan** | 47 | Phare de Brisant (Côte de Saline) | Nocturne · Météo dans la peau | *Le phare sans la mer* — trois éclats, douze secondes de noir ; un avion qui balance les ailes ; une nuit de garde au Phare-des-Sables |
 | **Liv Sauvageot** | 23 | Les Cheminées (Grand Blanc) | Tête brûlée · Mains d'or | *La porte* — elle entre par le toit, une cheminée de onze longueurs, et la couleur d'une porte que personne n'avait vue depuis cinquante ans |
 | **Evert Nordby** | 55 | Veille-au-Loin (Grand Blanc) | Météo dans la peau · Porte-bonheur | *Probablement* — le thermomètre toutes les heures, la noce du mercredi, et la dame qui rentre son linge |
 | **Maud Kerjean** | 34 | L'Île-du-Bout (Archipel des Lanternes) | Nocturne · Longues routes | *Plus loin que la lanterne* — seize ans à allumer, une lettre retournée tous les dimanches, et un mot « pour la personne qui allume » |
@@ -472,9 +476,10 @@ reste vrai quand on en ajoute.
 - **La carte de l'école.** Colombe a enseigné trente-quatre ans des pays qu'elle n'avait pas
   vus. Sur sa vieille carte, le désert n'était que des « sables » ; Idriss y marque les douze
   balayeurs, et elle écrit le nom.
-- **La lettre de trois ans.** Celle que le contrat *Une lettre vers le Grand Blanc* laisse sous
-  la dernière lanterne, c'est Maud qui la gardait. Personne n'est venu ; un contrat la porte
-  jusqu'à La Poste-Restante, et Maud y trouve un mot : celui qu'elle attendait était passé avant.
+- **La lettre de trois ans.** Elle attendait sous la dernière lanterne, pour quelqu'un parti
+  vers le nord, et c'est Maud qui la gardait. Personne n'est venu ; un contrat (*Trois ans et un
+  peu plus loin*) la porte jusqu'à La Poste-Restante, et Maud y trouve un mot : celui qu'elle
+  attendait était passé avant. (*Une lettre vers le Grand Blanc* en dépose une autre, à côté.)
 - **La pierre reposée.** Teodor avait mis une lettre à côté de l'autre, pour son frère. Maud
   l'avait calée sous une pierre. Un matin, la lettre n'y était plus, la pierre était posée à
   côté, et les pas dans le sable avaient tous la même longueur. Le jeu ne dit pas qui.
@@ -496,6 +501,8 @@ la sienne, toujours un homme et une femme.
 | *L'huile des lampes* | Ilias et Ysé | Il compte l'huile, elle lui montre ce qu'elle rapporte |
 | *À l'oreille* | Aurèle et Solenn | Deux façons d'entendre un moteur qui boite, et le même écrou au bout |
 | *La carte trop petite* | Teodor et Hedda | Le désert et la glace, et combien de carburant garder ici |
+| *Le défaut* | Zélie et Corentin | Une vitre de phare avec une bulle, une lettre assez raide, et pourquoi on ne l'a pas renvoyée |
+| *Au crayon rouge* | Colombe et Idriss | La vieille carte de l'école, douze petits points en ligne, et un trait d'union |
 | *Le jeudi* | Gaspard et Rosalie | Le banc de Villechaudron, une boucle de besace, le poinçon de la grand-mère |
 | *Le vent de quatre heures* | Nour et Basile | Le même vent a deux noms, à une demi-heure d'écart ; et où finit un chapeau de paille |
 | *Celle d'à côté* | Maud et Teodor | Une lettre, une pierre grise, et des pas qui avaient tous la même longueur |
@@ -604,7 +611,7 @@ Les effets mesurés sont dans la [Conception](Conception), au §4.4.
 Six zones à restaurer :
 
 - **La piste** : pré fauché → piste roulée (900 F, le Martinet se pose) → grande piste
-  (2 400 F, le Héron se pose).
+  (2 400 F, le Héron et la Bernache se posent).
 - **Le hangar** : porte de travers (1 avion) → porte neuve et établi (700 F, 2 avions,
   entretien ÷ 1,25 et usure qui redescend × 1,25 plus vite) → grand hangar (1 400 F,
   3 avions, ÷ 1,5 et × 1,5 ; 2 000 F jusqu'au 26 décembre 2026, trop cher au milieu du
@@ -673,7 +680,8 @@ avion neuf, pas un passage obligé.
 la Grive en biplan, le Martinet en monoplan rouge, le Héron en trimoteur de tôle
 ondulée, le Pic avec ses pneus ballons, le Milan et ses longues ailes de toile, la Bernache et son
 cou noir ; la Sterne au ponton, le Goéland avec sa
-coque blanche. Un avion en vol laisse sa place vide.
+coque blanche. Un avion en vol laisse sa place vide, et c'est lui qu'on voit passer dans le
+ciel, sous son propre dessin, retourné au retour.
 
 Et douze décorations, sans effet sur la simulation sauf un léger moral : jardinières,
 le banc, la manche à air rayée, l'enseigne, le drapeau de la vallée, la boîte aux
@@ -686,8 +694,8 @@ au pied du pommier.
 
 - **Expédier** demande une carte contrat en main, un avion libre qui porte assez de
   sacs, qui peut se poser sur la piste du village **et décoller de la vôtre** (le
-  Martinet demande la piste roulée, le Héron la grande piste ; l'hydravion part de la
-  rivière), un pilote libre et pas trop fatigué, et de quoi payer le départ (salaire du
+  Martinet demande la piste roulée, le Héron et la Bernache la grande piste ; l'hydravion
+  part de la rivière), un pilote libre et pas trop fatigué, et de quoi payer le départ (salaire du
   pilote + entretien de l'avion, moins avec « Économe », divisé par 1,25 avec l'établi
   et par 1,5 avec le grand hangar) — sauf sur la ligne régulière, où la poste avance tout.
 - **Les chiffres d'un avion** sont ceux de son modèle, avec ses pièces (voir *À l'atelier*) :
@@ -701,7 +709,9 @@ au pied du pommier.
   pour un pilote Nocturne ; **× 0,75 à 20 de moral, × 1,25 à 0** — un pilote heureux
   casse moins ; **× 1,5 dans les sous-bois de la forêt**, sauf pour un planeur) allonge le vol de 30 % et use l'avion ; la brume de Moulin-Gris ajoute vingt minutes une fois sur deux (une sur
   quatre avec « Météo dans la peau ») ; la tempête du Grand Blanc, une demi-heure une fois sur
-  deux, à l'aller comme au retour.
+  deux, à l'aller comme au retour. Le temps qu'il fait se tire au départ : l'écran donne la durée
+  par temps clair, et dit à côté ce que la brume, le vent de mer ou la tempête peuvent y ajouter
+  (depuis le 27 décembre 2026 ; avant, un saut de onze minutes en prenait trente et une sans un mot).
 - **À l'arrivée** : la récompense, plus le bonus si le délai souple est tenu ; jamais
   de pénalité. Affinité +1 avec le pilote ; moral +1 si à l'heure, −1 si incident, +1 si
   une tempête a retenu l'équipage au chaud.
@@ -711,10 +721,10 @@ au pied du pommier.
   au coin du poêle n'en est pas), au
   trait du pilote près (« Cœur de village » × 1,25 sur les vols qui se posent hors des
   Vallées de Brume, la région de l'aérodrome ; « Longues routes » × 0,85 partout). Un
-  saut à Pont-de-Brume pèse dix minutes, un aller-retour de plateau une heure, une
+  saut à Pont-de-Brume pèse dix minutes, un aller-retour à Combe-aux-Rosées une heure, une
   traversée de l'Archipel deux heures et demie. Le pilote se repose quand il a
   **huit heures de vol** dans les bras — quarante-huit sauts à Pont-de-Brume, huit
-  allers-retours de plateau (Prosper compris : la vallée est chez lui). **En l'air,
+  allers-retours à Combe-aux-Rosées (Prosper compris : la vallée est chez lui). **En l'air,
   rien ne s'efface ; au sol, une minute de repos efface deux minutes de vol** : une
   longue journée se rattrape dans l'après-midi, pas le lendemain. L'écran ne montre pas la fatigue d'un pilote qui
   peut encore voler : un pilote au repos apparaît « trop fatigué » dans la liste du

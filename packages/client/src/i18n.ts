@@ -161,17 +161,17 @@ const FR: Record<string, string> = {
   'error.zone_changed': "Cette zone a changé entre-temps. Voici où elle en est ; rien n'a été payé.",
   'error.decoration_owned': 'Déjà posée.',
   'game.flights': 'En vol',
-  'game.noFlights': "Personne en l'air. La Grive attend devant le hangar.",
+  'game.noFlights': "Personne en l'air. Le terrain est tranquille.",
   'game.mailHelp': "Quatre cartes par jour, sept en main au plus. Un contrat s'expédie ; un imprévu se tranche — et bloque la piste tant qu'il ne l'est pas ; une opportunité se saisit ou se laisse.",
   'game.handEmpty': 'Rien en main. De nouvelles cartes arrivent au prochain tirage, {draw} — la ligne régulière, elle, part quand vous voulez.',
   'card.standing': 'Ligne régulière · toujours disponible',
   'game.logbook': 'Le livre de bord',
   'news.cards': 'Nouvelles cartes :',
-  'news.released': "Reparti par la route, faute d'un avion assez grand :",
-  'news.arrived': 'est rentré de',
-  'news.arrivedF': 'est rentrée de',
-  'news.arrivedPl': 'sont rentrés de',
-  'news.arrivedPlF': 'sont rentrées de',
+  'news.released': "Reparti par la route, faute d'un avion pour le porter :",
+  'news.arrived': "s'est posé à",
+  'news.arrivedF': "s'est posée à",
+  'news.arrivedPl': 'se sont posés à',
+  'news.arrivedPlF': 'se sont posées à',
   'game.and': 'et',
   'news.onTime': 'délai tenu',
   'news.incident': 'avec un incident en route',
@@ -246,6 +246,9 @@ const FR: Record<string, string> = {
   'card.tiredF': 'trop fatiguée',
   'card.restedIn': 'reprend dans',
   'card.oneWay': 'aller simple',
+  'card.fog': 'la brume peut ajouter {n} min',
+  'card.seawind': 'le vent de mer peut ajouter {n} min',
+  'card.blizzard': 'une tempête peut ajouter {n} min',
   'card.cost': 'coût',
   'card.advanced': 'la poste avance les frais',
   'card.postAdvances': 'rien à payer : la poste avance les frais',
@@ -285,7 +288,7 @@ const FR: Record<string, string> = {
   'error.needs_glider': "On se pose ici sur une corniche : pas de piste, et le vide au bout. Seul un planeur s'y pose.",
   'error.region_locked': "La route de cette région n'est pas encore ouverte.",
   'error.route_requires': "Il manque une page à l'album : toute la région précédente doit avoir reçu votre courrier.",
-  'error.not_enough_stamps': "Pas assez de cachets. Chaque première en rapporte un.",
+  'error.not_enough_stamps': "Pas assez de cachets. Chaque première en rapporte un, parfois deux ou trois.",
   'error.region_open': 'Cette route est déjà ouverte.',
   'error.pilot_gone': "Ce pilote n'est plus au café. Voici qui y passe en ce moment.",
   'error.no_pilot_available': "Tous les pilotes du pays volent déjà pour vous : il n'y a plus personne à embaucher.",
@@ -665,17 +668,17 @@ const EN: Record<string, string> = {
   'error.zone_changed': 'That area changed in the meantime. Here is how it stands now; nothing was charged.',
   'error.decoration_owned': 'Already placed.',
   'game.flights': 'In the air',
-  'game.noFlights': 'Nobody is flying. The Thrush waits in front of the hangar.',
+  'game.noFlights': 'Nobody is flying. All quiet on the field.',
   'game.mailHelp': 'Four cards a day, seven in hand at most. A contract is dispatched; a mishap is decided — and blocks the runway until it is; an opportunity is taken or left.',
   'game.handEmpty': 'Nothing in hand. New cards come with the next draw, {draw} — the regular run, though, leaves whenever you like.',
   'card.standing': 'Regular run · always available',
   'game.logbook': 'The logbook',
   'news.cards': 'New cards:',
-  'news.released': 'Gone by road, for want of a big enough plane:',
-  'news.arrived': 'is back from',
-  'news.arrivedF': 'is back from',
-  'news.arrivedPl': 'are back from',
-  'news.arrivedPlF': 'are back from',
+  'news.released': 'Gone by road, for want of a plane to carry it:',
+  'news.arrived': 'has landed at',
+  'news.arrivedF': 'has landed at',
+  'news.arrivedPl': 'have landed at',
+  'news.arrivedPlF': 'have landed at',
   'game.and': 'and',
   'news.onTime': 'on time',
   'news.incident': 'with an incident on the way',
@@ -750,6 +753,9 @@ const EN: Record<string, string> = {
   'card.tiredF': 'too tired',
   'card.restedIn': 'back on duty in',
   'card.oneWay': 'one way',
+  'card.fog': 'fog may add {n} min',
+  'card.seawind': 'sea wind may add {n} min',
+  'card.blizzard': 'a storm may add {n} min',
   'card.cost': 'cost',
   'card.advanced': 'the post advances the costs',
   'card.postAdvances': 'nothing to pay: the post advances the costs',
@@ -789,7 +795,7 @@ const EN: Record<string, string> = {
   'error.needs_glider': 'You land on a ledge here: no strip, and a drop at the end of it. Only a glider can set down.',
   'error.region_locked': "That region's route is not open yet.",
   'error.route_requires': 'A page is missing from the album: every stop in the previous region must have had your mail.',
-  'error.not_enough_stamps': 'Not enough stamps. Every first brings one.',
+  'error.not_enough_stamps': 'Not enough stamps. Every first brings one, sometimes two or three.',
   'error.region_open': 'That route is already open.',
   'error.pilot_gone': 'That pilot has left the café. Here is who is there now.',
   'error.no_pilot_available': 'Every pilot in the land already flies for you: there is nobody left to hire.',
@@ -1152,9 +1158,9 @@ function syncLanguageInAddress(): void {
 
 /**
  * Une préposition suivie d'un nom de lieu, avec les contractions du français :
- * « rentré de Les Tilleuls » devient « rentré des Tilleuls », « arrivée à Le
- * Hêtre-Roi » devient « arrivée au Hêtre-Roi », « départ pour Les Scieries »
- * devient « départ pour les Scieries ». L'anglais n'a rien à contracter.
+ * « posé à Les Tilleuls » devient « posé aux Tilleuls », « arrivée à Le Hêtre-Roi »
+ * devient « arrivée au Hêtre-Roi », « départ pour Les Scieries » devient « départ pour
+ * les Scieries ». L'anglais n'a rien à contracter.
  */
 export function placeAfter(phrase: string, name: string): string {
   if (current !== 'fr') return `${phrase} ${name}`;
@@ -1166,15 +1172,9 @@ export function placeAfter(phrase: string, name: string): string {
   const m = written ? [written[1] ?? written[2], written[3]] : spoken;
   if (!m) return `${phrase} ${name}`;
   const [article, rest] = m as ['Les' | 'Le' | 'La' | "L'", string];
-  const head = phrase.replace(/\s+(de|à)$/, '');
-  const prep = /\s(de|à)$/.exec(phrase)?.[1];
+  const head = phrase.replace(/\s+à$/, '');
   const glued = article === "L'" ? `l'${rest}` : `${article.toLowerCase()} ${rest}`;
-  if (prep === 'de') {
-    if (article === 'Les') return `${head} des ${rest}`;
-    if (article === 'Le') return `${head} du ${rest}`;
-    return `${head} de ${glued}`;
-  }
-  if (prep === 'à') {
+  if (head !== phrase) {
     if (article === 'Les') return `${head} aux ${rest}`;
     if (article === 'Le') return `${head} au ${rest}`;
     return `${head} à ${glued}`;

@@ -37,6 +37,11 @@ coûts (un nom de domaine, environ dix euros) sont dans
   pilotes, cinq femmes et cinq hommes. Le 14 octobre, en rejouant : un album en
   timbres qui tient dans un écran, des routes fermées qui disent ce qui manque, et
   une escale jamais livrée qui « attend sa lettre ».
+- **v1.0** (en cours) — tout ce qu'elle demande est dans le jeu depuis le 27 décembre
+  2026 : sept régions et quarante-deux escales, huit avions, vingt pilotes (dix femmes et
+  dix hommes), le café et ses soirées, l'atelier qui améliore les avions, une musique par
+  région. Le jeu reste **en essai** ; ce qui manque pour en sortir est au § 16 de la
+  [Conception](https://github.com/regis57/altiplume/wiki/Conception).
 - **Sécurité, vérifiée de l'extérieur** le 11 octobre : Observatory A+,
   securityheaders A+, SSL Labs A+, SPF/DKIM/DMARC ; **et de l'intérieur** depuis le
   12 octobre, à chaque PR : Trivy sur l'image, OWASP ZAP sur l'application, Opengrep

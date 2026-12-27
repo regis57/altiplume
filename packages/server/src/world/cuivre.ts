@@ -19,7 +19,7 @@ import type { Destination, Region } from './types.ts';
 export const CUIVRE: Region = {
   id: 'cuivre',
   name: { fr: 'Forêt de Cuivre', en: 'Copperwood' },
-  tagline: { fr: 'Sous les hêtres, la nuit tombe à quatre heures.', en: 'Under the beeches, night falls at four.' },
+  tagline: { fr: 'Sous les hêtres, il fait sombre dès quatre heures.', en: 'Under the beeches, it is dusk by four.' },
   description: {
     fr: "Une forêt de hêtres si vieille que leurs feuilles restent aux branches tout l'hiver, couleur de cuivre — et dessous, la mine qui a donné son cuivre aux lanternes des îles. Peu de pistes : des clairières, un carreau de mine, un champ de foire. On s'y pose court, et on écoute le moteur : l'humidité des sous-bois ne pardonne rien.",
     en: 'A beech forest so old its leaves stay on the branches all winter, the colour of copper — and beneath it, the mine that gave its copper to the lanterns of the Isles. Few airstrips: clearings, a pithead yard, a fairground. You land short there, and you listen to the engine: the damp under the trees forgives nothing.',
@@ -84,8 +84,8 @@ export const CUIVRE_DESTINATIONS: readonly Destination[] = [
     id: 'le-hetre-roi', region: 'cuivre',
     name: { fr: 'Le Hêtre-Roi', en: 'Kingbeech' },
     description: {
-      fr: "Au cœur de la forêt, un hêtre si vieux et si large qu'il a donné son nom à la clairière, et une maison forestière. Dans son tronc, un creux où l'on laissait le courrier au facteur des bois. Sous ses branches, la nuit tombe à quatre heures.",
-      en: "At the heart of the forest, a beech so old and so broad that it gave the clearing its name, and a forester's lodge. In its trunk, a hollow where people left their mail for the forest postman. Under its branches, night falls at four.",
+      fr: "Au cœur de la forêt, un hêtre si vieux et si large qu'il a donné son nom à la clairière, et une maison forestière. Dans son tronc, un creux où l'on laissait le courrier au facteur des bois. Sous ses branches, il fait sombre dès quatre heures.",
+      en: "At the heart of the forest, a beech so old and so broad that it gave the clearing its name, and a forester's lodge. In its trunk, a hollow where people left their mail for the forest postman. Under its branches, it is dusk by four.",
     },
     distance: 12, runway: 'clearing', hazard: 'night', mail: ['letters', 'loveletters', 'newspapers'], firstDeliveryStamps: 3,
   },

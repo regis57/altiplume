@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type * as I18nModule from '../src/i18n.ts';
+import { WEATHER_DELAY_MIN } from '../src/envoi.ts';
 
 // Un joueur à Montréal : la fin de saison se lisait un jour trop tôt à l'ouest de l'UTC.
 process.env['TZ'] = 'America/Montreal';
@@ -102,5 +103,14 @@ describe('les textes disent ce que le jeu fait', () => {
     const en = i18n.t('offer.canWait');
     expect(en).toContain("It doesn't expire; it just takes up room.");
     expect(en).not.toBe(fr);
+  });
+
+  it("chaque temps qu'il fait a sa phrase avant l'envoi, dans les deux langues, avec ses minutes", () => {
+    for (const hazard of Object.keys(WEATHER_DELAY_MIN)) {
+      i18n.setLocale('fr'); const fr = i18n.t(`card.${hazard}`);
+      i18n.setLocale('en'); const en = i18n.t(`card.${hazard}`);
+      expect(fr, hazard).toMatch(/ peut ajouter \{n\} min$/);
+      expect(en, hazard).toMatch(/ may add \{n\} min$/);
+    }
   });
 });

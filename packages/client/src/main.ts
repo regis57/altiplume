@@ -9,7 +9,7 @@ import { addPasskey } from './passkeys.ts';
 import { toCanvas } from 'qrcode';
 import { formatRemaining } from './time.ts';
 import { formatDate, getLocale, setLocale, t, translatePage, type Locale } from './i18n.ts';
-import { pageAerodrome } from './aerodrome.ts';
+import { failureKey, pageAerodrome } from './aerodrome.ts';
 import { pageContact } from './contact.ts';
 
 export { formatRemaining };
@@ -453,11 +453,10 @@ async function ownerCounts(): Promise<void> {
 }
 
 async function pageCompte(): Promise<void> {
-  const me = await api('GET', '/v1/account');
-  if (me.status !== 200) {
-    location.replace('/connexion');
-    return;
-  }
+  const me = await api('GET', '/v1/account').catch(() => null);
+  // Comme sur l'aérodrome : seule une session inconnue renvoie à la connexion.
+  if (me?.status === 401) { location.replace('/connexion'); return; }
+  if (me?.status !== 200) { setMessage('account-message', failureKey(me)); return; }
   const p = me.body as { nickname: string; email: string; locale: Locale; createdAt: number };
   const nick = $('fiche-nickname'); if (nick) nick.textContent = p.nickname;
   const mail = $('fiche-email'); if (mail) mail.textContent = p.email;

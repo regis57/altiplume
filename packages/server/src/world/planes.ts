@@ -1,5 +1,5 @@
 /**
- * Les avions de la première version. Trois archétypes, trois oiseaux.
+ * Les huit avions du jeu. Chacun son archétype, chacun son oiseau.
  *
  * Les chiffres sont volontairement simples : une lieue est l'unité de distance du
  * monde, une heure est une vraie heure. Le biplan fait 12 lieues à l'heure, soit
@@ -39,8 +39,8 @@ export const PLANES: readonly PlaneModel[] = [
     id: 'sterne', archetype: 'seaplane',
     name: { fr: 'Sterne S-1', en: 'Tern S-1' },
     description: {
-      fr: "L'hydravion de la Côte : deux flotteurs, un moteur qui n'aime pas le sel, et la seule façon d'atteindre les îles. Il se pose sur l'eau, et seulement sur l'eau — il lui faut un ponton.",
-      en: "The Shore's seaplane: two floats, an engine that dislikes salt, and the only way to reach the islands. It lands on water, and only on water — it needs a pontoon.",
+      fr: "L'hydravion de la Côte : deux flotteurs, un moteur qui n'aime pas le sel, et de quoi atteindre l'anse, le phare et l'île du large. Il se pose sur l'eau, et seulement sur l'eau — il lui faut un ponton.",
+      en: "The Shore's seaplane: two floats, an engine that dislikes salt, and range enough for the cove, the lighthouse and the island offshore. It lands on water, and only on water — it needs a pontoon.",
     },
     range: 14, capacity: 3, speed: 14, reliability: 0.9, runway: 'water', price: 4725, upkeep: 14, starter: false,
   },

@@ -138,6 +138,13 @@ export function ablePlanes(world: EnvoiWorld, c: EnvoiCompany, stop: Stop, reach
 }
 
 /**
+ * Ce que le temps qu'il fait peut ajouter à l'aller, et autant au retour, en minutes. Le
+ * serveur le tire au départ (`WEATHER_DELAY_MIN`, dans sim.ts) : avant l'envoi, on ne peut
+ * que prévenir. Un saut de onze minutes en prend trente et une si la brume tombe.
+ */
+export const WEATHER_DELAY_MIN: Readonly<Record<string, number>> = { fog: 20, seawind: 15, blizzard: 30 };
+
+/**
  * Ce qu'un équipage coûtera et mettra pour l'aller : le calcul de `checkCrew`.
  * Le salaire, plus l'entretien × « Économe » ÷ le hangar ; la durée, à la vitesse
  * × « Tête brûlée », rallongée par la saison, et par l'air rare pour un moteur.

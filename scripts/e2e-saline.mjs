@@ -149,11 +149,12 @@ try {
   await coquillages.locator('button', { hasText: 'Expédier' }).click();
   await coquillages.locator('select[name=plane]').selectOption({ label: 'Sterne S-1 · 3 sacs' });
   const estimate = await coquillages.locator('.expedition .aide').textContent();
-  assert(/45 min/.test(estimate), `estimation « 45 min » (${estimate})`);
+  assert(/45 min aller simple \(le vent de mer peut ajouter 15 min\)/.test(estimate), `estimation « 45 min », et le vent de mer (${estimate})`);
   await coquillages.locator('button', { hasText: 'Envoyer' }).click();
   await page.waitForSelector('#jeu-message.ok');
   await page.waitForSelector('#place-eau-1:not([data-modele])', { state: 'attached' });
   assert((await page.textContent('#vols .vol')).includes('Anse-aux-Goémons'), 'le vol vers l\'anse est affiché');
+  assert((await page.getAttribute('#scene-avion-vol', 'data-modele')) === 'sterne', "c'est la Sterne qu'on voit passer, avec ses flotteurs");
 
   // Une heure plus tard : les pages « Sur l'eau » et « Anse-aux-Goémons ».
   // Au moins la durée réelle du vol, qu'un incident allonge de 30 % : un décalage fixe

@@ -143,7 +143,7 @@ try {
   await page.reload();
   await page.waitForSelector('#aerodrome:not(.cache)');
   const news = await page.textContent('#nouvelles');
-  assert(news.includes('Prosper Chickenman est rentré de Pont-de-Brume') && news.includes('+51 F') && news.includes('délai tenu'), `nouvelles d'arrivée (${news})`);
+  assert(news.includes('Prosper Chickenman s\'est posé à Pont-de-Brume') && news.includes('+51 F') && news.includes('délai tenu'), `nouvelles d'arrivée (${news})`);
   assert(news.includes('Premier vol') && news.includes('Pont-de-Brume'), 'deux nouvelles pages dans l\'album');
   assert((await page.textContent('#francs')) === '337', 'encaissé : 286 + 41 + 10');
   assert((await page.textContent('#vols .vol')).includes('Sur le retour'), 'avion sur le retour');
@@ -163,7 +163,7 @@ try {
     page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))),
   ]);
   await page.waitForTimeout(300);
-  assert((await page.textContent('#nouvelles')).includes('Prosper Chickenman est rentré de Pont-de-Brume'), 'les nouvelles restent après une resynchronisation');
+  assert((await page.textContent('#nouvelles')).includes('Prosper Chickenman s\'est posé à Pont-de-Brume'), 'les nouvelles restent après une resynchronisation');
 
   // Un imprévu se tranche.
   db.exec("INSERT OR IGNORE INTO company_hand (company_id, card, drawn_at) SELECT id, 'e-bougie', founded_at FROM companies");
@@ -289,7 +289,7 @@ try {
   db.exec('DELETE FROM flights'); db.exec('UPDATE company_pilots SET fatigue = 0');
   await page.reload();
   await page.waitForSelector('#aerodrome:not(.cache)');
-  const surLeTerrain = await page.locator('.scene [data-modele]').count();
+  const surLeTerrain = await page.locator('.scene [id^=place-][data-modele]').count();
   await ligneFermee.locator('button', { hasText: 'Expédier' }).click();
   const envoi = await ligneFermee.locator('.expedition .aide').textContent();
   assert(/décolle à \d{2}:\d{2}/.test(envoi), `le formulaire dit l'heure du décollage (${envoi})`);
@@ -297,15 +297,45 @@ try {
   await page.waitForFunction(() => (document.querySelector('#jeu-message')?.textContent ?? '').includes("C'est prêt. Le vol partira de lui-même"));
   const pret = await page.textContent('#vols .vol');
   assert(/Au sol, prêt · décolle dans (2 h|1 h 59)/.test(pret), `le vol attend au sol (${pret})`);
-  assert((await page.locator('.scene [data-modele]').count()) === surLeTerrain, "l'avion est encore sur le terrain");
+  assert((await page.locator('.scene [id^=place-][data-modele]').count()) === surLeTerrain, "l'avion est encore sur le terrain");
   // Deux heures passent : la piste a rouvert, le vol est en l'air.
   db.exec('UPDATE companies SET runway_closed_until = runway_closed_until - 7200000');
   db.exec('UPDATE flights SET departed_at = departed_at - 7200000');
   await page.reload();
   await page.waitForSelector('#aerodrome:not(.cache)');
   assert((await page.textContent('#vols .vol')).includes('En route'), 'à la réouverture, il est parti');
-  assert((await page.locator('.scene [data-modele]').count()) === surLeTerrain - 1, 'et sa place est vide');
+  assert((await page.locator('.scene [id^=place-][data-modele]').count()) === surLeTerrain - 1, 'et sa place est vide');
+  assert((await page.getAttribute('#scene-avion-vol', 'data-modele')) === 'grive', "c'est l'avion parti qu'on voit passer");
   db.exec('DELETE FROM flights'); db.exec('UPDATE companies SET runway_closed_until = 0');
+
+  // Avant l'envoi, le formulaire dit tout (27/12) : ce que la brume de Moulin-Gris peut ajouter,
+  // et, avec neuf francs, que la caisse ne couvre pas le départ — bouton fermé, comme le serveur
+  // le refuserait. La ligne régulière, elle, part toujours.
+  db.exec("UPDATE companies SET francs = 9; INSERT OR IGNORE INTO company_hand (company_id, card, drawn_at) SELECT id, 'c-meuniers', 0 FROM companies");
+  await page.reload();
+  await page.waitForSelector('#aerodrome:not(.cache)');
+  const meuniers = page.locator('#main .carte', { hasText: 'Les lettres des meuniers' });
+  await meuniers.locator('button', { hasText: 'Expédier' }).click();
+  const tropCher = await meuniers.locator('.expedition .aide').textContent();
+  assert(/≈ 1[1-3] min aller simple \(la brume peut ajouter 20 min\)/.test(tropCher), `la brume est annoncée (${tropCher})`);
+  assert(tropCher.includes('Pas assez de francs en caisse.') && await meuniers.locator('button', { hasText: 'Envoyer' }).isDisabled(), `la caisse trop courte ferme le bouton (${tropCher})`);
+  await meuniers.locator('button', { hasText: 'Annuler' }).click();
+  await ligneFermee.locator('button', { hasText: 'Expédier' }).click();
+  assert(!(await ligneFermee.locator('button', { hasText: 'Envoyer' }).isDisabled()), 'la ligne régulière part la caisse vide');
+  db.prepare('UPDATE companies SET francs = ?').run(francsAvant);
+
+  // Trop de demandes, ou une panne : la page le dit, et ne renvoie pas à la connexion quelqu'un
+  // qui est connecté (27/12).
+  await page.route('**/v1/account', (route) => route.fulfill({ status: 429, contentType: 'application/json', body: '{"error":"too_many_requests"}' }));
+  await page.reload();
+  await page.waitForFunction(() => (document.querySelector('#jeu-message')?.textContent ?? '').includes('Trop de demandes en peu de temps.'));
+  assert(new URL(page.url()).pathname === '/aerodrome', `on reste sur l'aérodrome (${page.url()})`);
+  await page.goto(`${ORIGIN}/compte`);
+  await page.waitForFunction(() => (document.querySelector('#account-message')?.textContent ?? '').includes('Trop de demandes en peu de temps.'));
+  assert(new URL(page.url()).pathname === '/compte', `et sur son compte (${page.url()})`);
+  await page.unroute('**/v1/account');
+  await page.goto(`${ORIGIN}/aerodrome`);
+  await page.waitForSelector('#aerodrome:not(.cache)');
 
   // Et le tout en anglais.
   // L'aérodrome se recharge de lui-même dans la nouvelle langue.

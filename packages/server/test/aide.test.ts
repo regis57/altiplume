@@ -99,6 +99,19 @@ describe("l'aide dit vrai sur le courrier du jour", () => {
   });
 });
 
+describe("l'aide dit vrai sur les routes", () => {
+  it("quatre îles sur six se volent de nuit : l'aide et la région le disent comme le monde", () => {
+    // Jusqu'au 27 décembre 2026, elles disaient « presque toutes » et « presque tout ».
+    const iles = WORLD.destinations.filter((d) => d.region === 'archipel');
+    expect([iles.length, iles.filter((d) => d.hazard === 'night').length]).toEqual([6, 4]);
+    expect(aide.fr).toContain('six îles, dont quatre allument leurs lanternes');
+    expect(aide.en).toContain('six islands, four of which light their lanterns');
+    const { description } = WORLD.regions.find((r) => r.id === 'archipel')!;
+    expect(description.fr).toContain('quatre îles sur six se volent de nuit');
+    expect(description.en).toContain('four of the six islands are night flights');
+  });
+});
+
 describe("l'aide dit vrai sur les imprévus", () => {
   const events = WORLD.cards.filter((c) => c.kind === 'event');
   const free = (e: (typeof events)[number]) => e.choices.filter((ch) => (ch.effects.francs ?? 0) >= 0);
