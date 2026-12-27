@@ -1,7 +1,7 @@
 # Registre des activités de traitement
 
 Tenu au titre de l'article 30 du RGPD. Responsable du traitement : l'éditeur
-d'Altiplume (personne physique, France). Version du 17 novembre 2026 (traitement 7 : mesure de fréquentation ; précédente : 18 octobre 2026).
+d'Altiplume (personne physique, France). Version du 27 décembre 2026 (traitements 1 et 3 : remise en place d'une sauvegarde ; précédente : 17 novembre 2026).
 
 ## Traitement 1 — Comptes de joueurs
 
@@ -15,7 +15,7 @@ d'Altiplume (personne physique, France). Version du 17 novembre 2026 (traitement
 | **Transferts hors UE** | Cloudflare, Inc. (États-Unis) — clauses contractuelles types. Brevo : France. |
 | **Durée** | Tant que le compte existe. Suppression automatique après 24 mois d'inactivité, précédée de deux avertissements. Suppression immédiate à la demande, depuis le compte. |
 | **Sécurité** | Aucun mot de passe. Jetons de connexion et de session stockés sous forme d'empreinte SHA-256 uniquement, à usage unique ou à expiration. Serveur non exposé directement (tunnel sortant). Conteneur non-root, lecture seule. Transport chiffré (TLS). |
-| **Sauvegardes** | Copie cohérente de la base chaque nuit sur le NAS, conservée 3 jours (rotation automatique : les trois dernières), puis copie chiffrée hors du NAS par Hyper Backup, qui garde 4 versions (rotation réglée sur 3, quatre gardées en pratique : constaté les 20 et 31 octobre 2026). Un compte effacé disparaît donc des sauvegardes au plus tard 7 jours après son effacement. |
+| **Sauvegardes** | Copie cohérente de la base chaque nuit sur le NAS, conservée 3 jours (rotation automatique : les trois dernières), puis copie chiffrée hors du NAS par Hyper Backup, qui garde 4 versions (rotation réglée sur 3, quatre gardées en pratique : constaté les 20 et 31 octobre 2026). Un compte effacé disparaît donc des sauvegardes au plus tard 7 jours après son effacement. Si une copie est remise en place, les comptes effacés depuis sont effacés de nouveau, tant que le journal d'audit (traitement 3) en garde la trace. |
 | **Notifications** | Sur demande explicite de la personne (bouton), le navigateur fournit une adresse d'abonnement et deux clés de chiffrement, conservées tant que la personne ne retire pas l'abonnement (cinq appareils au plus), supprimées avec le compte ou dès que le service de notification signale l'abonnement mort. Contenu envoyé : nom du pilote, village, montant — chiffré pour l'appareil seul ; le service de notification (Google, Mozilla ou Apple selon le navigateur) ne peut pas le lire. |
 
 ## Traitement 2 — Sessions et liens de connexion
@@ -32,7 +32,7 @@ d'Altiplume (personne physique, France). Version du 17 novembre 2026 (traitement
 
 | | |
 |---|---|
-| **Finalité** | Sécurité et traçabilité des actions sensibles (inscription, connexion, export, suppression, liens refusés). |
+| **Finalité** | Sécurité et traçabilité des actions sensibles (inscription, connexion, export, suppression, liens refusés). Si une sauvegarde est remise en place : effacer de nouveau les comptes effacés depuis. |
 | **Base légale** | Intérêt légitime (sécurité du service). |
 | **Données** | Type d'événement, date, identifiant de joueur, codes techniques. **Jamais** d'adresse email, d'adresse IP ni d'agent utilisateur. |
 | **Durée** | 90 jours, purge automatique. Les événements survivent à la suppression du compte, sans lien exploitable vers la personne. |
