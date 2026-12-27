@@ -4,7 +4,7 @@ import { heureDeParis, simuler } from './simulation.mjs';
 // L'outil de la Conception (§ 4.5) joue les vraies règles du serveur. Ce test fige un
 // résultat court : s'il casse, c'est qu'une règle de l'économie a changé (ou l'outil) —
 // et que les chiffres de la Conception sont à re-mesurer avec lui, dans la même PR.
-// Il ne voit que la première semaine : une règle qui joue plus tard (prix du Pic, atelier,
+// Il ne voit que la première semaine : une règle qui joue plus tard (prix du Pic, grand hangar,
 // Archipel, hiver) ne le fait pas casser, et se re-mesure sans lui.
 describe('la simulation de l\'économie', () => {
   const court = { profil: 'une-heure', scenario: 'neuf', joueurs: 3, jours: 7 };
@@ -45,6 +45,18 @@ describe('la simulation de l\'économie', () => {
     expect(() => simuler({ profil: 'trois-heures' })).toThrow(/profil inconnu/);
     expect(() => simuler({ scenario: 'riche' })).toThrow(/scénario inconnu/);
     expect(() => simuler({ politique: 'prudent' })).toThrow(/politique inconnue/);
+  });
+
+  it('monte les pièces de l\'atelier sur une flotte figée, et là seulement', () => {
+    const flotte = { profil: 'une-heure', scenario: 'grive-seule', joueurs: 2, jours: 4 };
+    const nue = simuler(flotte), equipee = simuler({ ...flotte, pieces: ['moteur'] });
+    // Le moteur : un dixième de vitesse en plus, donc un aller-retour plus court d'autant.
+    const trajets = (r) => Object.values(r.contratsParRegionEtAvion).reduce((n, c) => n + c.parJour * c.allerRetourMin, 0);
+    expect(trajets(nue)).toBeGreaterThan(0);
+    expect(trajets(equipee)).toBeLessThan(trajets(nue));
+    expect(equipee.pieces).toEqual(['moteur']);
+    expect(() => simuler({ pieces: ['moteur'] })).toThrow(/flotte figée/);
+    expect(() => simuler({ ...flotte, pieces: ['licorne'] })).toThrow(/pièce inconnue/);
   });
 
   it('une flotte figée garde ses routes : la Sterne n\'y ouvre pas l\'Archipel', () => {

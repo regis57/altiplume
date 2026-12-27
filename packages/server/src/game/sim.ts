@@ -19,6 +19,7 @@ import { DEFAULT_TIMEZONE, isNight } from '../sim/heure.ts';
 import { seasonOf, type Season } from '../sim/saison.ts';
 import { deriveSeed, makeRng, type Rng } from '../sim/rng.ts';
 import { cardRegion, findCard, findDestination, findPilot, findPlane, findRegion, findTrait, flightDurationMs, REGION_PAGE, regionDestinations, WORLD } from '../world/index.ts';
+import { equip, findPart, partPrice, PARTS, type EquippedPlane } from '../world/pieces.ts';
 import { EVENING_AFFINITY } from '../world/soirees.ts';
 import type { Card, ContractCard, Destination, Evening, PilotTemplate, PlaneModel, RegionId, Runway, SeasonDef, TraitId, ZoneLevel } from '../world/types.ts';
 
@@ -150,8 +151,8 @@ export function canCarry(card: ContractCard, fleet: Fleet): boolean {
 
 /** La flotte d'une compagnie, telle qu'elle est en base. */
 export function companyFleet(db: Database, companyId: string): Fleet {
-  const planes = (db.prepare('SELECT model FROM company_planes WHERE company_id = ?').all(companyId) as { model: string }[])
-    .flatMap((r) => { const m = findPlane(r.model); return m ? [m] : []; });
+  const planes = (db.prepare('SELECT id, model FROM company_planes WHERE company_id = ?').all(companyId) as { id: string; model: string }[])
+    .flatMap((r) => { const m = findPlane(r.model); return m ? [equip(m, fittedParts(db, r.id))] : []; });
   const pilots = (db.prepare('SELECT pilot FROM company_pilots WHERE company_id = ?').all(companyId) as { pilot: string }[])
     .flatMap((r) => { const p = findPilot(r.pilot); return p ? [p] : []; });
   const reach = pilots.reduce((best, p) => Math.max(best, traitFactor(p, 'range')), 1);
@@ -523,7 +524,7 @@ export type DispatchError =
 
 /** Un équipage : un avion, un pilote, ce qu'ils coûtent et ce qu'ils mettent pour l'aller. */
 export interface Crew {
-  readonly plane: PlaneRow; readonly model: PlaneModel;
+  readonly plane: PlaneRow; readonly model: EquippedPlane;
   readonly pilot: PilotRow; readonly template: PilotTemplate;
   readonly durationMs: number;
   readonly cost: number;
@@ -556,7 +557,9 @@ function checkCrew(
   db: Database, company: Company, destination: Destination, planeId: string, pilotId: string, busy: readonly { plane_id: string; pilot_id: string }[], now: number, bags?: number,
 ): { ok: true; crew: Crew } | { ok: false; error: DispatchError } {
   const row = db.prepare('SELECT id, model, wear, wear_at FROM company_planes WHERE id = ? AND company_id = ?').get(planeId, company.id) as (PlaneRow & { wear_at: number }) | undefined;
-  const model = row ? findPlane(row.model) : undefined;
+  const base = row ? findPlane(row.model) : undefined;
+  // L'avion avec ses pièces : la portée, la vitesse et la soute que le joueur a payées.
+  const model = row && base ? equip(base, fittedParts(db, row.id)) : undefined;
   if (!row || !model) return { ok: false, error: 'plane_unknown' };
   // Un hangar équipé entretient mieux : l'établi divise l'entretien par 1,25, l'atelier par 1,5,
   // et l'usure redescend d'autant plus vite au sol.
@@ -660,7 +663,7 @@ export function incidentRisk(plan: Pick<DispatchPlan, 'destination' | 'model' | 
   const moraleFactor = 1 + (10 - plan.pilot.morale) / 40;
   const canopyFactor = plan.destination.hazard === 'canopy' ? 1.5 : 1;
   const baseReliability = Math.min(1, plan.model.reliability * traitFactor(plan.template, 'reliability') * (1 - plan.plane.wear / 400));
-  return Math.min(1, (1 - baseReliability) * nightFactor * moraleFactor * canopyFactor);
+  return Math.min(1, (1 - baseReliability) * nightFactor * moraleFactor * canopyFactor * (plan.model.incidents ?? 1));
 }
 
 /**
@@ -684,7 +687,8 @@ export function dispatch(db: Database, company: Company, playerId: string, plan:
     let durationMs = plan.durationMs;
     // La saison pèse sur le temps qu'il fait : l'été chasse la brume et le vent de mer, l'automne ramène la brume.
     // Et la vigie de la tour, qui a regardé le ciel avant le départ.
-    const lookout = plan.tower?.weather ?? 1;
+    // Et les instruments de l'avion de tête, s'il en a.
+    const lookout = (plan.tower?.weather ?? 1) * (plan.model.weather ?? 1);
     if (plan.destination.hazard === 'fog' && rng() < 0.5 * traitFactor(plan.template, 'fogRisk') * seasonEffect(at, 'fogRisk') * lookout) durationMs += FOG_DELAY_MS;
     if (plan.destination.hazard === 'seawind' && rng() < 0.4 * traitFactor(plan.template, 'fogRisk') * seasonEffect(at, 'seawindRisk') * lookout) durationMs += SEAWIND_DELAY_MS;
     // L'ailier a son propre moteur, et donc son propre aléa ; le convoi attend le plus lent.
@@ -907,11 +911,12 @@ export function openRegion(db: Database, company: Company, regionId: string, now
 // ---- Céder un avion ----
 
 /**
- * Ce que rapporte un avion qu'on cède : la moitié de son prix neuf, à dix francs près.
- * Toujours moins que sa carte d'occasion : on ne gagne rien à acheter pour céder.
+ * Ce que rapporte un avion qu'on cède : la moitié de son prix neuf et de ses pièces, à dix
+ * francs près. Toujours moins que sa carte d'occasion : on ne gagne rien à acheter pour céder.
  */
-export function resaleValue(model: PlaneModel): number {
-  return Math.round(model.price / 20) * 10;
+export function resaleValue(model: PlaneModel, fitted: readonly string[] = []): number {
+  const parts = PARTS.filter((p) => fitted.includes(p.id)).reduce((n, p) => n + partPrice(model, p), 0);
+  return Math.round((model.price + parts) / 20) * 10;
 }
 
 /** Cet avion fait-il la ligne régulière, au départ d'ici ? C'est elle qui garantit qu'une compagnie sans un franc vole encore. */
@@ -945,11 +950,77 @@ export function cedePlane(db: Database, company: Company, planeId: string, now: 
     if (!model) return { ok: false as const, error: 'plane_unknown' as const };
     if (db.prepare('SELECT 1 FROM flights WHERE plane_id = ? AND departed_at + 2 * duration_ms > ?').get(planeId, now)) return { ok: false as const, error: 'plane_busy' as const };
     if (!cedable(db, company.id).has(planeId)) return { ok: false as const, error: 'last_plane' as const };
-    const francs = resaleValue(model);
+    const francs = resaleValue(model, fittedParts(db, planeId));
     db.prepare('DELETE FROM company_planes WHERE id = ?').run(planeId);
     db.prepare('UPDATE companies SET francs = francs + ? WHERE id = ?').run(francs, company.id);
     ledger(db, company.id, now, 'cede.plane', francs, model.id);
     return { ok: true as const, model: model.id, francs };
+  });
+}
+
+// ---- L'atelier : les pièces, et la remise en état ----
+
+/** Les pièces montées sur un avion. */
+export function fittedParts(db: Database, planeId: string): string[] {
+  return (db.prepare('SELECT part FROM company_plane_parts WHERE plane_id = ? ORDER BY fitted_at, rowid').all(planeId) as { part: string }[]).map((r) => r.part);
+}
+
+export type WorkshopError = 'plane_unknown' | 'part_unknown' | 'part_fitted' | 'workshop_needed' | 'plane_busy' | 'plane_fresh' | 'wear_changed' | 'not_enough_francs';
+
+/** Un avion de la compagnie, au sol, et ce que l'atelier sait faire à son niveau. */
+function inWorkshop(db: Database, company: Company, planeId: string, now: number): { ok: true; row: { id: string; model: string; wear: number; wear_at: number }; parts: readonly string[] } | { ok: false; error: WorkshopError } {
+  const row = db.prepare('SELECT id, model, wear, wear_at FROM company_planes WHERE id = ? AND company_id = ?').get(planeId, company.id) as { id: string; model: string; wear: number; wear_at: number } | undefined;
+  if (!row || !findPlane(row.model)) return { ok: false, error: 'plane_unknown' };
+  const level = (db.prepare("SELECT level FROM company_zones WHERE company_id = ? AND zone = 'atelier'").get(company.id) as { level: number } | undefined)?.level ?? 1;
+  const parts = WORLD.zones.find((z) => z.id === 'atelier')?.levels.find((l) => l.level === level)?.parts ?? [];
+  if (parts.length === 0) return { ok: false, error: 'workshop_needed' };
+  if (db.prepare('SELECT 1 FROM flights WHERE plane_id = ? AND departed_at + 2 * duration_ms > ?').get(row.id, now)) return { ok: false, error: 'plane_busy' };
+  return { ok: true, row, parts };
+}
+
+/** Prend des francs dans la caisse, s'ils y sont. */
+function pay(db: Database, companyId: string, cost: number): boolean {
+  return db.prepare('UPDATE companies SET francs = francs - ? WHERE id = ? AND francs >= ?').run(cost, companyId, cost).changes === 1;
+}
+
+/** Monte une pièce sur un avion au sol : une fois chacune, et pour toujours. */
+export function fitPart(db: Database, company: Company, planeId: string, partId: string, now: number): { ok: true; model: string } | { ok: false; error: WorkshopError } {
+  const part = findPart(partId);
+  if (!part) return { ok: false, error: 'part_unknown' };
+  return transaction(db, () => {
+    const at = inWorkshop(db, company, planeId, now);
+    if (!at.ok) return at;
+    if (!at.parts.includes(part.id)) return { ok: false as const, error: 'workshop_needed' as const };
+    if (fittedParts(db, planeId).includes(part.id)) return { ok: false as const, error: 'part_fitted' as const };
+    const cost = partPrice(findPlane(at.row.model)!, part);
+    if (!pay(db, company.id, cost)) return { ok: false as const, error: 'not_enough_francs' as const };
+    db.prepare('INSERT INTO company_plane_parts (plane_id, part, fitted_at) VALUES (?, ?, ?)').run(planeId, part.id, now);
+    ledger(db, company.id, now, 'build.part', -cost, `${part.id}:${at.row.model}`);
+    awardStamp(db, company.id, 's-atelier', now);
+    return { ok: true as const, model: at.row.model };
+  });
+}
+
+/** Un franc par point d'usure effacé : le temps le fait pour rien, l'atelier le fait tout de suite. */
+export const REPAIR_PER_POINT = 1;
+
+/**
+ * Remet un avion au sol en état, tout de suite. On paie l'usure du moment : souvent un peu
+ * moins que sur le bouton, puisqu'elle redescend seule, et jamais plus (`seen`, l'usure que
+ * le joueur a vue : un vol fait entre-temps, sur un autre écran, l'aurait changée).
+ */
+export function repairPlane(db: Database, company: Company, planeId: string, seen: number, now: number): { ok: true; cost: number } | { ok: false; error: WorkshopError } {
+  return transaction(db, () => {
+    const at = inWorkshop(db, company, planeId, now);
+    if (!at.ok) return at;
+    const wear = currentWear(at.row, now, hangarMaintenance(db, company.id));
+    if (wear === 0) return { ok: false as const, error: 'plane_fresh' as const };
+    if (wear > seen) return { ok: false as const, error: 'wear_changed' as const };
+    const cost = wear * REPAIR_PER_POINT;
+    if (!pay(db, company.id, cost)) return { ok: false as const, error: 'not_enough_francs' as const };
+    db.prepare('UPDATE company_planes SET wear = 0, wear_at = ? WHERE id = ?').run(now, planeId);
+    ledger(db, company.id, now, 'plane.repaired', -cost, at.row.model);
+    return { ok: true as const, cost };
   });
 }
 

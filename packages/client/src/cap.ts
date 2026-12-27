@@ -38,12 +38,14 @@ export interface CapWorld {
   readonly regions: readonly { readonly id: string; readonly page: string; readonly route?: { readonly requires: string; readonly cost: number } }[];
   readonly destinations: readonly { readonly id: string; readonly region: string; readonly distance: number; readonly runway: string }[];
   /** Pas de prix ici : celui du catalogue n'est jamais payé. Le prix d'un avion est celui de sa carte. */
-  readonly planes: readonly { readonly id: string; readonly range: number; readonly runway: string }[];
+  readonly planes: readonly { readonly id: string; readonly range: number; readonly runway: string; readonly parts?: Readonly<Record<string, number>> }[];
+  /** Les pièces de l'atelier. Le cap n'en lit qu'une : le réservoir, qui fait porter plus loin. */
+  readonly parts?: readonly { readonly id: string; readonly range?: number }[];
   readonly pilots: readonly { readonly id: string; readonly traits: readonly string[] }[];
   /** `range` : le facteur de portée d'un trait (« Longues routes »), s'il en a un : l'allonge des pilotes engagés. */
   readonly traits: readonly { readonly id: string; readonly range?: number }[];
   /** `cost` : ce que coûte ce niveau, depuis le précédent ; on les bâtit un par un (sim.ts, `upgradeZone`). */
-  readonly zones: readonly { readonly id: string; readonly levels: readonly { readonly level: number; readonly cost: number; readonly runway?: string; readonly planes?: number; readonly seaplanes?: number }[] }[];
+  readonly zones: readonly { readonly id: string; readonly levels: readonly { readonly level: number; readonly cost: number; readonly runway?: string; readonly planes?: number; readonly seaplanes?: number; readonly parts?: readonly string[] }[] }[];
   /**
    * Les cartes : on n'y lit que les avions d'occasion (`offer.type === 'plane'`), seul
    * moyen d'en acheter un, avec leur prix — et leur région : une carte de la Forêt ne
@@ -57,7 +59,8 @@ export interface CapCompany {
   readonly stamps: number;
   readonly regions: readonly string[];
   readonly album: readonly { readonly id: string }[];
-  readonly planes: readonly { readonly model: string }[];
+  /** `range` : la portée de cet avion-là, pièces comprises. */
+  readonly planes: readonly { readonly model: string; readonly range?: number; readonly parts?: readonly string[] }[];
   readonly pilots: readonly { readonly pilot: string }[];
   readonly zones: Readonly<Record<string, number>>;
 }
@@ -74,7 +77,7 @@ export type Need =
   | 'strip';
 
 /** Ce que l'avion demande à l'aérodrome ; `cede` : sa zone est au bout et pleine, il faut céder un avion. */
-export type Work = 'hangar' | 'pontoon' | 'runway' | 'cede';
+export type Work = 'hangar' | 'pontoon' | 'runway' | 'cede' | 'workshop';
 
 /** Un chantier qui manque, et son prix : tous les niveaux à bâtir jusqu'au premier qui suffit. */
 export interface WorkCost {
@@ -93,7 +96,9 @@ export interface Blocker {
   /** Le prix de sa carte d'occasion ; 0 sans avion à acheter. */
   readonly price: number;
   readonly works: readonly WorkCost[];
-  /** Ce qu'il faut réunir en tout : la carte et les chantiers. */
+  /** Le réservoir d'aile à monter, et sur quel modèle ; `null` s'il n'en faut pas. */
+  readonly tank: { readonly plane: string; readonly price: number } | null;
+  /** Ce qu'il faut réunir en tout : la carte, les chantiers et le réservoir. */
   readonly total: number;
   readonly stops: readonly string[];
 }
@@ -112,7 +117,7 @@ export interface RouteCap {
 
 export type Cap = RouteCap | { readonly kind: 'album'; readonly missing: number } | { readonly kind: 'done' };
 
-type Plane = CapWorld['planes'][number];
+type Plane = CapWorld['planes'][number] & { readonly tanked?: boolean };
 type Stop = CapWorld['destinations'][number];
 
 function canLand(plane: Plane, stop: Stop): boolean {
@@ -123,6 +128,9 @@ function canLand(plane: Plane, stop: Stop): boolean {
 function reaches(plane: Plane, stop: Stop, reach: number): boolean {
   return canLand(plane, stop) && stop.distance <= plane.range * reach;
 }
+
+/** La pièce qui fait porter plus loin (`packages/server/src/world/pieces.ts`). */
+const TANK = 'reservoir';
 
 interface Fleet {
   /** Les avions qui décollent de la piste actuelle : ceux qui livrent vraiment. */
@@ -136,7 +144,10 @@ interface Fleet {
 
 /** Les avions de la compagnie, et l'allonge de son pilote le plus endurant. */
 function fleetOf(world: CapWorld, c: CapCompany): Fleet {
-  const owned = c.planes.map((p) => world.planes.find((m) => m.id === p.model)).filter((m): m is Plane => m !== undefined);
+  const owned = c.planes.flatMap((p): Plane[] => {
+    const m = world.planes.find((x) => x.id === p.model);
+    return m ? [{ ...m, range: p.range ?? m.range, tanked: p.parts?.includes(TANK) ?? false }] : [];
+  });
   const home = levelOf(world, c, 'runway')?.runway ?? 'short';
   // La règle de départ du serveur (checkCrew) : l'hydravion part de la rivière, les
   // autres demandent une piste au moins aussi longue que la leur.
@@ -219,11 +230,28 @@ function offers(world: CapWorld, c: CapCompany): Map<string, number> {
 
 type Remedy = Omit<Blocker, 'need' | 'stops'>;
 
+const remedy = (r: Omit<Remedy, 'total'>): Remedy => ({ ...r, total: r.price + (r.tank?.price ?? 0) + r.works.reduce((n, w) => n + w.cost, 0) });
+
+/**
+ * Ce que demande un réservoir d'aile sur cet avion : son prix, l'atelier s'il est encore à
+ * bâtir, et l'avion tel qu'il volerait. `null` s'il en a déjà un, ou si rien ne le monte.
+ */
+function tankFor(world: CapWorld, c: CapCompany, plane: Plane): { flying: Plane; tank: { plane: string; price: number }; works: WorkCost[] } | null {
+  const price = plane.parts?.[TANK];
+  const factor = world.parts?.find((p) => p.id === TANK)?.range;
+  const cost = buildCost(world, c, 'atelier', (l) => l.parts?.includes(TANK) ?? false);
+  if (plane.tanked || price === undefined || factor === undefined || cost === null) return null;
+  // Au dixième de lieue, comme le serveur (`equip`).
+  const flying = { ...plane, range: Math.round(plane.range * factor * 10) / 10 };
+  return { flying, tank: { plane: plane.id, price }, works: cost > 0 ? [{ work: 'workshop', cost }] : [] };
+}
+
 /**
  * Pourquoi une escale est hors d'atteinte, et le remède le moins cher **en tout** : un
- * avion du hangar qui y va mais ne décolle pas d'ici (sa piste seule), ou un avion
- * d'occasion (sa carte, sa place, sa piste). À égalité, l'avion qu'on a déjà, puis
- * l'ordre du monde.
+ * avion du hangar qui y va mais ne décolle pas d'ici (sa piste seule), un avion d'occasion
+ * (sa carte, sa place, sa piste), et l'un ou l'autre avec un réservoir d'aile, s'il ne lui
+ * manque que de porter plus loin (l'atelier et la pièce). À égalité, l'avion qu'on a déjà,
+ * puis l'ordre du monde.
  */
 function blockerFor(world: CapWorld, c: CapCompany, fleet: Fleet, stop: Stop): Omit<Blocker, 'stops'> {
   const landers = fleet.models.filter((m) => canLand(m, stop));
@@ -235,16 +263,24 @@ function blockerFor(world: CapWorld, c: CapCompany, fleet: Fleet, stop: Stop): O
   // Le 18 octobre, un Martinet acheté sur le pré : il lui faut sa piste, pas un avion de plus.
   for (const m of fleet.grounded) {
     const works = reaches(m, stop, fleet.reach) ? runwayFor(world, c, m) : null;
-    if (works) remedies.push({ plane: null, price: 0, works, total: works.reduce((n, w) => n + w.cost, 0) });
+    if (works) remedies.push(remedy({ plane: null, price: 0, works, tank: null }));
+  }
+  for (const m of fleet.owned) {
+    const fit = reaches(m, stop, fleet.reach) ? null : tankFor(world, c, m);
+    const runway = fit && reaches(fit.flying, stop, fleet.reach) ? runwayFor(world, c, m) : null;
+    if (fit && runway) remedies.push(remedy({ plane: null, price: 0, works: [...runway, ...fit.works], tank: fit.tank }));
   }
   const forSale = offers(world, c);
   for (const m of world.planes) {
     const price = forSale.get(m.id);
-    const works = price !== undefined && reaches(m, stop, fleet.reach) ? worksFor(world, c, fleet, m) : null;
-    if (price !== undefined && works) remedies.push({ plane: m.id, price, works, total: price + works.reduce((n, w) => n + w.cost, 0) });
+    if (price === undefined) continue;
+    const fit = reaches(m, stop, fleet.reach) ? null : tankFor(world, c, m);
+    if (!reaches(fit?.flying ?? m, stop, fleet.reach)) continue;
+    const works = worksFor(world, c, fleet, m);
+    if (works) remedies.push(remedy({ plane: m.id, price, works: [...works, ...(fit?.works ?? [])], tank: fit?.tank ?? null }));
   }
   const best = remedies.reduce<Remedy | null>((a, b) => (a === null || b.total < a.total ? b : a), null);
-  return { need, ...(best ?? { plane: null, price: 0, works: [], total: 0 }) };
+  return { need, ...(best ?? { plane: null, price: 0, works: [], tank: null, total: 0 }) };
 }
 
 function routeCap(world: CapWorld, c: CapCompany, fleet: Fleet, region: CapWorld['regions'][number]): RouteCap & { sourceOpen: boolean } {
@@ -260,7 +296,7 @@ function routeCap(world: CapWorld, c: CapCompany, fleet: Fleet, region: CapWorld
     for (const stop of toDeliver) {
       if (fleet.models.some((m) => reaches(m, stop, fleet.reach))) continue;
       const b = blockerFor(world, c, fleet, stop);
-      const key = (x: Omit<Blocker, 'stops'>) => JSON.stringify([x.need, x.plane, x.works]);
+      const key = (x: Omit<Blocker, 'stops'>) => JSON.stringify([x.need, x.plane, x.works, x.tank]);
       const same = blockers.find((x) => key(x) === key(b));
       if (same) (same.stops as string[]).push(stop.id);
       else blockers.push({ ...b, stops: [stop.id] });
@@ -278,7 +314,7 @@ function routeCap(world: CapWorld, c: CapCompany, fleet: Fleet, region: CapWorld
  * dit de bâtir d'abord, sans quoi on attendrait une carte qui ne peut pas venir.
  */
 export function roomFirst(blockers: readonly Blocker[]): boolean {
-  return blockers.some((b) => b.plane !== null && b.works.some((w) => w.work !== 'runway'));
+  return blockers.some((b) => b.plane !== null && b.works.some((w) => w.work === 'hangar' || w.work === 'pontoon'));
 }
 
 /** La prochaine route, la plus proche ; ou l'album quand toutes sont ouvertes. */

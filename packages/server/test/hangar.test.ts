@@ -83,6 +83,17 @@ describe('céder un avion', () => {
     await t.app.close();
   });
 
+  it("compte aussi la moitié du prix de ses pièces, qui partent avec lui", async () => {
+    const t = await compagnie();
+    const heron = t.avion('heron');
+    // Une soute de Héron : 35 % de 6 500 F, soit 2 280 F à dix francs près.
+    t.db.prepare("INSERT INTO company_plane_parts (plane_id, part, fitted_at) VALUES (?, 'soute', 0)").run(heron);
+    expect((await t.state()).planes.find((p: { id: string }) => p.id === heron).resale).toBe(4390);
+    expect((await t.ceder(heron)).json().francs).toBe(5000 + 4390);
+    expect((t.db.prepare('SELECT COUNT(*) AS n FROM company_plane_parts').get() as { n: number }).n).toBe(0);
+    await t.app.close();
+  });
+
   it("n'enrichit jamais : aucune carte d'occasion ne coûte moins que ce qu'on en tirerait", () => {
     const cartes = WORLD.cards.flatMap((c) => (c.kind === 'opportunity' && c.offer.type === 'plane' ? [c.offer] : []));
     expect(cartes.length).toBeGreaterThanOrEqual(6);

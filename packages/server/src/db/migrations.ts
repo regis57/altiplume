@@ -395,4 +395,19 @@ export const MIGRATIONS: readonly Migration[] = [
       );
     `,
   },
+  {
+    version: 19,
+    name: 'l-atelier',
+    sql: `
+      -- L'atelier (26/12) : une sixième zone à restaurer. Chaque compagnie a sa caisse à outils.
+      INSERT OR IGNORE INTO company_zones (company_id, zone, level) SELECT id, 'atelier', 1 FROM companies;
+      -- Les pièces montées : une ligne par pièce et par avion, pour toujours.
+      CREATE TABLE company_plane_parts (
+        plane_id  TEXT NOT NULL REFERENCES company_planes(id) ON DELETE CASCADE,
+        part      TEXT NOT NULL,
+        fitted_at INTEGER NOT NULL,
+        PRIMARY KEY (plane_id, part)
+      );
+    `,
+  },
 ];

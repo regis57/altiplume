@@ -16,8 +16,9 @@ import { deriveSeed } from '../sim/rng.ts';
 import { findCard, findEvening, findPilot, findPlane, localizeEvening, localizeScene } from '../world/index.ts';
 import { cleanCompanyName, suggestNames } from '../world/names.ts';
 import {
-  cedable, cedePlane, resaleValue, busyUntil, candidates, currentFatigue, discardCard, dispatch, eveningOpen, fatiguePoints, hearEvening, heardEvenings, listFlights, listHand, listLedger, openRegion, pendingEvent, placeDecoration, planDispatch, playCard, restedAt, runwayClosedUntil, settle, unlockedRegions, upgradeZone, type News,
+  cedable, cedePlane, resaleValue, busyUntil, candidates, currentFatigue, discardCard, dispatch, eveningOpen, fatiguePoints, fitPart, fittedParts, hearEvening, heardEvenings, listFlights, listHand, listLedger, openRegion, pendingEvent, placeDecoration, planDispatch, playCard, repairPlane, restedAt, runwayClosedUntil, settle, unlockedRegions, upgradeZone, type News,
 } from './sim.ts';
+import { equip } from '../world/pieces.ts';
 import type { Database } from '../db/database.ts';
 
 const namesSchema = {
@@ -95,7 +96,12 @@ function view(db: Database, state: CompanyState, now: number, news: News[] = [])
     foundedAt: state.company.foundedAt,
     now,
     // `resale` : ce que le joueur en tirerait ; `null` pour le dernier à faire la ligne régulière.
-    planes: state.planes.map((p) => ({ id: p.id, model: p.model, wear: p.wear, busyUntil: busyPlanes.get(p.id) ?? null, resale: letGo.has(p.id) ? resaleValue(findPlane(p.model)!) : null })),
+    // Chaque avion avec ses pièces, et ses chiffres à lui : la page n'a rien à recalculer.
+    planes: state.planes.map((p) => {
+      const parts = fittedParts(db, p.id);
+      const { speed, range, capacity } = equip(findPlane(p.model)!, parts);
+      return { id: p.id, model: p.model, wear: p.wear, busyUntil: busyPlanes.get(p.id) ?? null, parts, speed, range, capacity, resale: letGo.has(p.id) ? resaleValue(findPlane(p.model)!, parts) : null };
+    }),
     pilots: state.pilots.map((p) => {
       const minutes = currentFatigue({ fatigue: p.fatigue, fatigue_at: p.fatigueAt }, now);
       return {
@@ -230,6 +236,38 @@ export function registerGameRoutes(app: FastifyInstance, ctx: AppContext): void 
     const result = cedePlane(ctx.db, c.company, plane, now);
     if (!result.ok) return refuse(reply, result.error === 'plane_unknown' ? 404 : 409, result.error, c.news);
     audit(ctx.db, 'company.ceded', playerId, { model: result.model }, now);
+    const state = loadCompanyState(ctx.db, findCompanyByPlayer(ctx.db, playerId)!);
+    return reply.code(200).send(view(ctx.db, state, now, c.news));
+  });
+
+  /** L'atelier : monter une pièce sur un avion au sol. */
+  app.post('/v1/company/planes/:plane/parts/:part', {
+    schema: { params: { type: 'object', required: ['plane', 'part'], properties: { plane: { type: 'string', maxLength: 40 }, part: { type: 'string', maxLength: 20 } } }, body: { type: 'object', additionalProperties: false, properties: {} } },
+    preHandler: requirePlayer, config: { rateLimit: { max: 30, timeWindow: '15 minutes' } },
+  }, async (request, reply) => {
+    const now = ctx.now();
+    const playerId = request.player!.id;
+    const c = current(playerId, now);
+    if (!c) return reply.code(404).send({ error: 'no_company' });
+    const { plane, part } = request.params as { plane: string; part: string };
+    const result = fitPart(ctx.db, c.company, plane, part, now);
+    if (!result.ok) return refuse(reply, result.error === 'plane_unknown' || result.error === 'part_unknown' ? 404 : 400, result.error, c.news);
+    audit(ctx.db, 'company.built', playerId, { part, plane: result.model }, now);
+    const state = loadCompanyState(ctx.db, findCompanyByPlayer(ctx.db, playerId)!);
+    return reply.code(200).send(view(ctx.db, state, now, c.news));
+  });
+
+  /** L'atelier : remettre un avion en état tout de suite. `wear` est l'usure que le joueur a vue. */
+  app.post('/v1/company/planes/:plane/repair', {
+    schema: { params: { type: 'object', required: ['plane'], properties: { plane: { type: 'string', maxLength: 40 } } }, body: { type: 'object', required: ['wear'], additionalProperties: false, properties: { wear: { type: 'integer', minimum: 1, maximum: 100 } } } },
+    preHandler: requirePlayer, config: { rateLimit: { max: 60, timeWindow: '15 minutes' } },
+  }, async (request, reply) => {
+    const now = ctx.now();
+    const playerId = request.player!.id;
+    const c = current(playerId, now);
+    if (!c) return reply.code(404).send({ error: 'no_company' });
+    const result = repairPlane(ctx.db, c.company, (request.params as { plane: string }).plane, (request.body as { wear: number }).wear, now);
+    if (!result.ok) return refuse(reply, result.error === 'plane_unknown' ? 404 : result.error === 'wear_changed' ? 409 : 400, result.error, c.news);
     const state = loadCompanyState(ctx.db, findCompanyByPlayer(ctx.db, playerId)!);
     return reply.code(200).send(view(ctx.db, state, now, c.news));
   });

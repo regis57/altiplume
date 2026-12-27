@@ -13,6 +13,7 @@ import { CUIVRE, CUIVRE_DESTINATIONS } from './cuivre.ts';
 import { TRAITS } from './traits.ts';
 import { SEASONS } from './saisons.ts';
 import { EVENING_AFFINITY, EVENINGS } from './soirees.ts';
+import { PARTS, partPrice } from './pieces.ts';
 import type { Card, Destination, Evening, PilotTemplate, PlaneModel, Region, RegionId, Text, Trait, World } from './types.ts';
 
 /** La page « toute la région » de chaque région : celle qui ouvre la route suivante. */
@@ -38,6 +39,7 @@ export const WORLD: World = {
   stamps: STAMPS,
   seasons: SEASONS,
   evenings: EVENINGS,
+  parts: PARTS,
   start: { francs: 300, stamps: 0, planes: ['grive'], pilots: ['prosper'] },
 };
 
@@ -100,6 +102,8 @@ export function localizeWorld(locale: Locale) {
     planes: WORLD.planes.map((p) => ({
       id: p.id, archetype: p.archetype, name: tx(p.name), description: tx(p.description),
       range: p.range, capacity: p.capacity, speed: p.speed, reliability: p.reliability, runway: p.runway, price: p.price, upkeep: p.upkeep,
+      // Ce que coûte chaque pièce de l'atelier sur cet avion.
+      parts: Object.fromEntries(WORLD.parts.map((x) => [x.id, partPrice(p, x)])),
     })),
     // La portée d'un trait (« Longues routes ») : le cap s'en sert pour l'allonge des pilotes engagés.
     // La vitesse (« Tête brûlée ») et l'entretien (« Économe ») : l'estimation avant l'envoi
@@ -114,6 +118,8 @@ export function localizeWorld(locale: Locale) {
     })),
     // Les soirées au café : qui, et à quelles conditions. Ce qui s'y dit se gagne, comme les histoires.
     evenings: WORLD.evenings.map((e) => ({ id: e.id, title: tx(e.title), pilots: e.pilots, level: e.level, crew: e.crew, affinity: EVENING_AFFINITY })),
+    // L'atelier : ce que chaque pièce change ; son prix est avec chaque avion.
+    parts: WORLD.parts.map((p) => ({ id: p.id, name: tx(p.name), description: tx(p.description), range: p.range })),
     seasons: WORLD.seasons.map((x) => ({ id: x.id, name: tx(x.name), tagline: tx(x.tagline), effects: x.effects })),
     cards: WORLD.cards.map((c) => {
       const base = { kind: c.kind, id: c.id, title: tx(c.title), text: tx(c.text) };
@@ -125,7 +131,7 @@ export function localizeWorld(locale: Locale) {
     }),
     zones: WORLD.zones.map((z) => ({
       id: z.id, name: tx(z.name),
-      levels: z.levels.map((l) => ({ level: l.level, name: tx(l.name), description: tx(l.description), cost: l.cost, runway: l.runway, planes: l.planes, maintenance: l.maintenance, seaplanes: l.seaplanes, weather: l.weather, night: l.night, candidates: l.candidates, comfort: l.comfort })),
+      levels: z.levels.map((l) => ({ level: l.level, name: tx(l.name), description: tx(l.description), cost: l.cost, runway: l.runway, planes: l.planes, maintenance: l.maintenance, seaplanes: l.seaplanes, weather: l.weather, night: l.night, candidates: l.candidates, comfort: l.comfort, parts: l.parts })),
     })),
     decorations: WORLD.decorations.map((d) => ({ id: d.id, name: tx(d.name), description: tx(d.description), cost: d.cost, morale: d.morale })),
     // Ce que vaut chaque page, en cachets : un, ou plus pour une première livraison lointaine.

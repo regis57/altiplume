@@ -28,7 +28,8 @@ export interface EnvoiWorld {
 }
 
 export interface EnvoiCompany {
-  readonly planes: readonly { readonly id: string; readonly model: string; readonly busyUntil: number | null }[];
+  /** Un avion équipé à l'atelier a ses chiffres à lui ; sans eux, ceux de son modèle. */
+  readonly planes: readonly { readonly id: string; readonly model: string; readonly busyUntil: number | null; readonly speed?: number; readonly range?: number; readonly capacity?: number }[];
   readonly pilots: readonly { readonly id: string; readonly pilot: string; readonly busyUntil: number | null; readonly restedAt: number | null }[];
   readonly zones: Readonly<Record<string, number>>;
   readonly season: { readonly id: string };
@@ -41,8 +42,17 @@ export type CrewProblem = 'needs_seaplane' | 'needs_water' | 'needs_clearing_pla
 
 type Plane = EnvoiWorld['planes'][number];
 
-function modelOf(world: EnvoiWorld, c: EnvoiCompany, planeId: string): Plane | undefined {
-  return world.planes.find((m) => m.id === c.planes.find((p) => p.id === planeId)?.model);
+/** L'avion tel qu'il vole : son modèle, avec les chiffres de ses pièces (le serveur les donne). */
+export function planeOf(world: EnvoiWorld, c: EnvoiCompany, planeId: string): Plane | undefined {
+  const owned = c.planes.find((p) => p.id === planeId);
+  const model = world.planes.find((m) => m.id === owned?.model);
+  return owned && model ? { ...model, speed: owned.speed ?? model.speed, range: owned.range ?? model.range, capacity: owned.capacity ?? model.capacity } : undefined;
+}
+
+/** Un seul avion de la compagnie suffit-il pour ces sacs, jusque-là ? On ne regarde pas s'il est libre. */
+export function carriesAlone(world: EnvoiWorld, c: EnvoiCompany, bags: number, stop: Stop): boolean {
+  const reach = c.pilots.reduce((best, p) => Math.max(best, pilotReach(world, c, p.id)), 1);
+  return c.planes.some((p) => (planeOf(world, c, p.id)?.capacity ?? 0) >= bags && crewProblem(world, c, p.id, reach, stop) === null);
 }
 
 function templateOf(world: EnvoiWorld, c: EnvoiCompany, pilotId: string) {
@@ -80,7 +90,7 @@ export function bestFreeReach(world: EnvoiWorld, c: EnvoiCompany, now: number): 
  * puis décoller de chez soi.
  */
 export function crewProblem(world: EnvoiWorld, c: EnvoiCompany, planeId: string, reach: number, stop: Stop): CrewProblem | null {
-  const model = modelOf(world, c, planeId);
+  const model = planeOf(world, c, planeId);
   if (!model) return null;
   const lands = model.runway === 'water' || stop.runway === 'water'
     ? model.runway === stop.runway
@@ -120,7 +130,7 @@ export function ablePlanes(world: EnvoiWorld, c: EnvoiCompany, stop: Stop, reach
  * × « Tête brûlée », rallongée par la saison.
  */
 export function crewEstimate(world: EnvoiWorld, c: EnvoiCompany, planeId: string, pilotId: string, stop: Stop): { durationMs: number; cost: number; capacity: number } | null {
-  const model = modelOf(world, c, planeId);
+  const model = planeOf(world, c, planeId);
   const tpl = templateOf(world, c, pilotId);
   if (!model || !tpl) return null;
   const maintenance = world.zones.find((z) => z.id === 'hangar')?.levels.find((l) => l.level === (c.zones['hangar'] ?? 1))?.maintenance ?? 1;

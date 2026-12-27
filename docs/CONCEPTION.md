@@ -64,13 +64,13 @@ Les noms de lieux sont en français dans la version française et ont des équiv
 ## 4. Systèmes
 
 ### 4.1 L'aérodrome
-Des zones à restaurer, chacune débloquant une capacité. Cinq existent dans le jeu (leurs niveaux et leurs prix sont dans le [Monde](Monde)) ; l'atelier viendra ensuite :
+Des zones à restaurer, chacune débloquant une capacité. Six existent dans le jeu (leurs niveaux et leurs prix sont dans le [Monde](Monde)) :
 - **La piste** : longueur = types d'avions utilisables.
-- **Le hangar** : nombre d'avions, qualité de l'entretien. Son troisième niveau s'appelle déjà « Atelier » : une place de plus, un entretien moins cher et plus rapide, rien d'autre. Son quatrième, le toit relevé (26 décembre 2026), porte le hangar à six places, une par avion de terre prévu au jeu. Un avion se **cède** aussi, pour la moitié de son prix neuf (§4.3).
+- **Le hangar** : nombre d'avions, qualité de l'entretien. Son troisième niveau, le grand hangar, s'appelait « Atelier » jusqu'au 26 décembre 2026 : une place de plus, un entretien moins cher et plus rapide. Son quatrième, le toit relevé (26 décembre 2026), porte le hangar à six places, une par avion de terre prévu au jeu. Un avion se **cède** aussi, pour la moitié de son prix neuf (§4.3).
 - **Le ponton** : les hydravions s'y amarrent, et partent pour la Côte et l'Archipel.
 - **La tour** : météo visible, vols de nuit.
 - **Le café** (26 décembre 2026) : recrutement des pilotes, moral, lieu des histoires. La carte « pilote de passage » (§4.2) reste ce qui fait venir quelqu'un ; le café fixe entre combien de pilotes on choisit (un, deux, puis trois). Au retour d'un vol, il rend un point de moral à qui en manque, jusqu'à 12 au comptoir et 16 dans la salle du soir : une aide pour ceux qui rentrent, jamais une corvée quotidienne. Et il ouvre les **soirées** (§4.2). Les tables du café restent une décoration.
-- **L'atelier** (plus tard) : améliorations d'avions, réparations rapides. Aujourd'hui, aucun avion ne s'améliore, et l'usure ne s'efface qu'au sol, avec le temps (§4.3).
+- **L'atelier** (26 décembre 2026) : améliorations d'avions, réparations rapides. Au deuxième niveau, on monte des moteurs et des réservoirs d'aile, et on remet un avion en état tout de suite ; au troisième, des soutes et des instruments (§4.3).
 
 Puis la décoration pure : fleurs, bancs, drapeaux, enseigne, peintures du hangar. Sans effet sur le jeu, sauf un léger bonus de moral des pilotes. C'est le Stardew en nous.
 
@@ -93,7 +93,9 @@ Cinq archétypes au lancement complet, trois dans la première version :
 | Hydravion | moyenne | moyenne | lente | bonne | Obligatoire sur la Côte et l'Archipel |
 | Long-courrier | très longue | moyenne | moyenne | fragile | Grand Blanc, Désert |
 
-Usure à chaque vol, entretien au hangar : au sol, l'usure redescend de dix points par heure, une fois et quart plus vite avec l'établi, une fois et demie avec l'atelier (règle du 18 octobre 2026 ; un avion usé ne le reste pas, l'absence répare). Plus tard, des pièces améliorables à l'atelier (moteur, réservoir, soute, instruments) : rien de tel dans le jeu aujourd'hui (§4.1).
+Usure à chaque vol, entretien au hangar : au sol, l'usure redescend de dix points par heure, une fois et quart plus vite avec l'établi, une fois et demie avec le grand hangar (règle du 18 octobre 2026 ; un avion usé ne le reste pas, l'absence répare). À l'atelier, un franc par point l'efface tout de suite, avion au sol.
+
+**Les pièces de l'atelier** (26 décembre 2026) : quatre par avion, une fois chacune, pour toujours. Un moteur (un dixième de vitesse en plus), un réservoir d'aile (un cinquième de portée en plus), une soute rallongée (un sac de plus), un tableau de bord (un quart d'incidents en moins, et deux fois moins de retards de brume et de vent de mer). Leur prix est une part de celui de l'avion, de 10 % pour le tableau de bord à 35 % pour la soute. Le détail est dans le [Monde](Monde) ; ce qu'elles rapportent, au §4.5.
 
 **Le hangar ne ferme aucune région** (26 décembre 2026). Chaque région demande son avion : la Forêt a des clairières où seul le Pic se pose, l'Archipel des îles que seul le Goéland atteint. Or le hangar s'arrêtait à trois places, le ponton à deux, et un avion ne se cédait pas : une place mal employée l'était pour toujours. Compté sur le monde de ce jour, Grive de départ comprise : sur les 10 façons de remplir un hangar à trois places, 6 rendaient la Forêt impossible à finir ; deux Sternes au ponton fermaient l'Archipel. Deux règles y répondent :
 - le hangar a un quatrième niveau (2 800 F), à **six places** : autant que le jeu prévoit d'avions de terre. Un test compare les places aux avions du monde, pour ceux qui viendront ;
@@ -178,13 +180,26 @@ Le net, c'est la récompense, plus la prime quand le délai est tenu, moins le s
 
 Un deuxième avion sans deuxième pilote ne rapporte presque rien de plus (+8 %) ; avec lui, le double (+105 %). Plus la flotte est grande, plus les quatre cartes par jour lui profitent : +5 % pour une Grive seule, +21 % pour quatre avions. L'ancienne échelle (13 octobre : environ 125 F avec la Grive seule, 210 F avec un Pic, 235 F avec un deuxième pilote, 330 F avec la Côte et la Sterne, 460 F avec l'Archipel, le Goéland et quatre pilotes) ne se rejouait pas, et elle donnait au deuxième pilote +12 % au lieu de +90 %.
 
+**Ce que rapportent les pièces de l'atelier** (26 décembre 2026). Mêmes flottes figées, même profil, 60 joueurs sur 30 jours, les pièces montées dès le premier jour sans être payées ; gain net des vols par jour :
+
+| Pièce montée sur toute la flotte | Une Grive, un pilote | Deux Grives, deux pilotes | Grive, Pic et Sterne, trois pilotes |
+|---|---|---|---|
+| Aucune | 205 F | 373 F | 502 F |
+| Un moteur réalésé | +2 F (+1 %) | +5 F (+1 %) | +6 F (+1 %) |
+| Un réservoir d'aile | +2 F (+1 %) | +16 F (+4 %) | +4 F (+1 %) |
+| Une soute rallongée | +43 F (+21 %) | +64 F (+17 %) | +66 F (+13 %) |
+| Un tableau de bord | +2 F (+1 %) | +2 F (0 %) | +1 F (0 %) |
+| Les quatre | +41 F (+20 %) | +85 F (+23 %) | +80 F (+16 %) |
+
+La soute fait presque tout : un sac de plus ouvre des contrats qu'on laissait passer, et fait tenir dans une Grive le fret lourd de trois sacs. Le moteur et les instruments rapportent peu au robot : ce qui limite sa journée, c'est le nombre de cartes, pas la durée des vols. Leur prix a été fixé en conséquence (15 % et 10 % de celui de l'avion, contre 35 % pour la soute). Un joueur y trouve autre chose : un avion rentré avant la fin de la séance, un délai tenu, moins de casse. Le réservoir ne se juge pas en francs : il ouvre des escales. Se rejoue avec `npm run simulation -- --scenario deux-grives-deux-pilotes --jours 30 --pieces soute`.
+
 **Le premier mois** (crible du 14 octobre 2026, re-mesuré les 31 octobre et 26 décembre). Le 14 octobre, à une heure par jour, la vallée était livrée en cinq jours et la route suivante s'ouvrait dans la foulée ; mais la Grive n'y atteint que deux escales, et le deuxième avion arrivait vers le jour 36. Trois à quatre semaines à rejouer la même vallée, c'était trop. Deux décisions : la **Grive d'occasion** (1 500 F, plus 700 F de hangar) passe deux fois plus souvent dans les cartes, et le cap la signale tant qu'on n'a qu'un avion ; le **Pic et la Sterne baissent d'un huitième** (3 675 F et 4 725 F ; 3 150 F et 3 850 F en occasion). Les chiffres de ce crible ne se rejouent pas, faute d'outil dans le dépôt à l'époque ; ceux qui suivent, si.
 
 Re-mesuré le 26 décembre 2026 : compagnie neuve, profil `une-heure`, 60 joueurs sur 45 jours, du 2 novembre au 16 décembre (60 jours pour le Pic : jusqu'au 31 décembre, les onze derniers en hiver). On donne la médiane, puis le jour après lequel arrive un joueur sur dix :
 - la vallée est livrée au jour 5 (un sur dix après le jour 8), et la Côte s'ouvre le même jour ;
 - le deuxième avion arrive au jour 17, et son pilote suit au tirage d'après (§4.4). Deux équipages volent au jour 18, un sur dix après le jour 28, et 59 joueurs sur 60 y sont au bout des 45 jours. C'était le jour 19 avec trois cartes par jour, le jour 23 avant que chaque contrat paie un quart de plus, et le jour 20, avec 3 joueurs sur 60 encore en attente au bout des 45 jours, avant que l'avion attende sa place ;
 - le Pic, quand on le vise sans deuxième Grive (politique `vise-le-pic-sans-grive` : la Forêt d'abord, la carte du Pic gardée en main), arrive au jour 24 ; 9 joueurs sur 60 ne l'ont pas au bout des 60 jours ;
-- en prenant la deuxième Grive quand elle passe (politique `vise-le-pic`, la même pour le reste), le Pic arrive au jour 26, **plus tard** et non plus tôt : quand la deuxième Grive est là avant lui, le hangar est plein, et il faut d'abord l'atelier (1 400 F depuis le 26 décembre 2026) ; sa carte ne vient qu'ensuite. Mais la deuxième Grive gagne sa vie entre-temps : seuls 4 joueurs sur 60 n'ont pas le Pic au bout des 60 jours. C'était le jour 29, et 12 joueurs sur 60, avec trois cartes par jour ; le jour 32, et 13 joueurs sur 60, avec l'atelier à 2 000 F ; et le jour 31, et 8 joueurs sur 60, quand on pouvait garder la carte du Pic en main avant d'avoir sa place.
+- en prenant la deuxième Grive quand elle passe (politique `vise-le-pic`, la même pour le reste), le Pic arrive au jour 26, **plus tard** et non plus tôt : quand la deuxième Grive est là avant lui, le hangar est plein, et il faut d'abord le grand hangar (1 400 F depuis le 26 décembre 2026) ; sa carte ne vient qu'ensuite. Mais la deuxième Grive gagne sa vie entre-temps : seuls 4 joueurs sur 60 n'ont pas le Pic au bout des 60 jours. C'était le jour 29, et 12 joueurs sur 60, avec trois cartes par jour ; le jour 32, et 13 joueurs sur 60, avec le grand hangar à 2 000 F ; et le jour 31, et 8 joueurs sur 60, quand on pouvait garder la carte du Pic en main avant d'avoir sa place.
 
 En deux passages courts par jour, la séance que promet le §2 (profil `deux-passages-courts` : cinq minutes à 8 h et à 18 h), les jalons sont les mêmes ou un peu plus tôt : la vallée au jour 5, deux équipages au jour 16 (2 joueurs sur 60 n'y sont pas au bout des 45 jours). Le gain net des vols est de 330 F par jour, contre 303 F à une heure par jour, et 348 F en deux passages de dix minutes (profil `deux-passages`) : deux passages de cinq minutes rapportent un peu plus qu'une heure d'affilée.
 
@@ -424,7 +439,7 @@ compléter par paires pour que la parité tienne à chaque palier ; 4 musiques d
 Ces nombres ne changent pas : la v1.0 reste définie par eux.
 
 **Le 26 décembre 2026, l'auteur y ajoute deux zones** : le café (recrutement, moral,
-histoires), qui est dans le jeu, et l'atelier qui améliore les avions, qui reste à faire.
+histoires) et l'atelier qui améliore les avions. Les deux sont dans le jeu.
 
 **Deux conditions s'y ajoutent, qui ne sont pas du contenu.** « 1.0 » veut dire que le
 jeu sort d'essai (`stage` ne dira plus « essai » sur `/v1/version`), et on n'en sort pas

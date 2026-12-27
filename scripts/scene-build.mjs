@@ -537,6 +537,62 @@ const comptoir = g('class="comptoir" id="scene-comptoir"',
   + g('class="niveau-2-seul"', sprite(40, 93, cafeLegend, COUNTER))
   + g('class="niveau-3-seul"', sprite(40, 86, cafeLegend, EVENING_ROOM) + garland));
 
+// ---- L'atelier : une caisse sous une bâche, puis la remise du mécano, puis le banc d'essai (data-niveau) ----
+// Entre le pigeonnier et le hangar. L'hélice du banc tourne (deux dessins, en alternance).
+const TOOLBOX = `
+..ggggg...
+.gGgggGg..
+gGgggggGg.
+gggggggggk
+.bbbbbbbkk
+.bBbbbBb..
+`;
+const SHED = `
+..............cc...
+..............cc...
+...TTTTTTTTTTTcc...
+..TtttttttttttttT..
+.TttttttttttttttttT
+TtttttttttttttttttT
+.qqqqqqqqqqqqqqqqq.
+.qQqqddddddddqqQqq.
+.qqqqdfffffddqvvvq.
+.qqQqdffoffddqvvvq.
+.qqqqdfoooffdqvvvq.
+.qQqqdkkkkkfdqqqqq.
+.qqqqdfkfkffdqqQqq.
+.sssssssssssssssss.
+`;
+const TEST_BENCH = `
+..............cc...
+..............cc...
+..............cc...
+.TTTTTTTTTTTTTccTT.
+TtttttttttttttttttT
+.qqqqqqqqqqqqqqqqq.
+.qvvvqqqqqqqqqvvvq.
+.qvvvqqqqqqqqqvvvq.
+.qqqqqqqqqqqqqqqqq.
+TTTTTTTTTTTTTTTTTTT
+.qqqqqqqqqqqqqqqqq.
+.qQqqddddddddqqQqq.
+.qqqqdfffffddqvvvq.
+.qqQqdffoffddqvvvq.
+.qqqqdfoooffdqvvvq.
+.qQqqdkkkkkfdqqqqq.
+.qqqqdfkfkffdqqQqq.
+.sssssssssssssssss.
+`;
+const shopLegend = {
+  t: 'atelier-toit', T: 'atelier-toit-clair', q: 'atelier-brique', Q: 'atelier-brique-claire', d: 'atelier-porte', f: 'atelier-ombre', o: 'atelier-forge',
+  v: 'atelier-vitre', k: 'atelier-fer', c: 'cheminee', s: 'tour-socle', g: 'atelier-bache', G: 'atelier-bache-claire', b: 'cafe-bois', B: 'cafe-bois-clair',
+};
+const propeller = g('class="helice-debout"', rect(192, 90, 1, 7, 'atelier-helice')) + g('class="helice-couchee"', rect(189, 93, 7, 1, 'atelier-helice')) + rect(192, 93, 1, 1, 'atelier-fer');
+const atelier = g('class="atelier" id="scene-atelier"',
+  g('class="niveau-1-seul"', sprite(187, 101, shopLegend, TOOLBOX))
+  + g('class="niveau-2-seul"', sprite(183, 93, shopLegend, SHED))
+  + g('class="niveau-3-seul"', sprite(183, 89, shopLegend, TEST_BENCH) + propeller));
+
 // ---- La tour : un poteau, puis la vigie, puis la tour et son feu (data-niveau) ----
 const POST = `
 b
@@ -702,6 +758,7 @@ ${lantern}
 ${letterbox}
 ${bench}
 ${comptoir}
+${atelier}
 ${cafe}
 ${parking}
 ${river}

@@ -183,7 +183,7 @@ describe('le café : les compagnies d\'avant', () => {
     const t = await compagnie();
     t.db.exec("DROP TABLE company_evenings; DELETE FROM company_zones WHERE zone = 'cafe'; UPDATE company_zones SET level = 2 WHERE zone = 'hangar'");
     t.db.exec(MIGRATIONS.find((m) => m.name === 'le-cafe')!.sql);
-    expect((await t.state()).zones).toEqual({ runway: 1, hangar: 2, ponton: 1, tour: 1, cafe: 1 });
+    expect((await t.state()).zones).toEqual({ runway: 1, hangar: 2, ponton: 1, tour: 1, cafe: 1, atelier: 1 });
     await t.app.close();
   });
 });

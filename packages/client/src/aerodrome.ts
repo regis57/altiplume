@@ -8,7 +8,7 @@
 import { formatDate, formatNumber, getLocale, placeAfter, plural, t, translatePage } from './i18n.ts';
 import { convoyState } from './convoi.ts';
 import { nextCap, roomFirst } from './cap.ts';
-import { ablePlanes, bestFreeReach, crewEstimate, crewProblem, isResting, pickPlane, pilotFree, pilotReach } from './envoi.ts';
+import { ablePlanes, bestFreeReach, carriesAlone, crewEstimate, crewProblem, isResting, pickPlane, pilotFree, pilotReach, planeOf } from './envoi.ts';
 import { foundingRefusal } from './fondation.ts';
 import { awaitedPilot, canAfford, planeOffer, secondPlaneHint, type AwaitedPilot } from './offre.ts';
 import { formatRemaining, waitsOf } from './time.ts';
@@ -25,13 +25,15 @@ interface WorldView {
   home: { name: string; address: string; description: string };
   regions: { id: string; name: string; tagline: string; description: string; page: string; route?: { requires: string; cost: number } }[];
   destinations: { id: string; region: string; name: string; distance: number; runway: string }[];
-  planes: { id: string; name: string; description: string; capacity: number; speed: number; range: number; upkeep: number; runway: string; price: number }[];
+  planes: { id: string; name: string; description: string; capacity: number; speed: number; range: number; upkeep: number; runway: string; price: number; parts: Record<string, number> }[];
+  /** Les pièces de l'atelier ; leur prix est avec chaque avion. */
+  parts: { id: string; name: string; description: string; range?: number }[];
   seasons: { id: string; name: string; tagline: string; effects: { duration?: number; reward?: number } }[];
   // `region` : sur un avion d'occasion ou une embauche, la région qui fait venir la carte (le cap s'en sert).
   cards: { kind: 'contract' | 'event' | 'opportunity'; id: string; title: string; text: string; region?: string; standing?: true; heavy?: true; season?: string; destination?: string; bags?: number; reward?: number; softDeadlineHours?: number; bonus?: number; choices?: { id: string; label: string; outcome: string; effects?: { francs?: number } }[]; offer?: { type: string; price?: number; cost?: number; model?: string; morale?: number; stamps?: number } }[];
   traits: { id: string; name: string; description: string; range?: number; speed?: number; fuel?: number }[];
   pilots: { id: string; name: string; gender: 'f' | 'm'; origin: string; traits: string[]; portrait: string; greeting: string; storyTitle: string; scenes: number; age: number; wage: number }[];
-  zones: { id: string; name: string; levels: { level: number; name: string; description: string; cost: number; maintenance?: number; runway?: string; planes?: number; seaplanes?: number }[] }[];
+  zones: { id: string; name: string; levels: { level: number; name: string; description: string; cost: number; maintenance?: number; runway?: string; planes?: number; seaplanes?: number; parts?: string[] }[] }[];
   /** Les soirées au café : qui y parle, et à quelles conditions. */
   evenings: { id: string; title: string; pilots: string[]; level: number; crew: number; affinity: number }[];
   decorations: { id: string; name: string; description: string; cost: number; morale: number }[];
@@ -54,7 +56,8 @@ type News =
 
 interface CompanyView {
   name: string; francs: number; stamps: number; foundedAt: number; now: number;
-  planes: { id: string; model: string; wear: number; busyUntil: number | null; resale: number | null }[];
+  /** Vitesse, portée et sacs de cet avion-là, pièces comprises. */
+  planes: { id: string; model: string; wear: number; busyUntil: number | null; parts: string[]; speed: number; range: number; capacity: number; resale: number | null }[];
   pilots: { id: string; pilot: string; affinity: number; morale: number; fatigue: number; scenesSeen: number; restedAt: number | null; busyUntil: number | null }[];
   zones: Record<string, number>;
   regions: string[];
@@ -341,8 +344,9 @@ function render(api: Api, setMessage: SetMessage, world: WorldView, c: CompanyVi
         const plane = { range: 'goal.planeRange', water: 'goal.planeWater', clearing: 'goal.planeClearing', strip: 'goal.planeStrip' }[b.need];
         // Les chantiers d'abord : la carte d'un avion ne vient qu'une fois sa place libre.
         const needs = [
-          ...b.works.map((w) => t({ hangar: 'goal.workHangar', pontoon: 'goal.workPontoon', runway: 'goal.workRunway', cede: 'goal.workCede' }[w.work]).replace('{cost}', formatNumber(w.cost))),
+          ...b.works.map((w) => t({ hangar: 'goal.workHangar', pontoon: 'goal.workPontoon', runway: 'goal.workRunway', workshop: 'goal.workWorkshop', cede: 'goal.workCede' }[w.work]).replace('{cost}', formatNumber(w.cost))),
           ...(b.plane ? [t(plane).replace('{plane}', planeName(b.plane)).replace('{price}', formatNumber(b.price))] : []),
+          ...(b.tank ? [t('goal.tank').replace('{plane}', planeName(b.tank.plane)).replace('{price}', formatNumber(b.tank.price))] : []),
         ];
         let text = t(why).replace('{list}', joinList(b.stops.map(stopName)));
         // Un seul prix se suffit ; deux ou plus, le total les additionne.
@@ -433,10 +437,14 @@ function render(api: Api, setMessage: SetMessage, world: WorldView, c: CompanyVi
       const li = el('li');
       li.append(el('h3', undefined, m.name));
       li.append(el('p', undefined, m.description));
-      li.append(el('p', 'aide', `${m.capacity} ${t(m.capacity === 1 ? 'game.bag' : 'game.bags')} · ${m.speed} ${t('game.speedUnit')} · ${m.range} ${t('game.rangeUnit')} · ${t('game.wear')} ${owned.wear}/100`));
+      li.append(el('p', 'aide', `${owned.capacity} ${t(owned.capacity === 1 ? 'game.bag' : 'game.bags')} · ${formatNumber(owned.speed)} ${t('game.speedUnit')} · ${formatNumber(owned.range)} ${t('game.rangeUnit')} · ${t('game.wear')} ${owned.wear}/100`));
+      renderWorkshop(api, setMessage, world, c, owned, li);
       if (owned.resale !== null) li.append(cedeActions(api, setMessage, world, owned.id, m.name, owned.resale, owned.busyUntil !== null));
       planes.append(li);
     }
+    // Tant que l'atelier n'est qu'une caisse à outils, une phrase dit où le bâtir.
+    const hint = $('atelier-aide');
+    if (hint) hint.textContent = workshopParts(world, c).length ? '' : t('shop.none');
   }
 
   // Zones
@@ -665,6 +673,51 @@ function clockTime(at: number): string {
   return new Date(at).toLocaleTimeString(getLocale() === 'fr' ? 'fr-FR' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
 }
 
+type OwnedPlane = CompanyView['planes'][number];
+
+/** Les pièces que l'atelier sait monter à son niveau. */
+function workshopParts(world: WorldView, c: CompanyView): readonly string[] {
+  return world.zones.find((z) => z.id === 'atelier')?.levels.find((l) => l.level === (c.zones['atelier'] ?? 1))?.parts ?? [];
+}
+
+/** Les avions dont le volet « À l'atelier » est ouvert : un nouvel affichage ne le referme pas. */
+const openWorkshops = new Set<string>();
+
+/** L'avion à l'atelier : ses pièces, celles qu'on peut lui monter, et la remise en état. */
+function renderWorkshop(api: Api, setMessage: SetMessage, world: WorldView, c: CompanyView, owned: OwnedPlane, host: HTMLElement): void {
+  const available = workshopParts(world, c);
+  if (available.length === 0) return;
+  const busy = owned.busyUntil !== null;
+  const button = (label: string, cost: number, path: string, done: string, body: Record<string, unknown>) => {
+    const b = el('button', 'bouton secondaire', `${label} · ${formatNumber(cost)} F`); b.type = 'button';
+    b.disabled = busy || c.francs < cost;
+    if (b.disabled) b.title = t(busy ? 'error.plane_busy' : 'error.not_enough_francs');
+    b.addEventListener('click', () => void build(api, setMessage, world, path, b, done, body));
+    const actions = el('div', 'actions'); actions.append(b);
+    return actions;
+  };
+  if (owned.wear > 0) host.append(button(t('shop.repair'), owned.wear, `/v1/company/planes/${owned.id}/repair`, 'shop.repaired', { wear: owned.wear }));
+  const details = el('details', 'pieces');
+  details.open = openWorkshops.has(owned.id);
+  details.addEventListener('toggle', () => { if (details.open) openWorkshops.add(owned.id); else openWorkshops.delete(owned.id); });
+  details.append(el('summary', undefined, t(plural(owned.parts.length, 'shop.titleOne', 'shop.title')).replace('{n}', String(owned.parts.length)).replace('{all}', String(world.parts.length))));
+  const list = el('ul');
+  const prices = world.planes.find((p) => p.id === owned.model)?.parts ?? {};
+  for (const part of world.parts) {
+    const li = el('li');
+    li.append(el('h4', undefined, part.name), el('p', undefined, part.description));
+    if (owned.parts.includes(part.id)) li.append(el('p', 'aide', `✓ ${t('shop.fitted')}`));
+    else if (available.includes(part.id)) li.append(button(t('shop.fit'), prices[part.id] ?? 0, `/v1/company/planes/${owned.id}/parts/${part.id}`, 'shop.done', {}));
+    else {
+      const level = world.zones.find((z) => z.id === 'atelier')?.levels.find((l) => l.parts?.includes(part.id));
+      li.append(el('p', 'aide', t('shop.later').replace('{level}', level?.name ?? '').replace('{cost}', formatNumber(prices[part.id] ?? 0))));
+    }
+    list.append(li);
+  }
+  details.append(list);
+  host.append(details);
+}
+
 /** Les traits d'un pilote, en étiquettes ; ce que fait chacun se lit au survol. */
 function traitTags(world: WorldView, ids: readonly string[]): HTMLElement {
   const traits = el('p', 'traits');
@@ -781,8 +834,11 @@ function renderHand(api: Api, setMessage: SetMessage, world: WorldView, c: Compa
     const card = world.cards.find((x) => x.id === id);
     if (!card) continue;
     const li = el('li', `carte ${card.kind}${card.standing ? ' reguliere' : ''}${card.heavy ? ' lourd' : ''}`);
+    // Un avion assez grand, ou à la soute rallongée, porte seul ce qui demandait un convoi.
+    const heavyStop = card.heavy ? world.destinations.find((d) => d.id === card.destination) : undefined;
+    const alone = heavyStop ? carriesAlone(world, c, card.bags ?? 1, heavyStop) : false;
     const seasonName = card.season ? world.seasons.find((x) => x.id === card.season)?.name.toLowerCase() : undefined;
-    li.append(el('p', 'carte-genre', card.standing ? t('card.standing') : card.heavy ? t('card.heavy') : `${t(`card.${card.kind}`)}${seasonName ? ` · ${seasonName}` : ''}`));
+    li.append(el('p', 'carte-genre', card.standing ? t('card.standing') : card.heavy ? t(alone ? 'card.heavyAlone' : 'card.heavy') : `${t(`card.${card.kind}`)}${seasonName ? ` · ${seasonName}` : ''}`));
     li.append(el('h3', undefined, card.title));
     li.append(el('p', undefined, card.text));
     const actions = el('div', 'actions');
@@ -919,7 +975,7 @@ function dispatchForm(api: Api, setMessage: SetMessage, world: WorldView, c: Com
   const bags = card.bags ?? 1;
   const form = el('form', 'expedition');
   form.noValidate = true;
-  const modelOf = (planeId: string) => world.planes.find((x) => x.id === c.planes.find((p) => p.id === planeId)?.model);
+  const modelOf = (planeId: string) => planeOf(world, c, planeId);
   // L'heure du décollage, à l'horloge du serveur (pas celle du téléphone) : tout de suite,
   // ou à la réouverture de la piste. C'est à cette heure-là que se compte le repos.
   const takeOff = () => Math.max(Date.now() + clockOffset, c.runwayClosedUntil ?? 0);
@@ -932,8 +988,8 @@ function dispatchForm(api: Api, setMessage: SetMessage, world: WorldView, c: Com
     select.replaceChildren();
     for (const p of c.planes) {
       if (p.id === exclude) continue;
-      const m = world.planes.find((x) => x.id === p.model);
-      const o = el('option', undefined, `${m?.name ?? p.model} · ${m?.capacity ?? 0} ${t((m?.capacity ?? 0) === 1 ? 'game.bag' : 'game.bags')}${p.busyUntil ? ` — ${t(waiting.has(p.id) ? 'card.ready' : 'card.busy')}` : ''}`);
+      const m = modelOf(p.id);
+      const o = el('option', undefined, `${world.planes.find((x) => x.id === p.model)?.name ?? p.model} · ${m?.capacity ?? 0} ${t((m?.capacity ?? 0) === 1 ? 'game.bag' : 'game.bags')}${p.busyUntil ? ` — ${t(waiting.has(p.id) ? 'card.ready' : 'card.busy')}` : ''}`);
       o.value = p.id; o.disabled = p.busyUntil !== null;
       select.append(o);
     }
@@ -1064,6 +1120,8 @@ function renderLogbook(world: WorldView, c: CompanyView): void {
     else if (e.kind === 'hire.pilot') what = `${t('log.hired')} ${pilotTemplateName(world, e.ref ?? '')}`;
     else if (e.kind === 'route.opened') what = `${t('log.route')} ${world.regions.find((r) => r.id === e.ref)?.name ?? ''}`;
     else if (e.kind === 'build.zone') what = `${t('log.built')} ${world.zones.find((z) => z.id === (e.ref ?? '').split(':')[0])?.name ?? ''}`;
+    else if (e.kind === 'build.part') what = `${t('log.fitted')} ${world.parts.find((p) => p.id === (e.ref ?? '').split(':')[0])?.name ?? ''} (${world.planes.find((p) => p.id === (e.ref ?? '').split(':')[1])?.name ?? ''})`;
+    else if (e.kind === 'plane.repaired') what = `${t('log.repaired')} ${world.planes.find((p) => p.id === e.ref)?.name ?? ''}`;
     else if (e.kind === 'build.decoration') what = `${t('log.decorated')} ${world.decorations.find((d) => d.id === e.ref)?.name ?? ''}`;
     else what = `${t('log.card')} ${world.cards.find((x) => x.id === (e.ref ?? '').split(':')[0])?.title ?? ''}`;
     const amount = el('span', e.francs >= 0 ? 'montant plus' : 'montant moins', e.francs === 0 ? '' : `${e.francs > 0 ? '+' : ''}${formatNumber(e.francs)} F`);
@@ -1129,6 +1187,8 @@ function renderScene(c: CompanyView): void {
   const tour = $('scene-tour'); if (tour) tour.dataset['niveau'] = String(c.zones['tour'] ?? 1);
   // Le café aussi, devant le chemin.
   const comptoir = $('scene-comptoir'); if (comptoir) comptoir.dataset['niveau'] = String(c.zones['cafe'] ?? 1);
+  // L'atelier, entre le pigeonnier et le hangar.
+  const atelier = $('scene-atelier'); if (atelier) atelier.dataset['niveau'] = String(c.zones['atelier'] ?? 1);
   show('scene-pigeonnier', has('d-pigeonnier'));
   show('scene-ruches', has('d-ruches'));
   // Chaque avion au repos a sa place, et son dessin : la Grive en biplan, le Héron en

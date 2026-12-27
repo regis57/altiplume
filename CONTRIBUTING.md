@@ -33,11 +33,11 @@ parcours dans un vrai Chromium : *aucune requête tierce* (`scripts/e2e-tiers.mj
 *mise en page* (`scripts/e2e-mise-en-page.mjs`) et *accessibilité*
 (`scripts/e2e-accessibilite.mjs`, axe-core).
 
-`npm run e2e` joue les neuf parcours de bout en bout : les trois de la CI, et six
+`npm run e2e` joue les dix parcours de bout en bout : les trois de la CI, et sept
 qui ne tournent qu'à la main — celui des passkeys et de la connexion par QR (avec un
 authenticateur virtuel), celui du courrier, celui de l'éditeur (le compteur d'inscrits,
 visible de lui seul), celui de la Côte de Saline (route, ponton, Sterne, amerrissage),
-celui du convoi de fret lourd et celui du café. Il faut un Chromium
+celui du convoi de fret lourd, celui du café et celui de l'atelier. Il faut un Chromium
 (`CHROMIUM_PATH=/chemin/vers/chromium`, ou `npx playwright install chromium`).
 Lancez-le avant toute PR qui touche au client ou au serveur.
 
@@ -82,7 +82,7 @@ sur une petite machine.
 S'il casse, une règle de l'économie a changé : re-mesurez les chiffres de la Conception
 avec l'outil, puis mettez à jour le test, dans la même pull request. L'inverse ne vaut
 pas : le test ne voit que ce qui joue dans la première semaine. Une règle qui joue plus
-tard (le prix du Pic, l'atelier, l'Archipel, l'hiver) ne le fait pas casser : après
+tard (le prix du Pic, le grand hangar, l'atelier, l'Archipel, l'hiver) ne le fait pas casser : après
 elle, re-mesurez le § 4.5 avec l'outil sans attendre le test.
 
 ## Licences des dépendances

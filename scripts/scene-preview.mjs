@@ -72,7 +72,7 @@ try {
   const db = new DatabaseSync(dbPath);
   const plane = (id, model) => db.exec(`INSERT INTO company_planes (id, company_id, model, wear, acquired_at) SELECT '${id}', id, '${model}', 0, 0 FROM companies`);
   // L'âge du milieu : appentis, vigie, un Martinet à côté de la Grive.
-  db.exec("UPDATE company_zones SET level = 2 WHERE zone IN ('runway', 'hangar', 'tour', 'cafe')");
+  db.exec("UPDATE company_zones SET level = 2 WHERE zone IN ('runway', 'hangar', 'tour', 'cafe', 'atelier')");
   plane('martinet-1', 'martinet');
   await page.reload();
   await page.waitForSelector('#aerodrome:not(.cache)');
