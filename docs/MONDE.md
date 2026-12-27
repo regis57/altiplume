@@ -416,12 +416,19 @@ Cinq zones à restaurer :
 - **Le hangar** : porte de travers (1 avion) → porte neuve et établi (700 F, 2 avions,
   entretien ÷ 1,25 et usure qui redescend × 1,25 plus vite) → atelier (1 400 F,
   3 avions, ÷ 1,5 et × 1,5 ; 2 000 F jusqu'au 26 décembre 2026, trop cher au milieu du
-  jeu, quand le troisième avion attend). L'entretien du hangar vaut pour toute la flotte,
+  jeu, quand le troisième avion attend) → toit relevé (2 800 F, 6 avions, le même
+  entretien ; depuis le 26 décembre 2026). L'entretien du hangar vaut pour toute la flotte,
   hydravions compris. **On le voit grandir** : au
   premier niveau, de la rouille sur la tôle, la porte qui bâille et une planche qui
   manque ; au deuxième, un appentis contre le mur gauche, l'établi derrière la
   fenêtre ; au troisième, un atelier à toit en dents de scie sur la droite, dont la
-  cheminée fume. La peinture du hangar repeint aussi les ajouts.
+  cheminée fume ; au quatrième, le toit monte d'un étage, avec une rangée de vitres. La
+  peinture du hangar repeint aussi les ajouts. Trois avions se voient sur le terrain ; les
+  autres dorment à l'intérieur, et sortent quand une place se vide.
+- **Céder un avion** (26 décembre 2026) : il part vers un autre aérodrome contre la moitié
+  de son prix neuf, et sa place se libère, au hangar ou au ponton. Toujours moins que sa
+  carte d'occasion : on ne gagne rien à acheter pour céder. Le jeu garde un avion capable
+  de faire la ligne régulière, et un avion en vol ne se cède pas.
 - **Le ponton** (v0.2) : la rive nue → ponton sur la rivière (1 500 F, un hydravion
   s'amarre) → double ponton et lanterne (2 800 F, deux hydravions : le second au
   ponton flottant du milieu de la rivière). L'hydravion ne compte pas dans les places

@@ -589,7 +589,7 @@ input[aria-invalid='true'] { border-color: var(--erreur); }
 .scene .hangar .cheminee { fill: #3a3a38; }
 .scene .hangar .seuil { fill: #4f5a54; }
 .scene .hangar[data-niveau='2'] .porte-clair { fill: #6a7a70; }
-.scene .hangar[data-niveau='3'] .porte-clair { fill: #8a9a8e; }
+.scene .hangar[data-niveau='3'] .porte-clair, .scene .hangar[data-niveau='4'] .porte-clair { fill: #8a9a8e; }
 .scene .hangar.peint .mur { fill: #6e8b7a; }
 .scene .hangar.peint .mur-clair { fill: #7f9c8a; }
 .scene .hangar.peint .toit { fill: #4f6a5a; }
@@ -653,9 +653,10 @@ input[aria-invalid='true'] { border-color: var(--erreur); }
 /* L'aérodrome qui grandit. Le hangar et la tour montrent ce qui va avec leur niveau
    (data-niveau) ; chaque place de parking montre le dessin du modèle qui y dort
    (data-modele), et rien quand l'avion est en vol. */
-.scene .niveau-1-seul, .scene .niveau-2-plus, .scene .niveau-2-seul, .scene .niveau-3-seul { display: none; }
+.scene .niveau-1-seul, .scene .niveau-2-plus, .scene .niveau-2-seul, .scene .niveau-3-seul, .scene .niveau-3-plus, .scene .niveau-4-seul { display: none; }
 .scene [data-niveau='1'] .niveau-1-seul, .scene [data-niveau='2'] .niveau-2-seul, .scene [data-niveau='3'] .niveau-3-seul,
-.scene [data-niveau='2'] .niveau-2-plus, .scene [data-niveau='3'] .niveau-2-plus { display: inline; }
+.scene [data-niveau='2'] .niveau-2-plus, .scene [data-niveau='3'] .niveau-2-plus,
+.scene [data-niveau='3'] .niveau-3-plus, .scene [data-niveau='4'] .niveau-2-plus, .scene [data-niveau='4'] .niveau-3-plus, .scene [data-niveau='4'] .niveau-4-seul { display: inline; }
 .scene .hangar .rouille { fill: #8a5a3a; }
 .scene .hangar .porte-ombre { fill: #1b1f22; }
 .scene .hangar .fumee-a { fill: #c9c9c4; opacity: 0.8; } .scene .hangar .fumee-b { fill: #dededa; opacity: 0.6; }

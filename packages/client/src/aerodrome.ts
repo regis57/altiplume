@@ -54,7 +54,7 @@ type News =
 
 interface CompanyView {
   name: string; francs: number; stamps: number; foundedAt: number; now: number;
-  planes: { id: string; model: string; wear: number; busyUntil: number | null }[];
+  planes: { id: string; model: string; wear: number; busyUntil: number | null; resale: number | null }[];
   pilots: { id: string; pilot: string; affinity: number; morale: number; fatigue: number; scenesSeen: number; restedAt: number | null; busyUntil: number | null }[];
   zones: Record<string, number>;
   regions: string[];
@@ -341,7 +341,7 @@ function render(api: Api, setMessage: SetMessage, world: WorldView, c: CompanyVi
         const plane = { range: 'goal.planeRange', water: 'goal.planeWater', clearing: 'goal.planeClearing', strip: 'goal.planeStrip' }[b.need];
         // Les chantiers d'abord : la carte d'un avion ne vient qu'une fois sa place libre.
         const needs = [
-          ...b.works.map((w) => t({ hangar: 'goal.workHangar', pontoon: 'goal.workPontoon', runway: 'goal.workRunway' }[w.work]).replace('{cost}', formatNumber(w.cost))),
+          ...b.works.map((w) => t({ hangar: 'goal.workHangar', pontoon: 'goal.workPontoon', runway: 'goal.workRunway', cede: 'goal.workCede' }[w.work]).replace('{cost}', formatNumber(w.cost))),
           ...(b.plane ? [t(plane).replace('{plane}', planeName(b.plane)).replace('{price}', formatNumber(b.price))] : []),
         ];
         let text = t(why).replace('{list}', joinList(b.stops.map(stopName)));
@@ -434,6 +434,7 @@ function render(api: Api, setMessage: SetMessage, world: WorldView, c: CompanyVi
       li.append(el('h3', undefined, m.name));
       li.append(el('p', undefined, m.description));
       li.append(el('p', 'aide', `${m.capacity} ${t(m.capacity === 1 ? 'game.bag' : 'game.bags')} · ${m.speed} ${t('game.speedUnit')} · ${m.range} ${t('game.rangeUnit')} · ${t('game.wear')} ${owned.wear}/100`));
+      if (owned.resale !== null) li.append(cedeActions(api, setMessage, world, owned.id, m.name, owned.resale, owned.busyUntil !== null));
       planes.append(li);
     }
   }
@@ -1059,6 +1060,7 @@ function renderLogbook(world: WorldView, c: CompanyView): void {
     if (e.kind === 'flight.departed') what = placeAfter(t('log.departed'), destName(world, e.ref ?? ''));
     else if (e.kind === 'flight.arrived') what = placeAfter(t('log.arrived'), destName(world, e.ref ?? ''));
     else if (e.kind === 'purchase.plane') what = `${t('log.bought')} ${world.planes.find((p) => p.id === e.ref)?.name ?? ''}`;
+    else if (e.kind === 'cede.plane') what = `${t('log.ceded')} ${world.planes.find((p) => p.id === e.ref)?.name ?? ''}`;
     else if (e.kind === 'hire.pilot') what = `${t('log.hired')} ${pilotTemplateName(world, e.ref ?? '')}`;
     else if (e.kind === 'route.opened') what = `${t('log.route')} ${world.regions.find((r) => r.id === e.ref)?.name ?? ''}`;
     else if (e.kind === 'build.zone') what = `${t('log.built')} ${world.zones.find((z) => z.id === (e.ref ?? '').split(':')[0])?.name ?? ''}`;
@@ -1071,6 +1073,29 @@ function renderLogbook(world: WorldView, c: CompanyView): void {
 }
 
 /** Un achat de construction : même chemin pour une zone et une décoration. */
+/**
+ * Céder un avion : un bouton qui dit le prix, puis la question. Un avion cédé ne revient
+ * pas ; un doigt qui glisse sur un téléphone ne doit pas suffire.
+ */
+function cedeActions(api: Api, setMessage: SetMessage, world: WorldView, planeId: string, name: string, francs: number, busy: boolean): HTMLElement {
+  const box = el('div', 'actions');
+  const price = formatNumber(francs);
+  const ask = el('button', 'bouton secondaire', t('plane.cede').replace('{price}', price)); ask.type = 'button';
+  ask.setAttribute('aria-label', t('plane.cedeLabel').replace('{plane}', name).replace('{price}', price));
+  if (busy) { ask.disabled = true; ask.title = t('error.plane_busy'); }
+  ask.addEventListener('click', () => {
+    const question = el('p', 'aide', t('plane.cedeAsk').replace('{plane}', name).replace('{price}', price));
+    const yes = el('button', 'bouton', t('plane.cedeYes')); yes.type = 'button';
+    const no = el('button', 'bouton secondaire', t('plane.cedeNo')); no.type = 'button';
+    yes.addEventListener('click', () => void build(api, setMessage, world, `/v1/company/planes/${planeId}/cede`, yes, 'plane.ceded'));
+    no.addEventListener('click', () => { box.replaceChildren(ask); ask.focus(); });
+    box.replaceChildren(question, yes, no);
+    no.focus();
+  });
+  box.append(ask);
+  return box;
+}
+
 async function build(api: Api, setMessage: SetMessage, world: WorldView, path: string, button: HTMLButtonElement, doneKey: string, body: Record<string, unknown> = {}): Promise<void> {
   button.disabled = true;
   const r = await api('POST', path, body).catch(() => null);

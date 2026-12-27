@@ -73,8 +73,8 @@ export type Need =
   /** Une piste trop courte pour tous les avions de la flotte. */
   | 'strip';
 
-/** Ce que l'avion demande à l'aérodrome. */
-export type Work = 'hangar' | 'pontoon' | 'runway';
+/** Ce que l'avion demande à l'aérodrome ; `cede` : sa zone est au bout et pleine, il faut céder un avion. */
+export type Work = 'hangar' | 'pontoon' | 'runway' | 'cede';
 
 /** Un chantier qui manque, et son prix : tous les niveaux à bâtir jusqu'au premier qui suffit. */
 export interface WorkCost {
@@ -182,8 +182,9 @@ function runwayFor(world: CapWorld, c: CapCompany, plane: Plane): WorkCost[] | n
 /**
  * Ce que l'aérodrome doit bâtir pour accueillir un avion de plus, et le faire décoller :
  * les règles d'achat (`playCard` : une place au hangar, ou au ponton pour un hydravion)
- * et de départ du serveur. `null` si aucune place ne viendra jamais (zone au dernier
- * niveau, et pleine : le serveur ne tirera plus cette carte).
+ * et de départ du serveur. Zone au dernier niveau, et pleine : il n'y a plus rien à
+ * bâtir, la place vient d'un avion qu'on cède (`cede`, sans rien payer). `null` si aucune
+ * piste ne lui suffira jamais.
  */
 function worksFor(world: CapWorld, c: CapCompany, fleet: Fleet, plane: Plane): WorkCost[] | null {
   const seaplane = plane.runway === 'water';
@@ -192,7 +193,8 @@ function worksFor(world: CapWorld, c: CapCompany, fleet: Fleet, plane: Plane): W
     ? buildCost(world, c, 'ponton', (l) => (l.seaplanes ?? 0) > owned)
     : buildCost(world, c, 'hangar', (l) => (l.planes ?? 0) > owned);
   const runway = runwayFor(world, c, plane);
-  if (place === null || runway === null) return null;
+  if (runway === null) return null;
+  if (place === null) return [{ work: 'cede', cost: 0 }, ...runway];
   return [...(place > 0 ? [{ work: seaplane ? 'pontoon' as const : 'hangar' as const, cost: place }] : []), ...runway];
 }
 
@@ -200,8 +202,7 @@ function worksFor(world: CapWorld, c: CapCompany, fleet: Fleet, plane: Plane): W
  * Les avions qu'une carte d'occasion peut apporter : la carte la moins chère de chaque
  * modèle, si sa région est ouverte. Les deux autres règles de tirage du serveur
  * (sim.ts, `drawCards`) sont déjà dans le chemin chiffré : pas d'avion sans place libre
- * — son chemin compte la place à bâtir, et `worksFor` rend `null` si elle ne viendra
- * jamais ; pas d'avion à deux crans de piste de plus que l'aérodrome
+ * — son chemin compte la place à bâtir, ou l'avion à céder ; pas d'avion à deux crans de piste de plus que l'aérodrome
  * (`planeWithinReach`) — la carte du Héron ne sort pas sur le pré, mais son chemin
  * compte la piste roulée puis la grande, et elle vient une fois la piste roulée bâtie.
  * Le total est juste ; l'ordre, c'est les chantiers d'abord (`roomFirst`).

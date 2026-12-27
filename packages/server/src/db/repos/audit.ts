@@ -30,6 +30,7 @@ export type AuditEvent =
   | 'flight.dispatched'
   | 'card.played'
   | 'company.built'
+  | 'company.ceded'
   | 'route.opened'
   | 'contact.sent'
   | 'contact.rejected';

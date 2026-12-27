@@ -377,6 +377,12 @@
           "cost": 1400,
           "planes": 3,
           "maintenance": 1.5
+        },
+        {
+          "level": 4,
+          "cost": 2800,
+          "planes": 6,
+          "maintenance": 1.5
         }
       ]
     },

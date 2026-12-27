@@ -16,7 +16,8 @@
  * Le même jour, l'étude de la progression : un joueur qui garde la carte d'une Grive
  * trop chère, le temps de réunir la somme, a son deuxième avion bien plus tôt que celui
  * qui la laisse passer — et rien ne lui disait qu'elle pouvait attendre. La carte le dit
- * quand c'est vrai (`canWait`).
+ * tant qu'il manque l'argent ou la place (`canWait`) : l'un se gagne, l'autre se bâtit,
+ * ou se libère en cédant un avion (26 décembre).
  */
 
 const RUNWAY_ORDER: Readonly<Record<string, number>> = { clearing: 0, short: 1, medium: 2, long: 3, water: 4 };
@@ -139,10 +140,6 @@ export function planeOffer(world: OfferWorld, c: OfferCompany, modelId: string, 
   const capacity = seaplane ? level('ponton')?.seaplanes ?? 0 : level('hangar')?.planes ?? 1;
   const money = c.francs >= price;
   const place = sameKind < capacity;
-  // Un niveau plus haut du hangar (ou du ponton) aurait-il la place ?
-  const shelter = seaplane ? 'ponton' : 'hangar';
-  const placeLater = place || (zone(shelter)?.levels ?? [])
-    .some((l) => l.level > (c.zones[shelter] ?? 1) && ((seaplane ? l.seaplanes : l.planes) ?? 0) > sameKind);
   let runway = true;
   let runwayName: string | null = null;
   if (model && !seaplane) {
@@ -152,7 +149,7 @@ export function planeOffer(world: OfferWorld, c: OfferCompany, modelId: string, 
     runwayName = zone('runway')?.levels.find((l) => (RUNWAY_ORDER[l.runway ?? 'short'] ?? 0) >= (RUNWAY_ORDER[model.runway] ?? 9))?.name ?? null;
   }
   return {
-    seaplane, money, place, runway, runwayName, canBuy: money && place, canWait: !(money && place) && placeLater,
+    seaplane, money, place, runway, runwayName, canBuy: money && place, canWait: !(money && place),
     pilot: awaitedPilot(world, c, true), pilotsMissing: Math.max(0, c.planes.length + 1 - c.pilots.length),
   };
 }

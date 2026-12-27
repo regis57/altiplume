@@ -22,6 +22,9 @@ export const ZONES: readonly Zone[] = [
       { level: 1, cost: 0, planes: 1, maintenance: 1, name: { fr: 'Porte de travers', en: 'Crooked door' }, description: { fr: "Un seul avion y tient, et la porte ferme mal. On répare avec ce qu'on a.", en: 'One plane fits, and the door never shuts. Repairs with whatever is to hand.' } },
       { level: 2, cost: 700, planes: 2, maintenance: 1.25, name: { fr: 'Porte neuve, établi', en: 'New door, workbench' }, description: { fr: "Deux avions au sec, un établi, de vrais outils. L'entretien coûte moins, et l'usure s'efface plus vite.", en: 'Two planes in the dry, a bench, real tools. Upkeep costs less, and wear comes off sooner.' } },
       { level: 3, cost: 1400, planes: 3, maintenance: 1.5, name: { fr: 'Atelier', en: 'Workshop' }, description: { fr: "Trois avions, un treuil, et un coin où quelqu'un a dessiné la place de chaque outil au crayon. L'entretien coûte encore moins, et l'usure s'efface plus vite encore.", en: 'Three planes, a hoist, and a corner where someone has pencilled the place of every tool. Upkeep costs less again, and wear comes off faster still.' } },
+      // Une place par avion de terre du jeu : aucune région ne demande plus d'avions que le
+      // hangar n'en abrite (26/12, `hangar.test.ts`).
+      { level: 4, cost: 2800, planes: 6, maintenance: 1.5, name: { fr: 'Toit relevé', en: 'Raised roof' }, description: { fr: "Six avions. On a relevé le toit d'un étage : les petits s'accrochent aux poutres, les grands dorment dessous. L'entretien ne change pas ; les hirondelles, elles, ont pris le meilleur coin.", en: "Six planes. The roof has gone up a storey: the small ones hang from the beams, the big ones sleep underneath. Upkeep stays the same; the swallows have taken the best corner." } },
     ],
   },
   {
