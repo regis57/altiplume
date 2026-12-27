@@ -290,6 +290,49 @@ export const CONTRACTS: readonly ContractCard[] = [
   contract('c-carnets-nuit', 'table-aux-etoiles', 'letters', 1, 371, 36, 45, 1,
     { fr: 'Les carnets de nuit', en: 'The night notebooks' },
     { fr: "Des carnets neufs, à couverture noire, pour les trois astronomes. Ils y notent ce qu'ils voient ; sur la dernière page, ils notent aussi l'heure de votre passage.", en: "New notebooks with black covers, for the three astronomers. They write down what they see; on the last page, they also write down what time you went over." }),
+  // ---- Désert de Verre : ne se tirent qu'une fois la route ouverte ----
+  // La Dernière-Fontaine
+  contract('c-journaux-fontaine', 'derniere-fontaine', 'newspapers', 1, 355, 36, 45, 1,
+    { fr: 'Un mois de nouvelles', en: 'A month of news' },
+    { fr: "Un mois de journaux pour la pompiste de la Dernière-Fontaine. Elle les lit dans l'ordre, un par jour, et ne veut pas qu'on lui raconte la suite.", en: "A month of newspapers for the woman at the Lastwell pump. She reads them in order, one a day, and won't be told what happens next." }),
+  contract('c-corde-puits', 'derniere-fontaine', 'parcels', 2, 379, 18, 82, 2,
+    { fr: 'La corde du puits', en: 'The well rope' },
+    { fr: "Quarante brasses de corde neuve, en deux rouleaux. L'ancienne tient encore, dit-on là-bas. On le dit depuis assez longtemps pour que quelqu'un s'inquiète.", en: "Forty fathoms of new rope, in two coils. The old one is still holding, they say. They've been saying it long enough for somebody to worry." }),
+  // La Soufflerie
+  contract('c-verre-casse', 'la-soufflerie', 'glass', 2, 384, 48, 46, 1,
+    { fr: 'Le verre cassé', en: 'Broken glass' },
+    { fr: "Tout ce que la vallée a cassé : des vitres, des bocaux, un vase dont personne n'est responsable. À la Soufflerie, on refond tout. Rien n'est perdu, disent-ils : c'est juste entre deux formes.", en: "Everything the valley has broken: windowpanes, jam jars, a vase that nobody did. At Kilnsand they melt it all down. Nothing's lost, they say; it's just between shapes." }),
+  contract('c-lunettes', 'la-soufflerie', 'fragile', 1, 410, 12, 88, 2,
+    { fr: 'Les lunettes du doyen', en: "The old man's spectacles" },
+    { fr: "Le doyen des souffleurs ne voit plus ses bulles. Ses lunettes sont prêtes à Pont-de-Brume. Il a promis d'attendre douze heures ; après, il souffle de mémoire.", en: "The oldest of the blowers can't see his bubbles any more. His spectacles are ready in Mistbridge. He's promised to wait twelve hours; after that, he'll blow from memory." }),
+  // Le Grand-Miroir
+  contract('c-balais', 'grand-miroir', 'parcels', 2, 448, 48, 52, 1,
+    { fr: 'Douze balais neufs', en: 'Twelve new brooms' },
+    { fr: "Des balais de genêt, liés à la main aux Tilleuls, parce que la paille raye. Sur la commande, chacun des douze balayeurs a écrit son nom et tracé le tour de sa main.", en: "Broom-twig brooms, tied by hand in Lindenhollow, because straw scratches. On the order, each of the twelve sweepers has signed their name and drawn round their own hand." }),
+  contract('c-jour-sans-vent', 'grand-miroir', 'letters', 1, 478, 10, 100, 2,
+    { fr: 'Le jour sans vent', en: 'The day without wind' },
+    { fr: "On se marie au Grand-Miroir le premier jour sans vent, et c'est peut-être demain. Il manque la réponse du cousin de la vallée. Elle tient en une lettre, et elle dit oui.", en: "At Mirrormere people marry on the first day without wind, and that may be tomorrow. They're still missing the answer from the cousin in the valley. It fits in one letter, and it says yes." }),
+  // Les Écritoires
+  contract('c-a-recopier', 'les-ecritoires', 'letters', 2, 500, 72, 58, 1,
+    { fr: 'À recopier', en: 'To be copied' },
+    { fr: "Deux sacs de lettres de famille que le papier est en train de perdre. Aux Écritoires, on les recopiera sur du verre. Une vieille dame du Val a joint un mot : gardez les fautes.", en: "Two bags of family letters that the paper is slowly letting go of. In Etchwell they'll be copied onto glass. An old lady from Lanternhollow has put in a note: keep the spelling mistakes." }),
+  contract('c-trois-mots', 'les-ecritoires', 'loveletters', 1, 530, 18, 112, 2,
+    { fr: 'Trois mots, deux livres', en: 'Three words, two pounds' },
+    { fr: "Il a appris à graver pour lui répondre à sa façon. Trois mots sur une plaque de verre, deux livres, un éclat dans le coin. À porter à plat, et sans lire au travers, même en plein soleil.", en: "He learned to engrave so as to answer her in kind. Three words on a pane of glass, two pounds' weight, a chip in the corner. Carry it flat, and no reading through it, not even in full sun." }),
+  // Le Puits-qui-Chante
+  contract('c-acacias', 'puits-qui-chante', 'seeds', 3, 570, 72, 66, 1,
+    { fr: 'Un bosquet en sacs', en: 'A grove in sacks' },
+    { fr: "Trois sacs de graines d'acacia, offerts par la coopérative des Tilleuls. Pour l'ombre, il faudra compter douze ans. La plus vieille du campement a demandé à planter la première.", en: "Three sacks of acacia seed, a present from the Lindenhollow cooperative. The shade will take about twelve years. The oldest woman in the camp has asked to plant the first one." }),
+  contract('c-collyre', 'puits-qui-chante', 'medicine', 1, 610, 14, 126, 2,
+    { fr: "Contre l'éblouissement", en: 'Against the glare' },
+    { fr: "Un sac de collyre pour des yeux qui ont trop regardé le verre. Une goutte le soir, et tout le campement garde les paupières fermées jusqu'à ce que le puits change de note.", en: "A bag of eye drops, for eyes that have looked at the glass too long. One drop in the evening, and then the whole camp keeps its eyes shut until the well changes its note." }),
+  // Le Phare-des-Sables
+  contract('c-lentille-des-sables', 'phare-des-sables', 'fragile', 3, 665, 48, 76, 1,
+    { fr: 'La lentille de rechange', en: 'The spare lens' },
+    { fr: "Un quart de lentille par caisse, trois caisses ; le quatrième quart est encore bon. Le gardien l'essuie deux fois par nuit, et demande poliment qu'on n'y mette pas les doigts.", en: "A quarter of a lens to a crate, three crates; the fourth quarter is still good. The keeper wipes it twice a night, and politely asks everyone to keep their fingers off." }),
+  contract('c-qui-compte', 'phare-des-sables', 'letters', 1, 715, 24, 145, 2,
+    { fr: "De la part de quelqu'un qui compte", en: 'From someone who counts' },
+    { fr: "Sur l'enveloppe, au crayon, d'une écriture droite : « Au gardien du phare, de la part de quelqu'un qui compte. » Dans le coin, un chiffre a été effacé avec le pouce.", en: "On the envelope, in pencil, in an upright hand: “To the keeper of the lighthouse, from someone who counts.” In the corner, a number has been rubbed out with a thumb." }),
   // ---- Le fret lourd : deux avions pour un courrier ----
   heavy('c-pressoir', 'les-tilleuls', 'parcels', 3, 188, 48, 38, 2,
     { fr: 'Le pressoir des Tilleuls', en: 'The Lindenhollow press' },
@@ -304,6 +347,9 @@ export const CONTRACTS: readonly ContractCard[] = [
     { fr: 'Le bronze de la cloche', en: 'Bronze for the bell' },
     { fr: "Pour la cloche de frère Anselme : du cuivre de Vert-de-Gris et de l'étain de la Côte, en lingots. Trois sacs que seul un Pic peut poser dans le verger — et un Pic, d'ordinaire, n'en porte que deux.", en: "For Brother Anselm's bell: Verdigris copper and tin from the Shore, in ingots. Three bags that only a Woodpecker can set down in the orchard — and a Woodpecker usually carries two." },
     { stamp: 's-fonderie', requires: 's-sonnefeuille' }),
+  heavy('c-four', 'la-soufflerie', 'parcels', 5, 1100, 72, 140, 2,
+    { fr: 'Le cœur du four', en: 'The heart of the furnace' },
+    { fr: "Le plus vieux four de la Soufflerie s'est fendu un jeudi, sans prévenir. Cinq sacs de briques à feu, et le bidon du retour en plus : un Héron n'y suffit pas seul, à moins d'être passé par l'atelier. En attendant, les souffleurs se partagent les cinq autres, et la politesse en souffre.", en: "The oldest furnace at Kilnsand cracked on a Thursday, without warning. Five bags of firebricks, and the can for the way home on top: a Heron can't do it alone, unless it's been through the workshop. Meanwhile the blowers are sharing the other five, and manners are suffering." }),
   heavy('c-cloche', 'sainte-lueur', 'fragile', 6, 1750, 96, 200, 3,
     { fr: 'La cloche de Sainte-Lueur', en: 'The Glimmerkirk bell' },
     { fr: "Elle est coulée. Frère Anselme l'a fait sonner une fois dans le verger, une seule, pour savoir. Six sacs de bronze sous une bâche, et une chapelle sur l'eau qui n'a jamais eu de cloche. Il faut deux hydravions, et les enfants le savent déjà.", en: "It is cast. Brother Anselm rang it once in the orchard, just once, to be sure. Six bags of bronze under a tarpaulin, and a chapel on the water that has never had a bell. It takes two seaplanes, and the children already know." },
@@ -545,6 +591,24 @@ export const EVENTS: readonly EventCard[] = [
       { id: 'oats', label: { fr: "Acheter de l'avoine (10 F)", en: 'Buy some oats (10 F)' }, outcome: { fr: "On pose le seau à l'autre bout du pré. La première mule réfléchit, puis elle y va, et les onze autres avec.", en: 'The bucket goes down at the far end of the field. The lead mule thinks it over, then goes, and the other eleven go with her.' }, effects: { francs: -10 } },
     ],
   },
+  {
+    kind: 'event', id: 'e-chameau', weight: 2, region: 'verre',
+    title: { fr: 'Un chameau dans le pré', en: 'A camel in the meadow' },
+    text: { fr: "Une caravane est montée jusqu'ici vendre des tapis, et son chameau s'est couché au milieu de la piste. Il regarde les avions de haut, ce qui, dans sa position, demande du talent.", en: "A caravan has come all this way to sell rugs, and its camel has lain down in the middle of the strip. It is looking down its nose at the planes, which takes some doing from there." },
+    choices: [
+      { id: 'wait', label: { fr: "Attendre qu'il se lève (2 h)", en: 'Wait for it to get up (2 h)' }, outcome: { fr: "Il se lève au bout de deux heures, parce qu'il l'a décidé. Entre-temps, le chamelier a servi le thé à tout le monde, trois fois.", en: 'It gets up after two hours, because it has decided to. In the meantime the driver has poured tea for everyone, three times over.' }, effects: { waitHours: 2, morale: 1 } },
+      { id: 'rug', label: { fr: 'Acheter un tapis (16 F)', en: 'Buy a rug (16 F)' }, outcome: { fr: "Le tapis ira au café. Le chamelier siffle une note, et le chameau se lève aussitôt. C'était donc ça.", en: 'The rug will go in the café. The driver whistles one note, and the camel is up at once. So that was it.' }, effects: { francs: -16 } },
+    ],
+  },
+  {
+    kind: 'event', id: 'e-eblouis', weight: 1, region: 'verre',
+    title: { fr: 'Du soleil plein les yeux', en: 'Sun in their eyes' },
+    text: { fr: "À force de voler au-dessus du verre, tout le monde voit des taches. Quelqu'un vient de souhaiter le bonjour au pommier.", en: "After all that flying over the glass, everyone is seeing spots. Somebody has just said good morning to the apple tree." },
+    choices: [
+      { id: 'glasses', label: { fr: 'Acheter des lunettes fumées (15 F)', en: 'Buy smoked glasses (15 F)' }, outcome: { fr: "Quinze francs de verre fumé pour toute l'équipe. On y voit très bien. On a surtout l'air de contrebandiers.", en: 'Fifteen francs of smoked glass for the whole team. Everyone can see perfectly well. They do look like smugglers.' }, effects: { francs: -15 } },
+      { id: 'wait', label: { fr: 'Fermer les volets (3 h)', en: 'Close the shutters (3 h)' }, outcome: { fr: "Trois heures dans le noir du hangar, à se raconter des histoires. Le pommier, lui, n'a rien répondu.", en: "Three hours in the dark of the hangar, telling stories. The apple tree never did answer." }, effects: { waitHours: 3, morale: 1 } },
+    ],
+  },
 ];
 
 export const OPPORTUNITIES: readonly OpportunityCard[] = [
@@ -653,6 +717,25 @@ export const OPPORTUNITIES: readonly OpportunityCard[] = [
     kind: 'opportunity', id: 'o-pilote-plateaux', weight: 2, region: 'ocre',
     title: { fr: "Quelqu'un sur la route", en: 'Someone on the road' },
     text: { fr: "Un voyageur s'est arrêté au bout du chemin et regarde un avion se poser, jusqu'au bout. Puis il pousse la barrière et demande à qui s'adresser pour voler ici.", en: 'A traveller has stopped at the end of the lane and is watching a plane land, all the way down. Then comes the gate, and a question: who does one talk to about flying here?' },
+    offer: { type: 'pilot', pilot: 'rotating' },
+  },
+  // ---- Désert de Verre ----
+  {
+    kind: 'opportunity', id: 'o-bernache', weight: 2, region: 'verre',
+    title: { fr: 'Livrée au mauvais bout du monde', en: 'Delivered to the wrong end of the world' },
+    text: { fr: "Une Bernache construite pour le Grand Blanc, cabine chauffée et tout, livrée au désert par erreur il y a six ans. Elle dort sous une bâche à la Dernière-Fontaine. La pompiste voudrait récupérer la place pour ses melons.", en: "A Brent built for the Great White, heated cabin and all, and delivered to the desert by mistake six years ago. It sleeps under a tarpaulin at Lastwell. The woman at the pump would like the space back for her melons." },
+    offer: { type: 'plane', model: 'bernache', price: 8300 },
+  },
+  {
+    kind: 'opportunity', id: 'o-carnet-caravanes', weight: 3, region: 'verre',
+    title: { fr: 'Le carnet des caravanes', en: "The caravan's notebook" },
+    text: { fr: "Un chamelier vous laisse son carnet : les puits, les étoiles qui les montrent, et combien de pas de l'un à l'autre. À la dernière page, il a noté aussi où il s'était trompé. Un cachet pour l'album.", en: "A camel driver leaves you his notebook: the wells, the stars that point to them, and how many paces from one to the next. On the last page he has also written down where he went wrong. A stamp for the album." },
+    offer: { type: 'map', stamps: 1 },
+  },
+  {
+    kind: 'opportunity', id: 'o-pilote-verre', weight: 2, region: 'verre',
+    title: { fr: 'Un sac sur l\'épaule', en: 'A bag on one shoulder' },
+    text: { fr: "Quelqu'un est arrivé à pied et a fait le tour de chaque avion, les mains dans le dos, sans rien toucher. Puis la question, la même pour tout le monde : « Vous embauchez ? »", en: "Someone has arrived on foot and walked all the way round each plane, hands behind their back, touching nothing. Then the question, the same as everybody's: “Are you hiring?”" },
     offer: { type: 'pilot', pilot: 'rotating' },
   },
 ];

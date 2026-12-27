@@ -19,7 +19,7 @@ import { DEFAULT_TIMEZONE, isNight } from '../sim/heure.ts';
 import { seasonOf, type Season } from '../sim/saison.ts';
 import { deriveSeed, makeRng, type Rng } from '../sim/rng.ts';
 import { cardRegion, findCard, findDestination, findPilot, findPlane, findRegion, findTrait, flightDurationMs, REGION_PAGE, regionDestinations, WORLD } from '../world/index.ts';
-import { equip, findPart, partFits, partPrice, PARTS, type EquippedPlane } from '../world/pieces.ts';
+import { bagsTo, equip, findPart, partFits, partPrice, PARTS, type EquippedPlane } from '../world/pieces.ts';
 import { EVENING_AFFINITY } from '../world/soirees.ts';
 import type { Card, ContractCard, Destination, Evening, PilotTemplate, PlaneModel, RegionId, Runway, SeasonDef, TraitId, ZoneLevel } from '../world/types.ts';
 
@@ -78,6 +78,8 @@ export interface FlightRow {
 const RUNWAY_ORDER: Record<Runway, number> = { ledge: -1, clearing: 0, short: 1, medium: 2, long: 3, water: 4 };
 /** L'air rare des plateaux : un moteur s'y essouffle, et le vol dure un quart de plus. */
 const THIN_AIR_FACTOR = 1.25;
+/** Au-delà de vingt lieues, c'est un long-courrier : la page « Au long cours ». */
+const LONG_HAUL_LEAGUES = 20;
 
 /**
  * Un hydravion se pose sur l'eau et seulement sur l'eau ; les autres, sur une piste assez
@@ -91,13 +93,14 @@ export function canLand(plane: PlaneModel, destination: Destination): boolean {
 
 /**
  * Ce qu'une flotte peut porter jusqu'à une escale : le plus gros avion capable
- * d'y aller et de s'y poser, puis les deux plus gros ensemble — le convoi.
+ * d'y aller et de s'y poser, puis les deux plus gros ensemble — le convoi. Le bidon du
+ * retour compte : là où il n'y a pas de pompe, il prend la place d'un sac (`bagsTo`).
  */
-export function carryCapacity(models: readonly PlaneModel[], destination: Destination, reach = 1, longHaulers = 2): { alone: number; convoy: number } {
+export function carryCapacity(models: readonly EquippedPlane[], destination: Destination, reach = 1, longHaulers = 2): { alone: number; convoy: number } {
   // Ce qu'un avion porte jusque-là, avec ou sans un pilote « Longues routes » aux commandes.
   // Ce pilote ne mène qu'un avion à la fois : dans un convoi, l'allonge ne compte que
   // pour autant d'avions qu'il y a de pilotes qui l'ont.
-  const carries = (m: PlaneModel, boosted: boolean) => (canLand(m, destination) && destination.distance <= m.range * (boosted ? reach : 1) ? m.capacity : 0);
+  const carries = (m: PlaneModel, boosted: boolean) => (canLand(m, destination) && destination.distance <= m.range * (boosted ? reach : 1) ? bagsTo(m, destination) : 0);
   const boost = longHaulers > 0;
   let alone = 0;
   for (const m of models) alone = Math.max(alone, carries(m, boost));
@@ -460,6 +463,7 @@ export function settle(db: Database, company: Company, playerId: string, now: nu
       if (dest?.runway === 'water') stamps.push('s-hydravion');
       if (dest?.runway === 'clearing') stamps.push('s-clairiere');
       if (dest?.runway === 'ledge') stamps.push('s-corniche');
+      if ((dest?.distance ?? 0) > LONG_HAUL_LEAGUES) stamps.push('s-long-cours');
       if (f.convoy === f.id) stamps.push('s-convoi');
       // La première livraison de chaque saison ; les quatre font une année.
       stamps.push(`s-${seasonOf(arrivedAt).season}`);
@@ -581,7 +585,7 @@ function checkCrew(
   if (busy.some((b) => b.plane_id === plane.id)) return { ok: false, error: 'plane_busy' };
   if (busy.some((b) => b.pilot_id === pilot.id)) return { ok: false, error: 'pilot_busy' };
   if (currentFatigue(pilot, now) >= FATIGUE_LIMIT_MIN) return { ok: false, error: 'pilot_tired' };
-  if (bags !== undefined && model.capacity < bags) return { ok: false, error: 'plane_too_small' };
+  if (bags !== undefined && bagsTo(model, destination) < bags) return { ok: false, error: 'plane_too_small' };
   if (!canLand(model, destination)) {
     if (destination.runway === 'water') return { ok: false, error: 'needs_seaplane' };
     if (model.runway === 'water') return { ok: false, error: 'needs_water' };
@@ -639,11 +643,11 @@ export function planDispatch(
   if (!lead.ok) return lead;
   let second: Crew | undefined;
   if (wing) {
-    if (lead.crew.model.capacity >= card.bags) return { ok: false, error: 'convoy_not_needed' };
+    if (bagsTo(lead.crew.model, destination) >= card.bags) return { ok: false, error: 'convoy_not_needed' };
     if (wing.plane === planeId || wing.pilot === pilotId) return { ok: false, error: 'convoy_same' };
     const w = checkCrew(db, company, destination, wing.plane, wing.pilot, busy, departsAt);
     if (!w.ok) return w;
-    if (lead.crew.model.capacity + w.crew.model.capacity < card.bags) return { ok: false, error: 'plane_too_small' };
+    if (bagsTo(lead.crew.model, destination) + bagsTo(w.crew.model, destination) < card.bags) return { ok: false, error: 'plane_too_small' };
     second = w.crew;
   }
   const cost = lead.crew.cost + (second?.cost ?? 0);

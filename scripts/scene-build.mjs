@@ -332,6 +332,18 @@ const GLIDER = `
 .......ffffffffffffffffff....
 ............ssssssss.........
 `;
+// La Bernache : un long cou noir, un collier blanc, deux moteurs sur l'aile, une queue claire.
+const GOOSE = `
+....aaaaaaaaaaaaaaaaaaaaaaaaa...........
+.e...........m..........m...............
+.ee.........mmmp.......mmmp.............
+.eee.ffffffffffffffffffffffff...........
+.eefffFFffFFffFFffFFffFFffFFkknnnnnvv...
+...fffffffffffffffffffffffffkknnnnnnnnn.
+....ffffffffffffffffffffffff..nnnnnnnn..
+...........h..........h.................
+..........rrr........rrr................
+`;
 // Le Goéland : une coque au lieu des flotteurs, deux moteurs sur l'aile.
 const GULL = `
 .......aaaaaaaaaaaaaaaaaaaaaa.....
@@ -350,8 +362,8 @@ const SEAPLANE = `
 .....h.......h........f.pp
 ...ssssssss..sssssssss....
 `;
-const PLANE_LEGEND = { a: 'aile', b: 'hauban', h: 'hauban', f: 'fuselage', F: 'tole', e: 'empennage', p: 'helice', r: 'roue', v: 'verriere', m: 'moteur', c: 'coque', s: 'flotteur' };
-const LAND_MODELS = { grive: BIPLANE, martinet: MONOPLANE, heron: TRIMOTOR, pic: HIGHWING, milan: GLIDER };
+const PLANE_LEGEND = { a: 'aile', b: 'hauban', h: 'hauban', f: 'fuselage', F: 'tole', e: 'empennage', p: 'helice', r: 'roue', v: 'verriere', m: 'moteur', c: 'coque', s: 'flotteur', n: 'cou', k: 'collier' };
+const LAND_MODELS = { grive: BIPLANE, martinet: MONOPLANE, heron: TRIMOTOR, pic: HIGHWING, milan: GLIDER, bernache: GOOSE };
 const WATER_MODELS = { sterne: SEAPLANE, goeland: GULL };
 // Une place de parking : tous les modèles y sont dessinés, un seul se montre (data-modele).
 // « bottom » est la ligne des roues (ou de la ligne de flottaison) : chaque dessin y pose les siennes.
@@ -873,7 +885,34 @@ const vOcre = vignette('ocre',
   + [[64, 42], [78, 44], [88, 41], [104, 40], [116, 44], [131, 39], [150, 42]].map(([x, y]) => rect(x, y, 3, 1, 'v-ocre-jaune')).join('')
   // Le Milan : de longues ailes, pas d'hélice.
   + sprite(60, 7, { a: 'v-aile', f: 'v-planeur', e: 'v-empennage' }, 'aaaaaaaaaaaaaaaaaaaaaa..\n.........fff.........e..\n........fffffffffffffee.\n.........ffff...........'));
-const vignettes = vBrume + vSaline + vArchipel + vCuivre + vOcre;
+// Désert de Verre : une plaine de verre qui rend tout ce qu'on lui montre. L'horizon coupe
+// l'image en deux, et chaque chose y est deux fois : la Soufflerie, le phare, la Bernache.
+const HORIZON = 26;
+/** Un dessin posé sur l'horizon, et son reflet dessous, tassé et assourdi. */
+const mirrored = (x, base, legend, art) => {
+  const rows = art.split('\n');
+  const echo = Object.fromEntries(Object.entries(legend).map(([k, c]) => [k, `${c} v-echo`]));
+  const under = [...rows].reverse().filter((_, i) => i % 4 !== 3);
+  return sprite(x, HORIZON - base - rows.length, legend, art) + sprite(x, HORIZON + base, echo, under.join('\n'));
+};
+const vVerre = vignette('verre',
+  rect(0, 0, VW, HORIZON, 'v-ciel-verre') + rect(0, 14, VW, 12, 'v-lueur-verre') + rect(0, HORIZON, VW, VH - HORIZON, 'v-verre') + rect(0, 40, VW, 8, 'v-verre-proche')
+  // Le soleil, bas sur l'horizon, et sa traînée.
+  + sprite(70, 13, { s: 'v-soleil' }, '....sssss....\n..sssssssss..\n.sssssssssss.\n.sssssssssss.\nsssssssssssss\nsssssssssssss\nsssssssssssss\nsssssssssssss\nsssssssssssss\nsssssssssssss\n.sssssssssss.\n.sssssssssss.\n..sssssssss..')
+  + [[70, 27, 13], [72, 29, 10], [69, 31, 14], [73, 34, 7], [71, 37, 11], [74, 41, 6], [72, 45, 9]].map(([x, y, w]) => rect(x, y, w, 1, 'v-soleil')).join('')
+  // Les dunes, très loin : le sable commence où le verre finit.
+  + sprite(0, 23, { d: 'v-dune' }, '......dddddddddd..................dddddddd......\n..dddddddddddddddddd..........dddddddddddddddd..\ndddddddddddddddddddddddddddddddddddddddddddddddd') + sprite(96, 23, { d: 'v-dune' }, '..........ddddddddddd...........................ddddddd.........\n.....dddddddddddddddddddd..................dddddddddddddddd.....\ndddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd')
+  // La Soufflerie : la halle, sa verrière, ses deux cheminées, un four ouvert.
+  + mirrored(10, 0, { c: 'v-cheminee', t: 'v-verriere', m: 'v-halle', f: 'v-four' }, '....cc........cc......\n....cc........cc......\n....cc........cc......\n....cc.tttttt.cc......\n..tttttttttttttttttt..\n.tttttttttttttttttttt.\nmmmmmmmmmmmmmmmmmmmmmm\nmmffmmmmffmmmmffmmmmmm\nmmffmmmmffmmmmffmmmmmm\nmmffmmmmffmmmmffmmmmmm')
+  + sprite(15, 5, { f: 'v-fumee-verre' }, '....ff....fff.\n...ff....ff...\n..ff....ff....\n..f.....f.....\n.ff....ff.....\n.f.....f......\nff....ff......\nf.....f.......')
+  // Le phare sans la mer.
+  + mirrored(128, 0, { p: 'v-phare', b: 'v-phare-bande', l: 'v-lumiere', r: 'v-dune' }, '...ll...\n..llll..\n..pppp..\n...pp...\n...bb...\n...bb...\n...pp...\n...pp...\n...bb...\n...bb...\n...pp...\n...pp...\n..pppp..\n..pppp..\n.rrrrrr.')
+  + rect(136, 11, 24, 1, 'v-faisceau') + rect(140, 10, 20, 1, 'v-faisceau') + rect(140, 12, 20, 1, 'v-faisceau') + rect(148, 9, 12, 1, 'v-faisceau') + rect(148, 13, 12, 1, 'v-faisceau')
+  // La Bernache, et l'avion d'en bas.
+  + mirrored(92, 8, { a: 'v-aile-bernache', f: 'v-corps-bernache', n: 'v-cou-bernache', k: 'v-collier-bernache', e: 'v-collier-bernache' }, '...aaaaaaaaaaaa......\ne......n....n........\neefffffffffffknnnnn..\n..fffffffffffknnnnnnn')
+  // Quelques éclats, là où la lumière accroche.
+  + [[4, 43], [30, 45], [52, 39], [104, 44], [120, 46], [150, 42], [44, 46], [60, 34]].map(([x, y]) => rect(x, y, 3, 1, 'v-eclat')).join(''));
+const vignettes = vBrume + vSaline + vArchipel + vCuivre + vOcre + vVerre;
 
 const html = readFileSync(page, 'utf8');
 const start = html.indexOf('<!-- scene:start -->'); const end = html.indexOf('<!-- scene:end -->');

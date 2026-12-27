@@ -15,7 +15,7 @@ export type { Season };
 /** Un texte dans chaque langue du jeu. */
 export type Text = Readonly<Record<Locale, string>>;
 
-export type RegionId = 'brume' | 'saline' | 'archipel' | 'cuivre' | 'ocre';
+export type RegionId = 'brume' | 'saline' | 'archipel' | 'cuivre' | 'ocre' | 'verre';
 
 export interface Region {
   readonly id: RegionId;
@@ -42,8 +42,10 @@ export type Runway = 'ledge' | 'clearing' | 'short' | 'medium' | 'long' | 'water
 /**
  * `canopy` : l'humidité des sous-bois — le risque d'incident est multiplié par 1,5.
  * `altitude` : l'air rare — un moteur s'y essouffle, et le vol dure un quart de plus.
+ * `dry` : pas d'essence sur place — le bidon du retour prend la place d'un sac, sauf si
+ * l'avion a un réservoir d'aile, ou pas de moteur.
  */
-export type Hazard = 'fog' | 'wind' | 'night' | 'ridge' | 'seawind' | 'canopy' | 'altitude' | 'none';
+export type Hazard = 'fog' | 'wind' | 'night' | 'ridge' | 'seawind' | 'canopy' | 'altitude' | 'dry' | 'none';
 
 export interface Destination {
   readonly id: string;
@@ -60,11 +62,11 @@ export interface Destination {
   readonly firstDeliveryStamps: number;
 }
 
-export type CargoKind = 'letters' | 'parcels' | 'urgent' | 'fragile' | 'seeds' | 'parts' | 'medicine' | 'loveletters' | 'newspapers' | 'salt' | 'shellfish' | 'copper' | 'ochre';
+export type CargoKind = 'letters' | 'parcels' | 'urgent' | 'fragile' | 'seeds' | 'parts' | 'medicine' | 'loveletters' | 'newspapers' | 'salt' | 'shellfish' | 'copper' | 'ochre' | 'glass';
 
 export interface PlaneModel {
   readonly id: string;
-  readonly archetype: 'biplane' | 'monoplane' | 'trimotor' | 'seaplane' | 'highwing' | 'glider';
+  readonly archetype: 'biplane' | 'monoplane' | 'trimotor' | 'seaplane' | 'highwing' | 'glider' | 'longhauler';
   readonly name: Text;
   readonly description: Text;
   /** Portée en lieues, aller simple. */
@@ -245,6 +247,8 @@ export interface PartDef {
   readonly bags?: number;
   readonly incidents?: number;
   readonly weather?: number;
+  /** Un réservoir de plus : là où il n'y a pas de pompe, le retour ne prend plus la place d'un sac. */
+  readonly tank?: boolean;
 }
 
 /** Une soirée au café : une histoire à plusieurs voix, qui s'ouvre comme une scène de pilote. */

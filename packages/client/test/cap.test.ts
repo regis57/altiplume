@@ -12,8 +12,8 @@ const monde = JSON.parse(readFileSync(new URL('./monde-du-cap.json', import.meta
  * quel avion coûte le moins cher en tout. Le réservoir a ses propres cas, à la fin.
  */
 const world: CapWorld = { ...monde, parts: [] };
-/** Sans la route des plateaux (« Toute la forêt »), pour les cas qui ne regardent que l'Archipel. */
-const sansOcre = (w: CapWorld): CapWorld => ({ ...w, regions: w.regions.filter((r) => r.id !== 'ocre') });
+/** Sans les routes d'après la forêt (les Plateaux, puis le Désert), pour les cas qui ne regardent que l'Archipel. */
+const sansSuite = (w: CapWorld): CapWorld => ({ ...w, regions: w.regions.filter((r) => !['ocre', 'verre'].includes(r.id)) });
 
 const VALLEE = ['s-pont-de-brume', 's-les-tilleuls', 's-moulin-gris', 's-haut-ferrand', 's-lanterne-du-val', 's-combe-aux-rosees'];
 const pages = (...ids: string[]) => ids.map((id) => ({ id }));
@@ -103,7 +103,7 @@ describe('le cap dit ce qui manque à la flotte', () => {
   it('un ponton déjà occupé par un hydravion trop court en demande une place de plus', () => {
     // Une Sterne amarrée (portée 14) : l'Archipel va jusqu'à 19 lieues.
     const w: CapWorld = { ...world, regions: [...world.regions, { id: 'essai', page: 's-essai', route: { requires: 's-archipel', cost: 1 } }] };
-    const cap = route({ ...apresForet, regions: ['brume', 'saline', 'cuivre', 'archipel'], planes: [{ model: 'grive' }, { model: 'sterne' }], zones: { ponton: 2 } }, sansOcre(w));
+    const cap = route({ ...apresForet, regions: ['brume', 'saline', 'cuivre', 'archipel'], planes: [{ model: 'grive' }, { model: 'sterne' }], zones: { ponton: 2 } }, sansSuite(w));
     expect(cap.region).toBe('essai');
     const far = cap.blockers.find((b) => b.need === 'range')!;
     // Le Goéland (6 600 F d'occasion) et le double ponton (2 800 F).
@@ -149,7 +149,7 @@ describe('le cap dit ce qui manque à la flotte', () => {
     // une fois la piste roulée bâtie, ce qui est déjà dans le chemin. Le total est juste ;
     // l'ordre, c'est la piste d'abord.
     const w: CapWorld = { ...world, destinations: [...world.destinations, { id: 'essai-loin', region: 'saline', distance: 15, runway: 'long' }] };
-    const loin = route(apresForet, sansOcre(w)).blockers.find((b) => b.stops.includes('essai-loin'));
+    const loin = route(apresForet, sansSuite(w)).blockers.find((b) => b.stops.includes('essai-loin'));
     expect(loin).toEqual({
       need: 'range', plane: 'heron', price: 5600, works: [{ work: 'hangar', cost: 700 }, { work: 'runway', cost: 3300 }], tank: null, total: 9600, stops: ['essai-loin'],
     });
@@ -202,7 +202,7 @@ describe('le cap montre le chemin le moins cher, avec ses prix', () => {
   it("ne promet pas un avion dont la carte ne vient pas encore : sans la Forêt, pas de Pic", () => {
     // La carte du Pic ne se tire qu'une fois la Forêt ouverte. Dans le vrai monde, le cap
     // vise la Forêt avant l'Archipel ; on la retire ici pour ne regarder que cette règle.
-    const w: CapWorld = { ...world, regions: world.regions.filter((r) => r.id !== 'cuivre' && r.id !== 'ocre') };
+    const w: CapWorld = { ...world, regions: world.regions.filter((r) => !['cuivre', 'ocre', 'verre'].includes(r.id)) };
     const cap = route({ ...croisette, regions: ['brume', 'saline'], album: pages(...VALLEE, 's-vallee', 's-route-saline', 's-port-sel', 's-les-oeillets') }, w);
     expect(cap.blockers[0]).toEqual({
       need: 'range', plane: 'martinet', price: 2600, works: [{ work: 'hangar', cost: 1400 }, { work: 'runway', cost: 900 }], tank: null, total: 4900, stops: ['marais-blanc'],
@@ -248,14 +248,14 @@ describe("le cap compte le réservoir d'aile de l'atelier", () => {
   it("un avion qui a déjà son réservoir n'en reçoit pas un second : le cap passe au remède suivant", () => {
     const w: CapWorld = { ...monde, destinations: [...monde.destinations, { id: 'essai-loin', region: 'saline', distance: 11, runway: 'medium' }] };
     const c = { ...apresForet, zones: { atelier: 2 }, planes: [{ model: 'grive', range: 9.6, parts: ['reservoir'] }] };
-    const loin = route(c, sansOcre(w)).blockers.find((b) => b.stops.includes('essai-loin'))!;
+    const loin = route(c, sansSuite(w)).blockers.find((b) => b.stops.includes('essai-loin'))!;
     expect(loin).toMatchObject({ plane: 'pic', tank: null, total: 3850 });
   });
 
   it("compte aussi l'avion d'occasion et son réservoir, quand c'est le moins cher", () => {
     // Une escale sur l'eau à 16 lieues : la Sterne porte à 14, le Goéland à 22.
     const w: CapWorld = { ...monde, destinations: [...monde.destinations, { id: 'essai-large', region: 'saline', distance: 16, runway: 'water' }] };
-    const large = route({ ...apresForet, regions: [...apresForet.regions, 'archipel'], zones: { ponton: 2 } }, { ...w, regions: [...sansOcre(w).regions, { id: 'essai', page: 's-essai', route: { requires: 's-cote', cost: 1 } }] });
+    const large = route({ ...apresForet, regions: [...apresForet.regions, 'archipel'], zones: { ponton: 2 } }, { ...w, regions: [...sansSuite(w).regions, { id: 'essai', page: 's-essai', route: { requires: 's-cote', cost: 1 } }] });
     const b = large.blockers.find((x) => x.stops.includes('essai-large'))!;
     // Sterne 3 850 + réservoir 1 180 + atelier 1 200 = 6 230 F ; le Goéland seul, 6 600 F.
     expect(b).toMatchObject({ plane: 'sterne', price: 3850, works: [atelier], tank: { plane: 'sterne', price: 1180 }, total: 6230 });

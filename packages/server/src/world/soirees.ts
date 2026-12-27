@@ -102,6 +102,37 @@ export const EVENINGS: readonly Evening[] = [
     ],
   },
   {
+    id: 'so-le-defaut', pilots: ['zelie', 'corentin'], level: 2, crew: 2,
+    title: { fr: 'Le défaut', en: 'The flaw' },
+    lines: [
+      { who: 'narrator', text: { fr: "Corentin raconte une tempête. Le troisième panneau de la lanterne de Brisant avait cassé ; il avait tenu la nuit avec une couverture et de la ficelle.", en: 'Corentin is telling the one about the storm. The third pane of the lantern room at Breaker Light had gone; he had got through the night with a blanket and some string.' } },
+      { who: 'corentin', text: { fr: "On nous en a envoyé un neuf. Trois semaines d'attente, et il avait un défaut. Une bulle.", en: "They sent us a new one. Three weeks' wait, and there was a flaw in it. A bubble." } },
+      { who: 'zelie', text: { fr: "En bas, à gauche.", en: 'Bottom left.' } },
+      { who: 'narrator', text: { fr: "Corentin repose sa tasse.", en: 'Corentin puts down his cup.' } },
+      { who: 'corentin', text: { fr: "J'ai écrit pour me plaindre. Une lettre assez raide.", en: 'I wrote to complain. It was a fairly stiff letter.' } },
+      { who: 'zelie', text: { fr: "Très raide. « Un phare n'est pas une guirlande. » On l'a gardée au mur, entre le four deux et le four trois.", en: "Very stiff. “A lighthouse is not a string of fairy lights.” We kept it on the wall, between furnace two and furnace three." } },
+      { who: 'you', text: { fr: "Et vous l'avez renvoyé, ce panneau ?", en: 'And did you send the pane back?' } },
+      { who: 'corentin', text: { fr: "Non. Le temps que la réponse arrive, les pêcheurs s'y étaient faits. Au troisième éclat, il y avait comme un clin d'œil. Ils disaient qu'on reconnaissait Brisant à ça.", en: "No. By the time an answer came, the fishermen had got used to it. On the third flash there was a sort of wink. They said that was how you could tell it was Breaker Light." } },
+      { who: 'narrator', text: { fr: "Zélie regarde le fond de sa tasse pendant un bon moment. Puis elle demande s'il reste du café, d'une voix tout à fait ordinaire.", en: 'Zélie studies the bottom of her cup for quite some time. Then she asks whether there is any coffee left, in a perfectly ordinary voice.' } },
+    ],
+  },
+  {
+    id: 'so-au-crayon-rouge', pilots: ['colombe', 'idriss'], level: 2, crew: 2,
+    title: { fr: 'Au crayon rouge', en: 'In red pencil' },
+    lines: [
+      { who: 'narrator', text: { fr: "Colombe a rapporté la vieille carte de l'école, celle qu'on allait jeter. Elle tient toute la table, avec quatre tasses aux coins.", en: 'Colombe has brought back the old school map, the one they were going to throw out. It covers the whole table, with a cup at each corner.' } },
+      { who: 'idriss', text: { fr: "C'est chez moi, là. Il n'y a rien d'écrit.", en: "That's home, there. There's nothing written on it." } },
+      { who: 'colombe', text: { fr: "Il y a écrit « sables ». Je l'ai fait réciter à deux cents enfants.", en: 'It says “sands”. I had two hundred children learn that by heart.' } },
+      { who: 'narrator', text: { fr: "Elle prend le crayon derrière son oreille, le regarde, et le lui tend. Les conversations baissent un peu, au comptoir.", en: 'She takes the pencil from behind her ear, looks at it, and holds it out to him. At the counter, the talk drops a little.' } },
+      { who: 'narrator', text: { fr: "Idriss ne dessine pas de maison. Il fait douze petits points, bien en ligne.", en: "Idriss doesn't draw a house. He makes twelve small dots, in a neat row." } },
+      { who: 'colombe', text: { fr: "Qu'est-ce que c'est ?", en: 'What are those?' } },
+      { who: 'idriss', text: { fr: "Les balayeurs. Sans eux, c'est vraiment du sable.", en: "The sweepers. Without them it really is just sand." } },
+      { who: 'narrator', text: { fr: "Elle écrit le nom dessous, de sa belle ronde : Grand-Miroir, avec un trait d'union.", en: 'She writes the name underneath in her round schoolroom hand: Mirrormere, all in one word.' } },
+      { who: 'idriss', text: { fr: "Ma mère l'écrit sans.", en: 'My mother writes it as two.' } },
+      { who: 'narrator', text: { fr: "Colombe Aubrac considère le trait d'union pendant un temps très long. Puis elle cherche sa gomme.", en: 'Colombe Aubrac considers the word for a very long time. Then she reaches for her eraser.' } },
+    ],
+  },
+  {
     id: 'so-grande-tablee', pilots: ['prosper'], level: 3, crew: 6,
     title: { fr: 'La grande tablée', en: 'The long table' },
     lines: [

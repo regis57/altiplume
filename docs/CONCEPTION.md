@@ -83,7 +83,7 @@ Puis la décoration pure : fleurs, bancs, drapeaux, enseigne, peintures du hanga
 - Les pilotes ont des noms natifs selon la locale du joueur, et des origines réparties dans les sept régions du monde inventé.
 
 ### 4.3 Les avions
-Cinq archétypes prévus au départ, trois dans la première version ; deux sont venus avec leur région, l'aile haute avec la Forêt et le planeur avec les Hauts-Plateaux :
+Cinq archétypes prévus au départ, trois dans la première version ; deux autres sont venus avec leur région, l'aile haute avec la Forêt et le planeur avec les Hauts-Plateaux. Le long-courrier est là depuis le Désert de Verre :
 
 | Archétype | Portée | Capacité | Vitesse | Fiabilité | Note |
 |---|---|---|---|---|---|
@@ -97,7 +97,7 @@ Cinq archétypes prévus au départ, trois dans la première version ; deux sont
 
 Usure à chaque vol, entretien au hangar : au sol, l'usure redescend de dix points par heure, une fois et quart plus vite avec l'établi, une fois et demie avec le grand hangar (règle du 18 octobre 2026 ; un avion usé ne le reste pas, l'absence répare). À l'atelier, un franc par point l'efface tout de suite, avion au sol.
 
-**Les pièces de l'atelier** (26 décembre 2026) : quatre par avion (deux pour le planeur, qui n'a pas de moteur), une fois chacune, pour toujours. Un moteur (un dixième de vitesse en plus), un réservoir d'aile (un cinquième de portée en plus), une soute rallongée (un sac de plus), un tableau de bord (un quart d'incidents en moins, et deux fois moins de retards de brume et de vent de mer). Leur prix est une part de celui de l'avion, de 10 % pour le tableau de bord à 35 % pour la soute. Le détail est dans le [Monde](Monde) ; ce qu'elles rapportent, au §4.5.
+**Les pièces de l'atelier** (26 décembre 2026) : quatre par avion (deux pour le planeur, qui n'a pas de moteur), une fois chacune, pour toujours. Un moteur (un dixième de vitesse en plus), un réservoir d'aile (un cinquième de portée en plus, et plus de bidon à emporter dans le Désert), une soute rallongée (un sac de plus), un tableau de bord (un quart d'incidents en moins, et deux fois moins de retards de brume et de vent de mer). Leur prix est une part de celui de l'avion, de 10 % pour le tableau de bord à 35 % pour la soute. Le détail est dans le [Monde](Monde) ; ce qu'elles rapportent, au §4.5.
 
 **Le hangar ne ferme aucune région** (26 décembre 2026). Chaque région demande son avion : la Forêt a des clairières où seul le Pic se pose, l'Archipel des îles que seul le Goéland atteint. Or le hangar s'arrêtait à trois places, le ponton à deux, et un avion ne se cédait pas : une place mal employée l'était pour toujours. Compté sur le monde de ce jour, Grive de départ comprise : sur les 10 façons de remplir un hangar à trois places, 6 rendaient la Forêt impossible à finir ; deux Sternes au ponton fermaient l'Archipel. Deux règles y répondent :
 - le hangar a un quatrième niveau (2 800 F), à **six places** : autant que le jeu prévoit d'avions de terre. Un test compare les places aux avions du monde, pour ceux qui viendront ;
@@ -116,7 +116,7 @@ Le tirage est **déterministe côté serveur** (graine par joueur et par jour) :
 
 **L'escale attend sa lettre** (14 octobre 2026) : parmi les contrats, ceux d'une escale qui n'a encore jamais reçu de courrier pèsent trois fois plus, sans changer la part des imprévus et des occasions. Sans cette règle, la dernière escale d'une région ne dépendait que de la chance : pour Lanterne-du-Val, 24 % par jour, et un joueur sur dix attendait plus de neuf jours. Avec elle : 48 % par jour, neuf joueurs sur dix en quatre jours.
 
-**Le hangar attend son pilote** (31 octobre 2026) : tant que la compagnie a plus d'avions que de pilotes, la première carte du tirage est une carte d'embauche, sauf si l'une d'elles attend déjà en main. S'il y en a plusieurs dans le paquet (la Forêt, l'Archipel et les Hauts-Plateaux ont la leur), le tirage choisit au poids, avec la même graine. Le reste du tirage ne change pas, une main pleine ne reçoit toujours rien, et quand les dix pilotes sont engagés, il n'y a plus de carte d'embauche à tirer. Le constat de Régis, le 31 octobre : deux Grives au hangar, Prosper seul pour les mener, et dix jours sans carte pilote — or un pilote ne mène qu'un avion à la fois, et la seconde Grive restait au sol. Mesuré dans cet état (deux Grives, un pilote, Côte et Forêt ouvertes, main vide), avant la règle : la carte d'embauche ne sortait que 7,7 % des jours, et 45 % des joueurs passaient dix jours sans la voir ; ses dix jours étaient le cas ordinaire.
+**Le hangar attend son pilote** (31 octobre 2026) : tant que la compagnie a plus d'avions que de pilotes, la première carte du tirage est une carte d'embauche, sauf si l'une d'elles attend déjà en main. S'il y en a plusieurs dans le paquet (la Forêt, l'Archipel, les Hauts-Plateaux et le Désert ont la leur), le tirage choisit au poids, avec la même graine. Le reste du tirage ne change pas, une main pleine ne reçoit toujours rien, et quand les dix pilotes sont engagés, il n'y a plus de carte d'embauche à tirer. Le constat de Régis, le 31 octobre : deux Grives au hangar, Prosper seul pour les mener, et dix jours sans carte pilote — or un pilote ne mène qu'un avion à la fois, et la seconde Grive restait au sol. Mesuré dans cet état (deux Grives, un pilote, Côte et Forêt ouvertes, main vide), avant la règle : la carte d'embauche ne sortait que 7,7 % des jours, et 45 % des joueurs passaient dix jours sans la voir ; ses dix jours étaient le cas ordinaire.
 
 Ce que la règle change, mesuré le 31 octobre 2026 par un robot qui joue les vraies règles du serveur sans jamais se tromper — ses chiffres sont **un plafond**, pas ceux d'un joueur —, 60 joueurs sur 45 jours, mêmes graines avant et après, avant que chaque contrat paie un quart de plus (l'outil de l'étude ; celui qui en est tiré est depuis dans le dépôt, §4.5, mais il ne rejoue pas ce tableau au chiffre près) :
 
@@ -168,10 +168,11 @@ La rentabilité se joue sur le choix des lignes, l'adéquation avion/ligne, le r
 | Archipel | Goéland | 469 F | 124 min | 227 F |
 | Hauts-Plateaux | Pic | 222 F | 100 min | 133 F |
 | Hauts-Plateaux | Milan | 343 F | 129 min | 159 F |
+| Désert de Verre | Bernache | 570 F | 116 min | 294 F |
 
-Le net, c'est la récompense, plus la prime quand le délai est tenu, moins le salaire et l'entretien (carburant compris). Hors ligne régulière (11 à 13 F nets, voir le [Monde](Monde)) et hors convois de fret lourd (338 F nets en moyenne, pour deux équipages). Mesuré sur la flotte figée `archipel-goeland` : une Grive, un Pic, une Sterne et un Goéland, quatre pilotes, la Côte livrée et l'Archipel ouvert ; profil `une-heure` ; 60 joueurs sur 30 jours d'automne. Les deux lignes des Hauts-Plateaux viennent d'une autre flotte figée, `plateaux-milan`, mesurée le même jour dans les mêmes conditions : une Grive, un Pic et un Milan, trois pilotes, la Forêt livrée et les Hauts-Plateaux ouverts. Le Pic n'y va qu'aux escales les plus proches. L'ancien tableau (13 octobre : 75 F et 29 min dans la vallée, 190 F pour la Forêt, 191 F pour la Côte) ne se rejouait pas. La farine était passée en fret lourd le 12 octobre, et ses lignes de la Forêt et de la Côte supposaient, sans le dire, le Pic et la Sterne.
+Le net, c'est la récompense, plus la prime quand le délai est tenu, moins le salaire et l'entretien (carburant compris). Hors ligne régulière (11 à 13 F nets, voir le [Monde](Monde)) et hors convois de fret lourd (338 F nets en moyenne, pour deux équipages). Mesuré sur la flotte figée `archipel-goeland` : une Grive, un Pic, une Sterne et un Goéland, quatre pilotes, la Côte livrée et l'Archipel ouvert ; profil `une-heure` ; 60 joueurs sur 30 jours d'automne. Les deux lignes des Hauts-Plateaux viennent d'une autre flotte figée, `plateaux-milan`, mesurée le même jour dans les mêmes conditions : une Grive, un Pic et un Milan, trois pilotes, la Forêt livrée et les Hauts-Plateaux ouverts. Le Pic n'y va qu'aux escales les plus proches. La ligne du Désert vient de `desert-bernache`, dans les mêmes conditions : les mêmes avions plus une Bernache, quatre pilotes, les Hauts-Plateaux livrés et le Désert ouvert. L'ancien tableau (13 octobre : 75 F et 29 min dans la vallée, 190 F pour la Forêt, 191 F pour la Côte) ne se rejouait pas. La farine était passée en fret lourd le 12 octobre, et ses lignes de la Forêt et de la Côte supposaient, sans le dire, le Pic et la Sterne.
 
-**Ce qui fait grandir une séance** d'une heure, c'est la **flotte et ses pilotes** : un vol lointain se lance en partant et rapporte pendant l'absence, mais un pilote ne mène qu'un avion à la fois. Gain net des vols par jour, c'est-à-dire recettes moins salaires et entretien, avant imprévus, hors prime d'hiver. Re-mesuré le 26 décembre 2026 sur des flottes figées : ni achat, ni embauche, ni chantier, ni route nouvelle ; la vallée livrée, la Côte et la Forêt ouvertes, l'Archipel ou les Hauts-Plateaux seulement dans les deux dernières lignes ; profil `une-heure`, 60 joueurs sur 30 jours d'automne :
+**Ce qui fait grandir une séance** d'une heure, c'est la **flotte et ses pilotes** : un vol lointain se lance en partant et rapporte pendant l'absence, mais un pilote ne mène qu'un avion à la fois. Gain net des vols par jour, c'est-à-dire recettes moins salaires et entretien, avant imprévus, hors prime d'hiver. Re-mesuré le 26 décembre 2026 sur des flottes figées : ni achat, ni embauche, ni chantier, ni route nouvelle ; la vallée livrée, la Côte et la Forêt ouvertes, l'Archipel, les Hauts-Plateaux et le Désert seulement dans les dernières lignes ; profil `une-heure`, 60 joueurs sur 30 jours d'automne :
 
 | Flotte | Gain net par jour | Scénario |
 |---|---|---|
@@ -182,6 +183,7 @@ Le net, c'est la récompense, plus la prime quand le délai est tenu, moins le s
 | Une Grive, un Pic et une Sterne, trois pilotes | 502 F | `grive-pic-sterne` |
 | Une Grive, un Pic et un Milan, trois pilotes, la Forêt livrée et les Hauts-Plateaux ouverts dès le premier jour | 610 F | `plateaux-milan` |
 | Une Grive, un Pic, une Sterne et un Goéland, quatre pilotes, la Côte livrée et l'Archipel ouvert dès le premier jour | 720 F | `archipel-goeland` |
+| Une Grive, un Pic, un Milan et une Bernache, quatre pilotes, les Hauts-Plateaux livrés et le Désert ouvert dès le premier jour | 843 F | `desert-bernache` |
 
 Un deuxième avion sans deuxième pilote ne rapporte presque rien de plus (+8 %) ; avec lui, le double (+105 %). Plus la flotte est grande, plus les quatre cartes par jour lui profitent : +5 % pour une Grive seule, +21 % pour quatre avions. L'ancienne échelle (13 octobre : environ 125 F avec la Grive seule, 210 F avec un Pic, 235 F avec un deuxième pilote, 330 F avec la Côte et la Sterne, 460 F avec l'Archipel, le Goéland et quatre pilotes) ne se rejouait pas, et elle donnait au deuxième pilote +12 % au lieu de +90 %.
 
@@ -436,9 +438,8 @@ Hors v0.1 : classement, saisons, autres régions. (La publicité, prévue ici à
 | **v0.3** | Saisons et événements, la Forêt de Cuivre, le fret lourd, l'aérodrome qui grandit | Première « année » de jeu | ✅ **17 octobre 2026** (étiquette `v0.3.0`) |
 | **v1.0** | Les sept régions, cinq avions, 20 pilotes, bande-son complète | Passage VPS si nécessaire | En cours |
 
-**Où en est la v1.0** (compté le 26 décembre) : 5 régions sur 7 — il manque le Désert de
-Verre et le Grand Blanc ; **7 avions** sur les cinq demandés, l'objectif est donc dépassé
-(un autre viendra avec les régions manquantes : le long-courrier terrestre) ; 12 pilotes
+**Où en est la v1.0** (compté le 26 décembre) : 6 régions sur 7 — il manque le Grand
+Blanc ; **8 avions** sur les cinq demandés, l'objectif est donc dépassé ; 16 pilotes
 sur 20, à compléter par paires pour que la parité tienne à chaque palier ; 4 musiques de saison.
 Ces nombres ne changent pas : la v1.0 reste définie par eux.
 

@@ -79,7 +79,8 @@ describe('le hangar attend son pilote', () => {
   });
 
   it("tous les pilotes engagés : plus de carte d'embauche, rien de forcé, et le tirage entier quand même", () => {
-    const complet: Fleet = { planes: Array.from({ length: WORLD.pilots.length + 1 }, () => GRIVE), pilots: WORLD.pilots.length, reach: 1, home: 'short', allPilotsHired: true };
+    // Un avion de plus que de pilotes, et plus personne à engager. Huit avions : six au hangar, deux au ponton, le plus qu'on puisse loger.
+    const complet: Fleet = { planes: Array.from({ length: 8 }, () => GRIVE), pilots: 7, reach: 1, home: 'short', allPilotsHired: true };
     for (const cartes of tirages(complet, [], ['brume', 'cuivre', 'archipel'])) {
       expect(cartes).toHaveLength(DAILY_DRAW);
       expect(cartes.some(isHire)).toBe(false);

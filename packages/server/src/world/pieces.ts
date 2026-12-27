@@ -9,7 +9,7 @@
  * Les effets se lisent partout au même endroit, `equip` : l'avion équipé est un modèle
  * comme un autre, avec ses chiffres à lui.
  */
-import type { PartDef, PartId, PlaneModel } from './types.ts';
+import type { Destination, PartDef, PartId, PlaneModel } from './types.ts';
 
 export const PARTS: readonly PartDef[] = [
   {
@@ -18,9 +18,9 @@ export const PARTS: readonly PartDef[] = [
     description: { fr: 'Des cylindres élargis, des soupapes neuves, un bruit plus rond. Un dixième de vitesse en plus.', en: 'Wider cylinders, new valves, a rounder sound. A tenth more speed.' },
   },
   {
-    id: 'reservoir', engine: true, share: 0.25, range: 1.2,
+    id: 'reservoir', engine: true, share: 0.25, range: 1.2, tank: true,
     name: { fr: "Un réservoir d'aile", en: 'A wing tank' },
-    description: { fr: "Un second réservoir, logé dans l'aile, et un robinet à portée de main. Un cinquième de portée en plus.", en: 'A second tank tucked into the wing, with a tap within reach. A fifth more range.' },
+    description: { fr: "Un second réservoir, logé dans l'aile, et un robinet à portée de main. Un cinquième de portée en plus, et plus de bidon à emporter là où il n'y a pas de pompe.", en: 'A second tank tucked into the wing, with a tap within reach. A fifth more range, and no more can to carry where there is no pump.' },
   },
   {
     id: 'soute', share: 0.35, bags: 1,
@@ -48,6 +48,8 @@ export function partPrice(model: PlaneModel, part: PartDef): number {
 export interface EquippedPlane extends PlaneModel {
   /** Multiplie le risque d'incident. */
   readonly incidents?: number;
+  /** Un réservoir d'aile : le retour y tient, et il n'y a pas de bidon à loger parmi les sacs. */
+  readonly tank?: boolean;
   /** Multiplie le risque d'être retardé par la brume ou le vent de mer. */
   readonly weather?: number;
 }
@@ -62,7 +64,18 @@ export function equip(model: PlaneModel, fitted: readonly string[]): EquippedPla
     capacity: m.capacity + (p.bags ?? 0),
     incidents: (m.incidents ?? 1) * (p.incidents ?? 1),
     weather: (m.weather ?? 1) * (p.weather ?? 1),
+    ...(p.tank ? { tank: true } : {}),
   }), model);
+}
+
+/**
+ * Les sacs qu'un avion porte jusqu'à une escale. Là où il n'y a pas de pompe (`dry`), le
+ * bidon du retour prend la place d'un sac ; pas dans un avion qui a son réservoir d'aile,
+ * ni dans un planeur, qui n'emporte rien à brûler.
+ */
+export function bagsTo(plane: EquippedPlane, destination: Pick<Destination, 'hazard'>): number {
+  const can = destination.hazard === 'dry' && !plane.tank && !plane.engineless ? 1 : 0;
+  return Math.max(0, plane.capacity - can);
 }
 
 export function findPart(id: string): PartDef | undefined {
