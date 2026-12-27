@@ -343,23 +343,101 @@ les clés VAPID se refont avec `scripts/nas-vapid.sh`.
 
 ### Restaurer
 
-**Il n'existe pas encore de procédure sans ligne de commande.** La base vit dans un
-volume Docker, hors des dossiers partagés que File Station montre ; la seule
-procédure écrite demande d'activer SSH le temps de l'opération et de taper une
-commande. Reste à faire : un script collé dans une tâche planifiée, comme pour le
-redéploiement, puis un essai sur une copie. En attendant, la procédure, pour qui a une
-ligne de commande :
+Depuis le 27 décembre 2026, une copie se remet en place **sans ligne de commande**, par une
+tâche planifiée, `scripts/nas-restaurer.sh`. **Telle quelle, cette tâche ne fait qu'un
+essai** : elle démarre le jeu sur la dernière copie, à part et sans réseau, vérifie qu'il
+répond, puis efface tout. Le jeu des joueurs n'est pas touché.
 
-1. **Container Manager → Projet → `altiplume` → Action → Arrêt.**
-2. Dans un terminal sur le NAS (SSH activé le temps de l'opération, désactivé après) :
-   ```
-   sudo docker run --rm -v altiplume_altiplume-data:/data -v /volume1/docker/altiplume/sauvegardes:/s:ro alpine \
-     sh -c 'rm -f /data/altiplume.db-wal /data/altiplume.db-shm && cp /s/altiplume-AAAAMMJJ-HHMM.db /data/altiplume.db && chown 1000:1000 /data/altiplume.db'
-   ```
-3. **Projet → Démarrer**, puis `https://<nom-de-domaine>/healthz`.
+#### La tâche (à créer une fois)
 
-À tester une fois par trimestre, sur une copie, pour être sûr que ça marche le jour
-où on en aura besoin. Noter la date du test ici :
+**Planificateur de tâches → Créer → Tâche planifiée → Script défini par l'utilisateur**.
+
+- *Général* : nom `Altiplume - restaurer`, utilisateur **root**, **Activé décoché** : on la
+  lance à la main, jamais toute seule.
+- *Paramètres de tâche* : *Enregistrer les résultats de sortie* dans
+  `docker/altiplume/journal`.
+- *Exécuter la commande* : le contenu de
+  https://raw.githubusercontent.com/regis57/altiplume/main/scripts/nas-restaurer.sh
+  (ouvrir l'adresse, tout sélectionner, copier).
+
+Puis la sélectionner, **Exécuter → Oui**. La sortie donne la liste des copies, compare la
+dernière avec le jeu, et se termine ainsi :
+
+```
+   la copie → joueurs : 12, compagnies : 11, dernier départ : 27/12/2026 02:41:10
+   le jeu   → joueurs : 12, compagnies : 11, dernier départ : 27/12/2026 08:02:31
+   Essai réussi. Le jeu n'a pas été touché.
+== OK — exit 0
+```
+
+(Les nombres sont un exemple.) DSM peut annoncer que le conteneur `altiplume-essai` s'est
+arrêté de façon inattendue : c'est la tâche qui l'a arrêté, il n'y a rien à faire.
+
+Comme pour la sauvegarde, le script collé dans la tâche ne change pas tout seul : le
+recoller si `scripts/nas-restaurer.sh` change.
+
+#### Remettre une copie en place
+
+À faire seulement si la base du jeu est abîmée ou perdue : ce que les joueurs ont fait
+depuis la copie disparaît, et un compte créé depuis n'existe plus.
+
+1. Exécuter la tâche telle quelle, et lire la liste des copies dans la sortie.
+2. **Planificateur de tâches →** sélectionner `Altiplume - restaurer` **→ Modifier →
+   Paramètres de tâche**. En haut du script, changer deux lignes, puis **OK** :
+   - `COPIE=` suivi du nom d'une copie, tel que la liste le donne (`derniere` prend la
+     dernière sauvegarde) ;
+   - `REMPLACER=` suivi de la date du jour : année, mois, jour, sans espace. Le 5 janvier
+     2027, c'est `REMPLACER=20270105`.
+3. **Exécuter → Oui.** Le jeu s'arrête, change de base et repart.
+4. La sortie doit se terminer par `== OK — exit 0`. Ouvrir le site et sa propre compagnie.
+5. Retourner dans **Modifier** et remettre les deux lignes comme avant, `COPIE=derniere` et
+   `REMPLACER=non` : la tâche est prête pour le prochain essai.
+
+La date ne vaut que ce jour-là, et ne sert qu'une fois : relancée, la tâche ne refait qu'un
+essai. Pour remettre en place une autre copie le même jour, la sortie donne la valeur à
+écrire (`REMPLACER=20270105-2`).
+
+Ce que le script garantit :
+
+- une copie abîmée, ou sur laquelle le jeu ne démarre pas, est refusée avant de toucher au
+  jeu ;
+- la base remplacée est gardée avec les copies, sous un nom qui finit par
+  `-avant-restauration.db`. Pour revenir en arrière, c'est elle qu'on remet en place, sauf
+  si elle était abîmée : l'essai la refuse alors comme une autre. La sauvegarde de la nuit
+  l'efface à son tour ;
+- si le jeu ne répond pas dans la minute, la base d'avant revient toute seule ;
+- un compte effacé depuis la copie est effacé de nouveau : le journal d'audit retient son
+  numéro pendant 90 jours, sans nom ni adresse. Un appareil déconnecté ou une passkey
+  retirée depuis la copie ne reviennent pas non plus.
+
+Une limite : tout cela se lit dans la base d'avant. Si elle est illisible, ou si le jeu est
+reparti d'une base vide, un compte effacé, un appareil déconnecté ou une passkey retirée
+depuis la copie peut revenir. La sortie prévient (`ATTENTION`) chaque fois qu'elle ne peut
+pas en être sûre. La personne peut effacer de nouveau son compte, ou sa passkey, depuis
+**Mon compte**.
+
+#### Si le NAS lui-même est perdu
+
+C'est à cela que sert la copie chiffrée du disque USB. Sur le nouveau NAS :
+
+1. Refaire le déploiement (étapes 2 à 5) : le jeu démarre, vide.
+2. Avec Hyper Backup, ramener le dossier `sauvegardes` du disque dans `docker/altiplume` (le
+   mot de passe de chiffrement est demandé).
+3. Créer la tâche `Altiplume - restaurer`, puis remettre la copie en place comme ci-dessus.
+4. Recréer **ensuite** la tâche `Altiplume - sauvegarde`. Avant, elle sauvegarderait un jeu
+   vide, et chaque nuit effacerait une des bonnes copies.
+
+**Reste à constater** : cette suite d'étapes n'a jamais été faite sur un NAS neuf.
+
+#### L'essai de chaque trimestre
+
+Une sauvegarde jamais restaurée n'est qu'une hypothèse. Avant chaque publication, la CI
+sauvegarde une base d'essai et la remet en place avec les deux scripts du NAS et l'image
+qui va partir (`scripts/verifier-restauration.sh`). Sur le NAS, une fois par trimestre :
+exécuter la tâche telle quelle, faire une restauration d'essai depuis Hyper Backup, et noter
+la date ici. Si Hyper Backup a ramené les copies ailleurs que dans `sauvegardes`, effacer
+ensuite ce dossier : rien d'autre ne le ferait, et une copie ne doit pas rester plus de
+7 jours.
 
 | Date | Ce qui a été essayé | Résultat |
 |---|---|---|
@@ -367,10 +445,7 @@ où on en aura besoin. Noter la date du test ici :
 | 14 octobre 2026 | Lecture de la fenêtre de la tâche : dossiers copiés, rotation | Seul `sauvegardes` est coché ; rotation « versions les plus anciennes », 3 versions |
 | 20 octobre 2026 | Liste des versions de la tâche, et relecture de la rotation | 4 versions (17 au 20 octobre) ; rotation toujours « versions les plus anciennes », 3 versions |
 | 31 octobre 2026 | Liste des versions de la tâche | 4 versions (28 au 31 octobre), toutes réussies ; décision : on garde ainsi, promesse portée à 7 jours |
-
-Une restauration réelle ramène aussi les comptes effacés depuis la copie : le jeu ne garde
-volontairement aucune liste de comptes effacés, donc on ne sait pas lesquels reviendraient.
-Avant de rouvrir le jeu après une restauration réelle, décider comment traiter ce point.
+| 27 décembre 2026 | Les deux scripts, avec l'image du jeu, sur un Docker hors du NAS : essai, tâche lancée deux fois, copie abîmée, jeu qui ne repart pas, copie remise en place, retour en arrière, base du jeu abîmée, NAS neuf | Réussi ; **reste à constater** sur le NAS |
 
 ## En cas de problème
 

@@ -630,6 +630,29 @@ ne relit pas après l'avoir réglée sont deux intentions de plus. Désormais : 
 d'essai est refaite **chaque trimestre** (date notée dans [Déploiement](Deploiement)), et
 toute modification de la rotation se relit contre la page de confidentialité.
 
+## Remettre une copie en place (27 décembre 2026)
+
+1. **Le constat.** Remettre une copie en place demandait un terminal sur le NAS, que
+   l'auteur n'utilise pas : le jour d'une base abîmée, la sauvegarde n'aurait pas suffi. Et
+   le mode opératoire disait qu'un compte effacé depuis la copie reviendrait, sans qu'on
+   puisse savoir lequel. C'était faux : le journal d'audit garde 90 jours le numéro d'un
+   compte effacé, sans nom ni adresse.
+2. **Ce qui a été mis en place.** Une tâche du NAS, `scripts/nas-restaurer.sh` (voir
+   [Déploiement](Deploiement)). Telle quelle, elle ne fait qu'un essai : le jeu démarre sur
+   la copie, dans un conteneur à part, sans réseau, donc sans pouvoir écrire à personne.
+   Elle ne remplace la base que si l'auteur y a écrit la date du jour, et une seule fois.
+3. **Ce qui ne revient pas.** Un compte effacé depuis la copie est effacé de nouveau, et son
+   adresse n'est plus dans le fichier. Un appareil déconnecté ou une passkey retirée depuis
+   ne reviennent pas non plus. Une limite, dite par la tâche elle-même : tout cela se lit
+   dans la base remplacée. Si elle est illisible, ou si le jeu est reparti d'une base vide,
+   ce qui a été retiré depuis la copie peut revenir.
+4. **Ce qui a été mesuré.** `scripts/verifier-restauration.sh` joue les deux scripts du NAS
+   avec l'image du jeu : sauvegarde, essai, tâche lancée deux fois, copie abîmée refusée,
+   retour à la base d'avant si le jeu ne repart pas, copie remise en place, retour en arrière,
+   base du jeu abîmée, NAS neuf. Dix-neuf défauts introduits exprès dans le script ont tous été
+   vus. Une image qui ne sait pas remettre sa propre sauvegarde en place n'est pas publiée.
+5. **Reste à constater** : une première exécution de la tâche sur le NAS.
+
 ## La supervision (15 octobre 2026)
 
 Jusqu'ici, la supervision était « plus tard ». Elle existe, en petit. **UptimeRobot** (offre

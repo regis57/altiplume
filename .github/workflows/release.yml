@@ -16,6 +16,10 @@ name: Release
 # `latest` (ce que le NAS télécharge) qu'après. Une seconde construction n'est
 # jamais tout à fait la première : c'est celle qui part qu'on vérifie.
 #
+# Avant toute publication aussi, les deux scripts du NAS sauvegardent une base d'essai et la
+# remettent en place avec cette image : une image qui ne sait pas relire sa propre
+# sauvegarde ne part pas.
+#
 # Aucune action tierce : seulement des actions `actions/*`, épinglées par SHA, et le
 # client Docker fourni par le runner. Trivy n'est pas pris par son action GitHub
 # (compromise en mars 2026) mais par son binaire officiel, version et empreinte
@@ -33,6 +37,9 @@ on:
       - package-lock.json
       - packages/server/**
       - packages/client/**
+      - scripts/nas-backup.sh
+      - scripts/nas-restaurer.sh
+      - scripts/verifier-*.sh
       - .github/workflows/release.yml
   workflow_dispatch:
 
@@ -136,6 +143,9 @@ jobs:
 
       - name: Vérifier l'image construite (démarrage, gestionnaires de paquets, Trivy)
         run: scripts/verifier-image.sh altiplume:verif "$RUNNER_TEMP/trivy/trivy"
+
+      - name: Sauvegarder et remettre en place, avec cette image
+        run: scripts/verifier-restauration.sh altiplume:verif
 
       - name: Se connecter au registre
         if: github.event_name != 'pull_request'

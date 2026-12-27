@@ -436,7 +436,7 @@ Cible : OWASP ASVS niveau 2.
 - **Serveur autoritatif** sur tout ce qui a une valeur.
 - **Secrets** : variables d'environnement sur le NAS, jamais dans Git ; gitleaks bloque tout commit fautif.
 - **Chaîne d'approvisionnement** : dépendances épinglées par hachage, Dependabot, audit automatique, liste blanche de licences (MIT, BSD, Apache-2.0, ISC, CC0, OFL), SBOM CycloneDX publié, image Docker signée (cosign) et vérifiée au démarrage, conteneurs non-root en lecture seule.
-- **Sauvegardes** chiffrées, quotidiennes, restauration testée chaque trimestre et consignée.
+- **Sauvegardes** chiffrées, quotidiennes, restauration testée chaque trimestre et consignée. Depuis le 27 décembre 2026, une copie se remet en place sans ligne de commande, chaque image rejoue une restauration avant d'être publiée, et un compte effacé depuis la copie est effacé de nouveau, si la base remplacée en garde la trace (voir [Déploiement](Deploiement)).
 - **Journalisation** structurée : une ligne par requête, avec la méthode, le chemin sans ce qui suit « ? » et l'adresse IP du visiteur ; Docker garde trois fichiers de 10 Mo, effacés à chaque mise à jour du jeu ; la politique de confidentialité le dit ainsi (pas de durée fixe, 30 Mo au plus, décision du 18 octobre 2026).
 - `SECURITY.md` avec contact et délai de réponse ; divulgation responsable bienvenue.
 
