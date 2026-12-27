@@ -30,7 +30,7 @@ export const PARTS: readonly PartDef[] = [
   {
     id: 'instruments', share: 0.1, incidents: 0.75, weather: 0.5,
     name: { fr: 'Un tableau de bord', en: 'An instrument panel' },
-    description: { fr: "Un horizon, un compas neuf, un thermomètre d'huile. Un quart d'incidents en moins, et la brume et le vent de mer retardent deux fois moins souvent.", en: 'An artificial horizon, a new compass, an oil thermometer. A quarter fewer incidents, and fog and sea wind cause delays half as often.' },
+    description: { fr: "Un horizon, un compas neuf, un thermomètre d'huile. Un quart d'incidents en moins, et la brume, le vent de mer et la tempête retardent deux fois moins souvent.", en: 'An artificial horizon, a new compass, an oil thermometer. A quarter fewer incidents, and fog, sea wind and storms cause delays half as often.' },
   },
 ];
 
@@ -50,7 +50,7 @@ export interface EquippedPlane extends PlaneModel {
   readonly incidents?: number;
   /** Un réservoir d'aile : le retour y tient, et il n'y a pas de bidon à loger parmi les sacs. */
   readonly tank?: boolean;
-  /** Multiplie le risque d'être retardé par la brume ou le vent de mer. */
+  /** Multiplie le risque d'être retardé par la brume, le vent de mer ou la tempête. */
   readonly weather?: number;
 }
 

@@ -51,7 +51,7 @@ interface Flight {
 type News =
   | { kind: 'cards.drawn'; count: number }
   | { kind: 'cards.released'; count: number }
-  | { kind: 'flight.arrived'; destination: string; pilot: string; plane: string; francs: number; bonus: boolean; incident: boolean; wing?: { pilot: string; plane: string } }
+  | { kind: 'flight.arrived'; destination: string; pilot: string; plane: string; francs: number; bonus: boolean; incident: boolean; storm?: true; wing?: { pilot: string; plane: string } }
   | { kind: 'stamp'; stamp: string };
 
 interface CompanyView {
@@ -657,7 +657,7 @@ function renderNews(world: WorldView, news: readonly News[]): void {
         : t(tpl?.gender === 'f' ? 'news.arrivedF' : 'news.arrived');
       const who = n.wing ? `${pilotTemplateName(world, n.pilot)} ${t('game.and')} ${pilotTemplateName(world, n.wing.pilot)}` : pilotTemplateName(world, n.pilot);
       li.textContent = `${who} ${placeAfter(arrived, destName(world, n.destination))} · +${formatNumber(n.francs)} F` +
-        (n.bonus ? ` · ${t('news.onTime')}` : '') + (n.incident ? ` · ${t('news.incident')}` : '');
+        (n.bonus ? ` · ${t('news.onTime')}` : '') + (n.incident ? ` · ${t('news.incident')}` : '') + (n.storm ? ` · ${t('news.storm')}` : '');
       li.classList.add('bonne');
     } else { li.textContent = `${t('news.stamp')} ${stampName(world, n.stamp)}`; li.classList.add('cachet-nouveau'); }
     box.append(li);

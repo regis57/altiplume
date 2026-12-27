@@ -216,6 +216,39 @@ soleil plein les yeux) et trois opportunités (la Bernache livrée au mauvais bo
 le carnet des caravanes, quelqu'un avec un sac sur l'épaule) ne se tirent qu'une fois la
 route ouverte.
 
+## Le Grand Blanc (*Great White*) — 27 décembre 2026
+
+Après la dernière île, la mer devient dure, et l'on continue. C'est la septième et dernière
+région, le pays de Hedda, et celui qu'Ilias a tracé au crayon sur la carte du café. On n'y
+voit pas de village : six postes, et dans chacun un poêle, une boîte en fer-blanc pour les
+lettres qui attendent, et quelqu'un qui a entendu le moteur avant vous. **La route s'ouvre**
+contre **24 cachets**, une fois « Tout l'Archipel » dans l'album.
+
+| Escale | Anglais | Lieues | Vol | Tempête | Particularité | Courrier |
+|---|---|---|---|---|---|---|
+| **L'Eau-Libre** | Openwater | 21,5 | 81 min (Goéland) | non | Un port dans la glace, rouvert à la scie chaque matin ; **eau**, vent de mer | pièces, lettres, colis |
+| **Les Cheminées** | Stovepipe | 23,4 | 78 min (Bernache) | **oui** | Quatorze tuyaux de poêle qui fument ; le village est dessous, on y entre par le toit | pièces, colis, lettres |
+| **La Glacière** | Icebarrow | 25 | 83 min (Bernache) | **oui** | Des blocs bleus rangés par année, et une étagère pour ce qu'on y retrouve | lettres, colis, pièces |
+| **Veille-au-Loin** | Farwatch | 26,8 | 89 min (Bernache) | **oui** | Deux personnes lisent le thermomètre toutes les heures, et ne se croisent qu'à la porte | fragile, journaux, lettres, colis |
+| **La Poste-Restante** | Tillcalled | 28,4 | 95 min (Bernache) | **oui** | Un mur de petites boîtes ; les lettres n'y sont pas perdues, elles sont en avance | lettres, lettres d'amour, colis |
+| **La Veilleuse** | Rushlight | 30 | 100 min (Bernache) | non | Une lampe tournée vers le nord ; **nuit** | colis, lettres, lettres d'amour |
+
+Une première livraison vaut trois cachets à chaque escale. Le **Goéland**, qui a fait
+l'Archipel, atteint le port ; les cinq autres postes sont de grandes pistes de glace, à portée
+de la **Bernache** seule. Elle se vend ici au même prix qu'au désert (8 300 F) : on peut venir
+au Grand Blanc par les îles, sans avoir ouvert la Forêt ni les Plateaux.
+
+**La tempête.** Dans quatre postes, elle se lève **une fois sur deux** (moitié moins avec
+« Météo dans la peau » ou un tableau de bord sur l'avion de tête, un quart de moins avec la
+vigie ; les saisons n'y changent rien). Le poste garde l'équipage au chaud : **une demi-heure
+de plus à l'aller, autant au retour**. L'attente ne fatigue pas, et chaque pilote en revient
+avec **un point de moral**. Les nouvelles le disent, la première colle « Au coin du poêle ». La
+durée annoncée avant le départ ne la compte pas : personne ne sait encore. Un convoi attend ensemble.
+
+Douze contrats, un fret lourd (un piano pour deux), deux imprévus (onze chiens dans le pré, un
+bloc de glace qui goutte) et trois opportunités (la Bernache arrivée seule, une carte presque
+blanche, quelqu'un qui tape ses bottes) ne se tirent qu'une fois la route ouverte.
+
 ## Le fret lourd — v0.3
 
 Certains courriers pèsent plus qu'aucun avion capable de se poser là-bas n'en
@@ -238,6 +271,7 @@ Le premier convoi colle « Le premier convoi ».
 | Le poêle de la bergerie | La Haute-Bergerie | 2 | le Milan seul (1) | 700 F + 95 |
 | Le cœur du four | La Soufflerie | 5 | Héron (4), Bernache (3), le bidon compris | 1 100 F + 140 |
 | La cloche de Sainte-Lueur | Sainte-Lueur | 6 | Sterne (3), Goéland (4) | 1 750 F + 200 |
+| Un piano pour deux | Veille-au-Loin | 5 | la Bernache seule (4) | 2 100 F + 240 |
 
 **La cloche** est une chaîne : la cire pour le moule (un contrat ordinaire de
 Sonnefeuille), puis le bronze — qui ne se tire qu'une fois Sonnefeuille livrée, et
@@ -290,7 +324,7 @@ bouton, seule la saison du jour choisit le thème.
 | **Goéland G-4** | Gull G-4 | hydravion long-courrier | 22 | 4 | 16 l/h | 91 % | **eau** | 7 800 F (6 600 F en occasion, à Port-Sel) |
 | **Pic P-1** | Woodpecker W-1 | monoplan à aile haute | 12 | 2 | 13 l/h | 93 % | **clairière** | 3 675 F (3 150 F en occasion, à Villechaudron) |
 | **Milan V-0** | Kite V-0 | planeur postal | 15 | 1 | 11 l/h | 88 % | **corniche** | 2 900 F (2 450 F en occasion, au Champ-des-Vents) |
-| **Bernache B-6** | Brent B-6 | long-courrier | 32 | 4 | 18 l/h | 88 % | longue | 9 800 F (8 300 F en occasion, à la Dernière-Fontaine) |
+| **Bernache B-6** | Brent B-6 | long-courrier | 32 | 4 | 18 l/h | 88 % | longue | 9 800 F (8 300 F en occasion, à la Dernière-Fontaine ou au bord du Grand Blanc) |
 
 Huit oiseaux, huit caractères : la Grive pardonne tout, le Martinet file et
 casse, le Héron porte et exige une grande piste, la Sterne se pose sur l'eau — et
@@ -306,17 +340,17 @@ cartes s'arrêtent, ne passe pas pour solide, et revient de plus loin que les au
 
 ## Les pilotes
 
-Seize pilotes, huit femmes et huit hommes, seize lieux d'origine.
+Vingt pilotes, dix femmes et dix hommes, vingt lieux d'origine. Deux pilotes n'ont jamais les
+deux mêmes traits.
 
 > **Parité.** La règle du projet, depuis le premier jour. Le renommage du 12 octobre
 > (Marthe Vaudrin → Prosper Chickenman, homme) l'avait rompue ; Garance Thuillier et
 > Hedda Vilmorin la rétablissent le jour même. La Forêt de Cuivre en amène deux de plus,
-> un homme et une femme ; les Hauts-Plateaux, une femme et un homme ; le Désert, deux de
-> chaque. Un test la vérifie à
-> chaque PR.
+> un homme et une femme ; les Hauts-Plateaux, une femme et un homme ; le Désert et le
+> Grand Blanc, deux de chaque. Un test la vérifie à chaque PR.
 
 L'ordre du tableau est aussi l'ordre de recrutement : la carte « pilote de passage »
-propose toujours le premier qui n'est pas encore embauché ; les cinq cartes de ce
+propose toujours le premier qui n'est pas encore embauché ; les six cartes de ce
 genre ne disent donc ni d'où il vient ni où il se présente, pour que le texte ne
 démente jamais le pilote qui arrive. Chacun a deux
 traits (qui changent des chiffres de la simulation, pas seulement une phrase) et une
@@ -324,8 +358,9 @@ histoire en trois scènes qui s'ouvrent à 3, 7 et 12 vols faits ensemble.
 
 **Le hangar attend son pilote** (règle du 31/10). Un pilote ne mène qu'un avion à la
 fois. Tant que la compagnie a plus d'avions que de pilotes, la première carte du tirage
-est l'une de ces cinq cartes — celle de la vallée, ou, routes ouvertes, celle de la
-Forêt, de l'Archipel, des Plateaux ou du Désert, choisie au poids —, sauf si l'une d'elles attend déjà en main ;
+est l'une de ces six cartes — celle de la vallée, ou, routes ouvertes, celle de la
+Forêt, de l'Archipel, des Plateaux, du Désert ou du Grand Blanc, choisie au poids —, sauf si
+l'une d'elles attend déjà en main ;
 une main pleine ne reçoit aucune carte, celle-ci comprise. Le reste du temps, elles
 viennent au hasard du tirage. Avant la règle, avec deux Grives et Prosper seul, Côte et
 Forêt ouvertes et la main vide, une carte d'embauche ne sortait que 7,7 % des jours, et
@@ -351,11 +386,16 @@ engagés, elles ne sortent plus du paquet. Les effets mesurés sont dans la
 | **Idriss Ouari** | 24 | Le Grand-Miroir (Désert de Verre) | Tête brûlée · Longues routes | *L'avion d'en bas* — son reflet pour compagnie, les douze balayeurs avant l'aube, et sa mère qui voit enfin son travail d'en haut |
 | **Colombe Aubrac** | 61 | Les Tilleuls (Vallées de Brume) | Économe · Porte-bonheur | *La leçon de géographie* — le crayon rouge dans le carnet de vol, un seul mensonge en trente-quatre ans d'école, et la même question vingt-deux ans après |
 | **Corentin Le Bihan** | 47 | Phare de Brisant (Côte Saline) | Nocturne · Météo dans la peau | *Le phare sans la mer* — trois éclats, douze secondes de noir ; un avion qui balance les ailes ; une nuit de garde au Phare-des-Sables |
+| **Liv Sauvageot** | 23 | Les Cheminées (Grand Blanc) | Tête brûlée · Mains d'or | *La porte* — elle entre par le toit, une cheminée de onze longueurs, et la couleur d'une porte que personne n'avait vue depuis cinquante ans |
+| **Evert Nordby** | 55 | Veille-au-Loin (Grand Blanc) | Météo dans la peau · Porte-bonheur | *Probablement* — le thermomètre toutes les heures, la noce du mercredi, et la dame qui rentre son linge |
+| **Maud Kerjean** | 34 | L'Île-du-Bout (Archipel des Lanternes) | Nocturne · Longues routes | *Plus loin que la lanterne* — seize ans à allumer, une lettre retournée tous les dimanches, et un mot « pour la personne qui allume » |
+| **Octave Pruvost** | 45 | Combe-aux-Rosées (Vallées de Brume) | Nocturne · Cœur de village | *Les bouteilles vides* — le laitier qu'on n'entend pas, une bouteille au lieu de deux, et toute une rue qui attendait son pas pour se rendormir |
 
 Prosper est là dès le premier jour. Les autres passent au café et se recrutent
 avec une carte « pilote de passage », ou ses cousines de la Forêt (une lettre de
 candidature), de l'Archipel (un pilote qui attend près du hangar), des Plateaux
-(quelqu'un sur la route) et du Désert (un sac sur l'épaule). Ils passent dans
+(quelqu'un sur la route), du Désert (un sac sur l'épaule) et du Grand Blanc (des bottes qu'on
+tape sur le seuil). Ils passent dans
 l'ordre du tableau : un à la fois devant la cafetière, deux au comptoir, trois dans la
 salle du soir, et le joueur choisit parmi ceux-là (26 décembre 2026). **Bastien**,
 l'ancien propriétaire, est mort avant le début du jeu ; il n'apparaît que dans ce
@@ -415,6 +455,17 @@ reste vrai quand on en ajoute.
 - **La carte de l'école.** Colombe a enseigné trente-quatre ans des pays qu'elle n'avait pas
   vus. Sur sa vieille carte, le désert n'était que des « sables » ; Idriss y marque les douze
   balayeurs, et elle écrit le nom.
+- **La lettre de trois ans.** Celle que le contrat *Une lettre vers le Grand Blanc* laisse sous
+  la dernière lanterne, c'est Maud qui la gardait. Personne n'est venu ; un contrat la porte
+  jusqu'à La Poste-Restante, et Maud y trouve un mot : celui qu'elle attendait était passé avant.
+- **La pierre reposée.** Teodor avait mis une lettre à côté de l'autre, pour son frère. Maud
+  l'avait calée sous une pierre. Un matin, la lettre n'y était plus, la pierre était posée à
+  côté, et les pas dans le sable avaient tous la même longueur. Le jeu ne dit pas qui.
+- **Les portes sans visage.** Octave et Hedda ont passé vingt ans, chacun de son
+  côté, à livrer des gens qu'ils ne voyaient pas. Ils ont trouvé l'un et l'autre la même chose :
+  on les attendait.
+- **La météo de la page deux.** Le temps qu'il fera dans la vallée part de Veille-au-Loin, au
+  crayon, trois jours avant, et arrive par le journal : il n'y a pas de radio dans ce monde.
 
 ### Les soirées au café
 
@@ -430,6 +481,9 @@ la sienne, toujours un homme et une femme.
 | *La carte trop petite* | Teodor et Hedda | Le désert et la glace, et combien de carburant garder ici |
 | *Le jeudi* | Gaspard et Rosalie | Le banc de Villechaudron, une boucle de besace, le poinçon de la grand-mère |
 | *Le vent de quatre heures* | Nour et Basile | Le même vent a deux noms, à une demi-heure d'écart ; et où finit un chapeau de paille |
+| *Celle d'à côté* | Maud et Teodor | Une lettre, une pierre grise, et des pas qui avaient tous la même longueur |
+| *Reçu* | Liv et Evert | Ses prévisions arrivaient trois semaines trop tard aux Cheminées ; on pariait dessus, en confiture |
+| *La tasse* | Hedda et Octave | Vingt ans de portes, et l'anse d'une tasse tournée du bon côté |
 | *La grande tablée* | Prosper et tous les autres | Salle du soir, six pilotes. Du temps de Bastien, on était deux |
 
 ## Les traits
@@ -439,7 +493,7 @@ la sienne, toujours un homme et une femme.
 | Nocturne | Night Owl | Risque de nuit ÷ 4 — plus à l'aise la nuit que le jour |
 | Économe | Thrifty | Carburant −15 % |
 | Tête brûlée | Daredevil | Vitesse +12 %, fiabilité −8 %, usure +20 % |
-| Météo dans la peau | Weather Sense | Retard de brume et de vent de mer ÷ 2 |
+| Météo dans la peau | Weather Sense | Retards de brume, de vent de mer et de tempête ÷ 2 |
 | Mains d'or | Golden Hands | Usure −25 %, fiabilité +4 % |
 | Longues routes | Long Haul | Portée +20 %, fatigue −15 % |
 | Cœur de village | Home Heart | Fatigue +25 % sur les vols hors des Vallées de Brume (rien dans la vallée), chance +5 % |
@@ -455,13 +509,13 @@ Quatre par jour, dans une main de sept, y compris les jours où le joueur ne vie
 (règle du 26 décembre 2026 ; trois et cinq jusque-là). Tirage déterministe (graine par joueur et par
 jour) : rejouable, auditable, impossible à manipuler depuis le navigateur.
 
-Le monde compte **141 cartes qui se tirent** (compté sur le monde chargé, le 26 décembre
-2026) : **98 contrats** — 28 pour la vallée (dont 3 de fret lourd et 6 de saison), 18
+Le monde compte **159 cartes qui se tirent** (compté sur le monde chargé, le 27 décembre
+2026) : **111 contrats** — 28 pour la vallée (dont 3 de fret lourd et 6 de saison), 18
 pour la Côte (dont 2 de fret lourd et 2 de saison), 13 pour l'Archipel, 13 pour la
-forêt, 13 pour les Plateaux et 13 pour le Désert (dont 1 de fret lourd chacun) —,
-**24 imprévus** (14 pour la vallée, dont 4 de saison ; 2 pour chacune des cinq autres
-régions) et **19 opportunités** (6 pour la vallée, 2 pour la Côte, 2 pour l'Archipel, 3 pour
-la forêt, 3 pour les Plateaux, 3 pour le Désert).
+forêt, 13 pour les Plateaux, 13 pour le Désert et 13 pour le Grand Blanc (dont 1 de fret lourd
+chacun) —, **26 imprévus** (14 pour la vallée, dont 4 de saison ; 2 pour chacune des six autres
+régions) et **22 opportunités** (6 pour la vallée, 2 pour la Côte, 2 pour l'Archipel, 3 pour
+la forêt, 3 pour les Plateaux, 3 pour le Désert, 3 pour le Grand Blanc).
 
 **Chaque contrat paie un quart de plus** (règle du 31/10) : la récompense et le bonus
 des 72 contrats qui se tiraient alors — toutes régions, fret lourd et saisons compris — sont
@@ -545,8 +599,8 @@ Six zones à restaurer :
   ponton flottant du milieu de la rivière). L'hydravion ne compte pas dans les places
   du hangar, et les places du hangar ne comptent pas pour lui.
 - **La tour** (v0.3, promise dès la conception) : un poteau → la vigie (1 200 F : on
-  monte voir le temps avant chaque départ, et la brume et le vent de mer retardent un
-  quart moins souvent) → la tour et son feu (3 000 F : un feu tournant balaie la
+  monte voir le temps avant chaque départ, et la brume, le vent de mer et la tempête
+  retardent un quart moins souvent) → la tour et son feu (3 000 F : un feu tournant balaie la
   vallée la nuit, et les vols de nuit ont près d'un tiers d'incidents en moins : 30 %). Le feu
   clignote dans la scène au crépuscule et la nuit.
 - **Le café** (26 décembre 2026) : une cafetière sur une planche, entre deux tonneaux (un
@@ -571,13 +625,13 @@ tableau de bord. Leur prix est une part du prix neuf de l'avion, arrondie à dix
 | **Un moteur réalésé** (*A rebored engine*) | vitesse × 1,1 | 15 % | 270 F | 1 170 F | remise |
 | **Un réservoir d'aile** (*A wing tank*) | portée × 1,2 ; plus de bidon à emporter dans le Désert | 25 % | 450 F | 1 950 F | remise |
 | **Une soute rallongée** (*A longer hold*) | un sac de plus | 35 % | 630 F | 2 730 F | banc d'essai |
-| **Un tableau de bord** (*An instrument panel*) | incidents × 0,75 ; brume et vent de mer retardent deux fois moins souvent | 10 % | 180 F | 780 F | banc d'essai |
+| **Un tableau de bord** (*An instrument panel*) | incidents × 0,75 ; brume, vent de mer et tempête retardent deux fois moins souvent | 10 % | 180 F | 780 F | banc d'essai |
 
 Ce que cela ouvre, compté sur le monde chargé : avec un réservoir, la Grive atteint
 Marais-Blanc et Les Scieries, la Sterne Grand-Récif et Sainte-Lueur. Avec une soute
 rallongée, la Grive et le Pic portent seuls les fret lourds de trois sacs, le Héron la
 chaudière de la Combe et le Milan le poêle de la bergerie ; la cloche de Sainte-Lueur demande toujours un convoi. La carte dit
-alors « un de vos avions suffit ». Dans un convoi, la brume et le vent de mer comptent les
+alors « un de vos avions suffit ». Dans un convoi, la brume, le vent de mer et la tempête comptent les
 instruments de l'avion de tête ; chaque avion garde les siens pour ses incidents. La
 fiche « Le cap » compte aussi le réservoir : pour Marais-Blanc, l'atelier et un réservoir
 pour la Grive (1 650 F) coûtent moins que le Pic et sa place.
@@ -618,12 +672,15 @@ au pied du pommier.
   (probabilité 1 − fiabilité, aggravée par l'usure ; **× 2 la nuit aux lanternes**, ÷ 4
   pour un pilote Nocturne ; **× 0,75 à 20 de moral, × 1,25 à 0** — un pilote heureux
   casse moins ; **× 1,5 dans les sous-bois de la forêt**, sauf pour un planeur) allonge le vol de 30 % et use l'avion ; la brume de Moulin-Gris ajoute vingt minutes une fois sur deux (une sur
-  quatre avec « Météo dans la peau »).
+  quatre avec « Météo dans la peau ») ; la tempête du Grand Blanc, une demi-heure une fois sur
+  deux, à l'aller comme au retour.
 - **À l'arrivée** : la récompense, plus le bonus si le délai souple est tenu ; jamais
-  de pénalité. Affinité +1 avec le pilote ; moral +1 si à l'heure, −1 si incident.
+  de pénalité. Affinité +1 avec le pilote ; moral +1 si à l'heure, −1 si incident, +1 si
+  une tempête a retenu l'équipage au chaud.
   La ligne régulière n'a pas de délai : elle n'est jamais « à l'heure » (ni moral, ni
   pas vers la page « À l'heure », ni « délai tenu » à l'arrivée ; règle du 18/10).
-- **Fatigue** : elle se compte en **minutes de vol**, aller et retour compris, au
+- **Fatigue** : elle se compte en **minutes de vol**, aller et retour compris (une tempête passée
+  au coin du poêle n'en est pas), au
   trait du pilote près (« Cœur de village » × 1,25 sur les vols qui se posent hors des
   Vallées de Brume, la région de l'aérodrome ; « Longues routes » × 0,85 partout). Un
   saut à Pont-de-Brume pèse dix minutes, un aller-retour de plateau une heure, une
@@ -662,7 +719,8 @@ route de la Côte, une par escale, Sur l'eau, Toute la Côte. Huit pour l'Archip
 route des îles, une par île, Tout l'Archipel. Neuf pour la forêt : La route de la
 forêt, une par escale, Dans la clairière, Toute la forêt. Neuf pour les Plateaux : La route
 du col, une par escale, Sur la corniche, Tous les plateaux. Neuf pour le Désert : La route
-du verre, une par escale, Au long cours, Tout le désert. Trois pour le fret lourd :
+du verre, une par escale, Au long cours, Tout le désert. Neuf pour le Grand Blanc : La route du
+nord, une par escale, Au coin du poêle, Tout le Grand Blanc. Trois pour le fret lourd :
 Le premier convoi, La coulée, La cloche de Sainte-Lueur. Cinq pour l'année : une par
 saison, et Une année. Deux pour le café : Une soirée au café, La grande tablée.
 Une pour l'atelier : Première pièce. Une collection, pas un classement.
@@ -673,20 +731,19 @@ dépensent qu'à ouvrir une route, et une route demande deux choses : son prix e
 cachets, et la page « toute la région » de la précédente. Une route fermée dit les
 deux, chacune avec son état, et nomme les escales qui restent à livrer. Dans l'album,
 chaque page porte sa valeur sur son bord (+1, +2, +3), et l'album affiche la somme : « 10
-pages sur 67 · 13 cachets gagnés ».
+pages sur 76 · 13 cachets gagnés ».
 
 ## Ce qui viendra (prévu, pas encore écrit)
 
-**Avions.** Les sept régions du document de conception ont maintenant de quoi être
-desservies : la Bernache, venue avec le Désert, a la portée et la cabine chauffée qu'il
-faudra au Grand Blanc. Un **autogire** reste en débat :
+**Avions.** Les sept régions du document de conception sont toutes desservies, avec huit
+avions. Un **autogire** reste en débat :
 il se pose n'importe où, ce qui rendrait les niveaux de piste inutiles — le Pic en a
 pris la part raisonnable.
 
-**Pilotes.** Seize, huit femmes et huit hommes. Les suivants viendront par paires, une femme
-et un homme, pour que la parité tienne à chaque palier ; objectif v1.0 : vingt pilotes.
+**Pilotes.** Vingt, dix femmes et dix hommes : le nombre prévu pour la v1.0. S'il en vient
+d'autres, ce sera par paires, une femme et un homme.
 
-**Au-delà.** La dernière des sept régions : le Grand Blanc, où Ilias rêve d'aller.
+**Au-delà.** Rien. Les sept régions du document de conception sont dans le jeu.
 
 ## Ce qu'on commence avec
 

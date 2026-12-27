@@ -43,6 +43,14 @@
         "requires": "s-ocre",
         "cost": 20
       }
+    },
+    {
+      "id": "blanc",
+      "page": "s-blanc",
+      "route": {
+        "requires": "s-archipel",
+        "cost": 24
+      }
     }
   ],
   "destinations": [
@@ -295,6 +303,48 @@
       "id": "phare-des-sables",
       "region": "verre",
       "distance": 22.6,
+      "runway": "long",
+      "hazard": "night"
+    },
+    {
+      "id": "l-eau-libre",
+      "region": "blanc",
+      "distance": 21.5,
+      "runway": "water",
+      "hazard": "seawind"
+    },
+    {
+      "id": "les-cheminees",
+      "region": "blanc",
+      "distance": 23.4,
+      "runway": "long",
+      "hazard": "blizzard"
+    },
+    {
+      "id": "la-glaciere",
+      "region": "blanc",
+      "distance": 25,
+      "runway": "long",
+      "hazard": "blizzard"
+    },
+    {
+      "id": "veille-au-loin",
+      "region": "blanc",
+      "distance": 26.8,
+      "runway": "long",
+      "hazard": "blizzard"
+    },
+    {
+      "id": "la-poste-restante",
+      "region": "blanc",
+      "distance": 28.4,
+      "runway": "long",
+      "hazard": "blizzard"
+    },
+    {
+      "id": "la-veilleuse",
+      "region": "blanc",
+      "distance": 30,
       "runway": "long",
       "hazard": "night"
     }
@@ -555,6 +605,38 @@
         "weathersense"
       ],
       "wage": 11
+    },
+    {
+      "id": "liv",
+      "traits": [
+        "daredevil",
+        "goldenhands"
+      ],
+      "wage": 10
+    },
+    {
+      "id": "evert",
+      "traits": [
+        "weathersense",
+        "luckycharm"
+      ],
+      "wage": 10
+    },
+    {
+      "id": "maud",
+      "traits": [
+        "nightowl",
+        "longhaul"
+      ],
+      "wage": 11
+    },
+    {
+      "id": "octave",
+      "traits": [
+        "nightowl",
+        "homeheart"
+      ],
+      "wage": 8
     }
   ],
   "traits": [
@@ -795,6 +877,16 @@
         "price": 8300
       },
       "region": "verre"
+    },
+    {
+      "id": "o-bernache-nord",
+      "kind": "opportunity",
+      "offer": {
+        "type": "plane",
+        "model": "bernache",
+        "price": 8300
+      },
+      "region": "blanc"
     }
   ],
   "stamps": [
@@ -998,6 +1090,33 @@
     },
     {
       "id": "s-verre"
+    },
+    {
+      "id": "s-route-blanc"
+    },
+    {
+      "id": "s-l-eau-libre"
+    },
+    {
+      "id": "s-les-cheminees"
+    },
+    {
+      "id": "s-la-glaciere"
+    },
+    {
+      "id": "s-veille-au-loin"
+    },
+    {
+      "id": "s-la-poste-restante"
+    },
+    {
+      "id": "s-la-veilleuse"
+    },
+    {
+      "id": "s-tempete"
+    },
+    {
+      "id": "s-blanc"
     }
   ],
   "seasons": [
