@@ -110,7 +110,11 @@ et aucun autre document du dépôt ne le fait.
   de **rouvrir la tâche et relire la ligne `GARDER=`**, puis de l'exécuter une fois.
   Le 14 octobre, un recollage non enregistré a été pris pour fait pendant un jour.
 - `scripts/nas-restaurer.sh` est collé dans la tâche « Altiplume - restaurer », jamais
-  planifiée : le faire recoller aussi après chaque modification du fichier.
+  planifiée : le faire recoller aussi après chaque modification du fichier. Le code qui
+  échange les bases est dans l'image (`packages/server/src/db/remplacer.ts`) : s'il change,
+  redéployer suffit.
+- DSM refuse un script de plus de **8 192 caractères** (constaté le 27 décembre 2026) :
+  `scripts/nas-longueur.test.mjs` y veille.
 - Conservation : **3** copies sur le NAS (`GARDER=3`), **4** versions sur le disque
   USB (Hyper Backup, rotation « depuis les plus anciennes » réglée sur 3, qui en garde
   4 en pratique : constaté les 20 et 31 octobre, gardé ainsi le 31) ; la page de

@@ -15,6 +15,7 @@ set -eu
 
 DOCKER=/usr/local/bin/docker
 DEST=/volume1/docker/altiplume/sauvegardes
+REMPLACEMENT=packages/server/src/db/remplacer.ts
 
 erreur() { echo "ERREUR : $1"; exit 1; }
 
@@ -64,82 +65,11 @@ essayer() { # <copie>
     " && exec timeout 600 $1' -- "$DEMARRER" >/dev/null
 }
 
-# Prépare la copie à côté de la base du jeu, puis échange les deux d'un coup. Un échec avant
-# l'échange laisse la base comme elle était.
+# Échange la copie et la base du jeu, d'un coup. Le code est dans l'image du jeu : DSM refuse
+# un script de plus de 8192 caractères.
 remplacer() { # <copie> <nom sous lequel garder la base actuelle>
-  $DOCKER run -i --rm -u 0 --network none -v "$VOLUME:/data" -v "$DEST:/s" "$IMAGE" \
-    node --no-warnings=ExperimentalWarning - "$1" "$2" <<'JS'
-const fs = require('node:fs');
-const { DatabaseSync, backup } = require('node:sqlite');
-const [copie, garde] = process.argv.slice(2).map((nom) => '/s/' + nom);
-const BASE = '/data/altiplume.db', NEUVE = '/data/.restauration.db';
-const { uid, gid } = fs.statSync('/data');
-const effacer = (fichier) => { for (const s of ['', '-wal', '-shm']) fs.rmSync(fichier + s, { force: true }); };
-
-(async () => {
-  // La base actuelle rejoint les autres copies : la sauvegarde de la nuit l'effacera à son
-  // tour. Saine, elle est gardée ou rien n'est remplacé ; abîmée, on garde ce qui se lit.
-  let actuelle, saine = false;
-  try {
-    actuelle = new DatabaseSync(BASE);
-    const etat = actuelle.prepare('PRAGMA integrity_check').get().integrity_check;
-    if (etat !== 'ok') throw new Error(etat);
-    actuelle.prepare('SELECT count(*) FROM audit').get();
-    saine = true;
-  } catch (e) {
-    console.log('   la base actuelle est abîmée : ' + e.message);
-  }
-  if (saine) await backup(actuelle, garde);
-  if (actuelle) actuelle.close(); // ses dernières écritures, encore à part, rejoignent le fichier
-  if (!saine) try { fs.copyFileSync(BASE, garde); } catch { effacer(garde); }
-  const gardee = fs.existsSync(garde);
-  if (gardee) {
-    fs.chownSync(garde, uid, gid);
-    fs.chmodSync(garde, 0o600);
-  }
-
-  effacer(NEUVE);
-  fs.copyFileSync(copie, NEUVE);
-  const db = new DatabaseSync(NEUVE);
-  db.exec('PRAGMA foreign_keys = ON; PRAGMA secure_delete = ON');
-  const joueurs = () => db.prepare('SELECT count(*) AS n FROM players').get().n;
-  const avant = joueurs();
-  const dernier = db.prepare('SELECT max(id) AS id, at FROM audit').get();
-
-  // Ce qu'un joueur a retiré depuis la copie ne revient pas. Un compte effacé : le journal de
-  // la base actuelle le dit, par son numéro, et on y recopie cette trace. Un appareil
-  // déconnecté, une passkey retirée : ils y manquent, ce qui ne prouve quelque chose que si
-  // cette base est la suite de la copie, donc si son journal en contient le dernier événement.
-  let suite = false;
-  const effaces = "SELECT player_id FROM actuelle.audit WHERE event = 'player.deleted'";
-  try {
-    db.exec(`ATTACH '${BASE}' AS actuelle;
-      DELETE FROM magic_links WHERE email IN (SELECT email FROM players WHERE id IN (${effaces}));
-      DELETE FROM players WHERE id IN (${effaces});
-      INSERT INTO audit (at, event, player_id, meta) SELECT at, event, player_id, meta FROM actuelle.audit
-        WHERE event = 'player.deleted' AND player_id NOT IN (SELECT player_id FROM audit WHERE event = 'player.deleted');`);
-    suite = saine && !!db.prepare('SELECT 1 FROM actuelle.audit WHERE id = ? AND at = ?').get(dernier.id, dernier.at);
-    if (suite) for (const table of ['sessions', 'passkeys']) db.exec(`DELETE FROM ${table} WHERE id NOT IN (SELECT id FROM actuelle.${table})`);
-  } catch (e) {
-    if (saine) throw e;
-  }
-  const retires = avant - joueurs();
-  db.exec('VACUUM');
-  db.close();
-  fs.chownSync(NEUVE, uid, gid);
-
-  for (const s of ['-wal', '-shm']) fs.rmSync(BASE + s, { force: true });
-  fs.renameSync(NEUVE, BASE);
-  console.log(gardee ? '   la base d\'avant est gardée avec les copies : ' + garde.slice(3) : '   la base d\'avant ne se lit plus : elle n\'a pas pu être gardée.');
-  if (retires) console.log('   comptes effacés depuis la copie, effacés de nouveau : ' + retires);
-  if (!suite) console.log('   ATTENTION : la base d\'avant n\'est pas la suite de cette copie. Un compte effacé, un appareil\n   déconnecté ou une passkey retirée depuis la copie a pu revenir.');
-})().catch((e) => {
-  effacer(NEUVE);
-  effacer(garde);
-  console.log('   ' + e.message);
-  process.exit(1);
-});
-JS
+  $DOCKER run --rm -u 0 --network none -v "$VOLUME:/data" -v "$DEST:/s" "$IMAGE" \
+    node --no-warnings=ExperimentalWarning "$REMPLACEMENT" "$1" "$2"
 }
 
 # Remet la base d'avant, gardée avec les copies.
@@ -179,6 +109,8 @@ restaurer() {
   trap finir EXIT
   trap 'exit 1' HUP INT TERM
   repond altiplume-essai || erreur "le jeu ne démarre pas sur cette copie. Rien n'a été changé : essayer une autre copie."
+  $DOCKER exec altiplume-essai test -f "$REMPLACEMENT" ||
+    erreur "cette version du jeu est trop ancienne pour cette tâche. Lancer d'abord « Altiplume - redéployer »."
   echo "   la copie → $(contenu altiplume-essai)"
   echo "   le jeu   → $(contenu altiplume-api 2>/dev/null || echo 'arrêté, ou sa base ne se lit pas')"
 
