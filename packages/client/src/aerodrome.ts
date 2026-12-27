@@ -7,7 +7,7 @@
  */
 import { formatDate, formatNumber, getLocale, placeAfter, plural, t, translatePage } from './i18n.ts';
 import { convoyState } from './convoi.ts';
-import { nextCap, roomFirst } from './cap.ts';
+import { nextCap, roomFirst, type Blocker } from './cap.ts';
 import { ablePlanes, bagsTo, bestFreeReach, carriesAlone, carriesCan, crewEstimate, crewProblem, isResting, pickPlane, pilotFree, pilotReach, planeOf } from './envoi.ts';
 import { foundingRefusal } from './fondation.ts';
 import { awaitedPilot, canAfford, planeOffer, secondPlaneHint, type AwaitedPilot } from './offre.ts';
@@ -323,38 +323,43 @@ function render(api: Api, setMessage: SetMessage, world: WorldView, c: CompanyVi
     cap.replaceChildren();
     const quote = (s: string) => `${t('game.quoteOpen')}${s}${t('game.quoteClose')}`;
     const next = nextCap(world, c);
+    const stopName = (id: string) => world.destinations.find((d) => d.id === id)?.name ?? id;
+    const planeName = (id: string) => world.planes.find((p) => p.id === id)?.name ?? id;
+    const toDeliver = (stops: readonly string[], page: string) => t('goal.deliver').replace('{list}', stops.map(stopName).join(', ')).replace('{page}', page);
+    // Les escales que la flotte ne peut pas livrer : pourquoi, ce qu'il y faut au moins
+    // cher, chaque prix (la carte d'occasion, chaque chantier) et le total à réunir.
+    const sayBlockers = (blockers: readonly Blocker[]) => {
+      for (const b of blockers) {
+        const why = { range: 'goal.tooFar', water: 'goal.onWater', clearing: 'goal.inClearing', ledge: 'goal.onLedge', strip: 'goal.shortStrip' }[b.need];
+        const plane = { range: 'goal.planeRange', water: 'goal.planeWater', clearing: 'goal.planeClearing', ledge: 'goal.planeLedge', strip: 'goal.planeStrip' }[b.need];
+        const cede = world.planes.find((p) => p.id === b.plane)?.runway === 'water' ? 'goal.workCedePontoon' : 'goal.workCede';
+        // Les chantiers d'abord : la carte d'un avion ne vient qu'une fois sa place libre.
+        const needs = [
+          ...b.works.map((w) => t({ hangar: 'goal.workHangar', pontoon: 'goal.workPontoon', runway: 'goal.workRunway', workshop: 'goal.workWorkshop', cede }[w.work]).replace('{cost}', formatNumber(w.cost))),
+          ...(b.plane ? [t(plane).replace('{plane}', planeName(b.plane)).replace('{price}', formatNumber(b.price))] : []),
+          ...(b.tank ? [t('goal.tank').replace('{plane}', planeName(b.tank.plane)).replace('{price}', formatNumber(b.tank.price))] : []),
+        ];
+        let text = t(why).replace('{list}', joinList(b.stops.map(stopName)));
+        // Un seul prix se suffit ; deux ou plus, le total les additionne. Céder un avion n'en a pas.
+        const prices = needs.length - b.works.filter((w) => w.work === 'cede').length;
+        if (needs.length > 0) text += ' ' + t(prices > 1 ? 'goal.takesTotal' : 'goal.takes').replace('{needs}', joinList(needs)).replace('{total}', formatNumber(b.total));
+        cap.append(el('p', 'aide', text));
+      }
+      if (roomFirst(blockers)) cap.append(el('p', 'aide', t('goal.roomFirst')));
+    };
     if (next.kind === 'route') {
       const region = world.regions.find((r) => r.id === next.region)!;
-      const stopName = (id: string) => world.destinations.find((d) => d.id === id)?.name ?? id;
-      const planeName = (id: string) => world.planes.find((p) => p.id === id)?.name ?? id;
       const pageName = quote(stampName(world, next.requires));
       cap.append(el('p', 'cap-titre', t('goal.nextRoute').replace('{region}', region.name)));
       const steps = el('ul', 'conditions');
       steps.append(conditionItem(next.hasPage, next.hasPage || next.toDeliver.length === 0
         ? t('goal.pageDone').replace('{page}', pageName)
-        : t('goal.deliver').replace('{list}', next.toDeliver.map(stopName).join(', ')).replace('{page}', pageName)));
+        : toDeliver(next.toDeliver, pageName)));
       steps.append(conditionItem(next.enough, next.enough
         ? t('goal.stampsDone').replace('{cost}', formatNumber(next.cost))
         : t(plural(next.cost - c.stamps, 'goal.earnStampsOne', 'goal.earnStamps')).replace('{n}', formatNumber(next.cost - c.stamps)).replace('{have}', formatNumber(c.stamps)).replace('{cost}', formatNumber(next.cost))));
       cap.append(steps);
-      // Les escales que la flotte ne peut pas livrer : pourquoi, ce qu'il y faut au moins
-      // cher, chaque prix (la carte d'occasion, chaque chantier) et le total à réunir.
-      for (const b of next.blockers) {
-        const why = { range: 'goal.tooFar', water: 'goal.onWater', clearing: 'goal.inClearing', ledge: 'goal.onLedge', strip: 'goal.shortStrip' }[b.need];
-        const plane = { range: 'goal.planeRange', water: 'goal.planeWater', clearing: 'goal.planeClearing', ledge: 'goal.planeLedge', strip: 'goal.planeStrip' }[b.need];
-        // Les chantiers d'abord : la carte d'un avion ne vient qu'une fois sa place libre.
-        const needs = [
-          ...b.works.map((w) => t({ hangar: 'goal.workHangar', pontoon: 'goal.workPontoon', runway: 'goal.workRunway', workshop: 'goal.workWorkshop', cede: 'goal.workCede' }[w.work]).replace('{cost}', formatNumber(w.cost))),
-          ...(b.plane ? [t(plane).replace('{plane}', planeName(b.plane)).replace('{price}', formatNumber(b.price))] : []),
-          ...(b.tank ? [t('goal.tank').replace('{plane}', planeName(b.tank.plane)).replace('{price}', formatNumber(b.tank.price))] : []),
-        ];
-        let text = t(why).replace('{list}', joinList(b.stops.map(stopName)));
-        // Un seul prix se suffit ; deux ou plus, le total les additionne.
-        if (needs.length === 1) text += ' ' + t('goal.takes').replace('{needs}', needs[0]!);
-        else if (needs.length > 1) text += ' ' + t('goal.takesTotal').replace('{needs}', joinList(needs)).replace('{total}', formatNumber(b.total));
-        cap.append(el('p', 'aide', text));
-      }
-      if (roomFirst(next.blockers)) cap.append(el('p', 'aide', t('goal.roomFirst')));
+      sayBlockers(next.blockers);
       if (next.hasPage && next.enough) cap.append(el('p', 'aide', t('goal.ready').replace('{button}', quote(t('game.openRoute')))));
       // Le palier du premier mois : tant qu'on n'a qu'un avion, le cap le dit — avec le
       // pilote qu'il faudra pour le mener (le choix se fait dans `offre.ts`).
@@ -369,8 +374,15 @@ function render(api: Api, setMessage: SetMessage, world: WorldView, c: CompanyVi
         ].join(' ')));
       }
     } else {
-      // Toutes les routes sont ouvertes : l'album devient le cap.
+      // Toutes les routes sont ouvertes : l'album devient le cap, et d'abord les escales
+      // des dernières régions, qui n'ont encore rien reçu.
       cap.append(el('p', 'cap-titre', next.kind === 'album' ? t(plural(next.missing, 'goal.albumOne', 'goal.album')).replace('{n}', formatNumber(next.missing)) : t('goal.done')));
+      if (next.kind === 'album' && next.regions.length > 0) {
+        const steps = el('ul', 'conditions');
+        steps.append(...next.regions.map((r) => conditionItem(false, toDeliver(r.toDeliver, quote(stampName(world, r.page))))));
+        cap.append(steps);
+        sayBlockers(next.blockers);
+      }
     }
     // Le hangar attend son pilote : un avion de plus que de pilotes, le cap dit d'où il viendra.
     const awaited = awaitedPilot(world, c);

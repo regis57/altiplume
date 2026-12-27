@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Parcours de bout en bout du Grand Blanc : ouvrir la route depuis l'Archipel, livrer le port
- * au Goéland, acheter la Bernache vendue au nord, essuyer une tempête et la lire dans les
+ * au Goéland, lire dans le cap les postes qui restent une fois toutes les routes ouvertes, et
+ * la place à faire pour la Bernache, l'acheter au nord, essuyer une tempête et la lire dans les
  * nouvelles, puis trouver la soirée de Maud et de Teodor au café, en français et en anglais.
  * Dans un vrai Chromium, contre un vrai serveur ; l'Archipel livré est posé en base.
  *
@@ -106,10 +107,33 @@ try {
   // Le premier poste est un port : le Goéland de l'Archipel y va.
   main('c-treize-oranges'); main('c-un-metre-de-plus'); main('o-bernache-nord');
   await recharger();
-  await photo('#main', 'blanc-2-main');
+  await photo('#main', 'blanc-3-main');
   await expedier('Treize oranges', 'Goéland G-4 · 4 sacs');
   const port = await rentrer(0);
   assert(port.includes("est rentré de l'Eau-Libre") && !port.includes('tempête'), `le port, sans tempête (${port})`);
+
+  // Toutes les routes ouvertes, tout livré ailleurs, et le hangar plein. Le Grand Blanc n'ouvre
+  // aucune route : le cap s'arrêtait à « Reste l'album ». Il nomme les postes, l'avion, la place à faire.
+  const monde = await page.evaluate(() => fetch('/v1/world').then((r) => r.json()));
+  for (const r of monde.regions.filter((x) => x.route)) db.prepare('INSERT OR IGNORE INTO company_regions (company_id, region, opened_at) SELECT id, ?, founded_at FROM companies').run(r.id);
+  pages(...monde.destinations.filter((d) => d.region !== 'blanc').map((d) => `s-${d.id}`), ...monde.regions.filter((r) => r.id !== 'blanc').map((r) => r.page));
+  for (let n = 2; n <= 6; n += 1) db.prepare("INSERT INTO company_planes (id, company_id, model, wear, wear_at, acquired_at) SELECT ?, id, 'grive', 0, 0, founded_at FROM companies").run(`grive-${n}`);
+  db.exec("UPDATE company_zones SET level = 4 WHERE zone = 'hangar'");
+  await recharger();
+  const cap = await texte('#cap');
+  assert(/Toutes les routes sont ouvertes\. Reste l'album : \d+ pages à coller\./.test(cap) && cap.includes('Livrer une première fois : Les Cheminées, La Glacière, Veille-au-Loin, La Poste-Restante, La Veilleuse — la page « Tout le Grand Blanc »'),
+    `le cap nomme les postes qui restent (${cap})`);
+  assert(cap.includes("La Poste-Restante et La Veilleuse : hors de portée de la flotte. Il y faut une place au hangar (en cédant un avion) et un avion qui porte plus loin (Bernache B-6, 8 300 F d'occasion).") && cap.includes("La place d'abord"),
+    `le cap dit l'avion, et la place à faire (${cap})`);
+  await photo('#cap', 'blanc-2-cap');
+  // Un avion cédé : la place est là, et le cap ne la réclame plus.
+  await page.locator('#avions button[aria-label^="Céder Grive"]').last().click();
+  await page.locator('#avions button', { hasText: 'Oui, le laisser partir' }).click();
+  await message("L'avion est parti");
+  const capCede = await texte('#cap');
+  assert(capCede.includes('Il y faut un avion qui porte plus loin (Bernache B-6') && !capCede.includes('en cédant') && !capCede.includes("La place d'abord"), `la place est faite (${capCede})`);
+  db.exec("DELETE FROM company_planes WHERE id LIKE 'grive-%'; UPDATE company_zones SET level = 2 WHERE zone = 'hangar'");
+  await recharger();
 
   // Les autres sont des pistes de glace : la Bernache, achetée au nord, et une tempête en route.
   await page.locator('#main .carte', { hasText: 'Bernache B-6' }).locator('button', { hasText: 'Acheter · 8\u202f300 F' }).click();
@@ -119,20 +143,23 @@ try {
   const tempete = await rentrer(1);
   assert(tempete.includes('une tempête, passée au coin du poêle') && tempete.includes('des Cheminées'), `la tempête est dite au retour (${tempete})`);
   assert((await texte('#album')).includes('Au coin du poêle'), "la page de la tempête est dans l'album");
-  await photo('#nouvelles', 'blanc-3-nouvelles');
+  await photo('#nouvelles', 'blanc-4-nouvelles');
 
   // Maud et Teodor au café : la lettre posée à côté de l'autre.
   for (const p of ['maud', 'teodor']) db.prepare('INSERT INTO company_pilots (id, company_id, pilot, affinity, morale, fatigue, fatigue_at, scenes_seen, hired_at) SELECT ?, id, ?, 7, 10, 0, 0, 0, founded_at FROM companies').run(p, p);
   await recharger();
   assert((await texte('#soirees')).includes("Celle d'à côté"), 'la soirée de Maud et de Teodor est au café');
-  await photo('#soirees', 'blanc-4-soirees');
+  await photo('#soirees', 'blanc-5-soirees');
 
   // En anglais.
   await Promise.all([page.waitForEvent('load'), page.click('[data-action=toggle-lang]')]);
   await page.waitForSelector('#aerodrome:not(.cache)');
   assert((await texte('#routes')).includes('Great White') && (await texte('#avions')).includes('Brent B-6'), 'la région et le long-courrier en anglais');
+  const capEn = await texte('#cap');
+  assert(/Every route is open\. The album remains: \d+ pages to fill\./.test(capEn) && capEn.includes('Deliver a first bag to Icebarrow, Farwatch, Tillcalled, Rushlight — that fills the “The whole White” page of the album.') && !capEn.includes('beyond'),
+    `le cap en anglais : les postes qui restent, et plus rien à acheter (${capEn})`);
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'rien ne déborde sur le côté');
-  await photo('#album', 'blanc-5-album-en');
+  await photo('#album', 'blanc-6-album-en');
   db.close();
   process.stdout.write('e2e grand blanc : tout est passé.\n');
 } finally {

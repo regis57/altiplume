@@ -65,7 +65,7 @@ describe('le cap vise la route la plus proche', () => {
 
   it("l'album prend le relais quand toutes les routes sont ouvertes", () => {
     const all = world.regions.map((r) => r.id);
-    expect(nextCap(world, { ...debut, regions: all })).toEqual({ kind: 'album', missing: world.stamps.length });
+    expect(nextCap(world, { ...debut, regions: all })).toMatchObject({ kind: 'album', missing: world.stamps.length });
     expect(nextCap(world, { ...debut, regions: all, album: world.stamps })).toEqual({ kind: 'done' });
   });
 });
@@ -281,5 +281,47 @@ describe("le cap et les Hauts-Plateaux d'Ocre", () => {
     // Le Pic porte à 12 lieues : il fait le Pied-du-Col et Roussière ; il lui faut un réservoir pour les moulins.
     expect(cap.blockers.flatMap((b) => b.stops).sort()).toEqual(['auberge-du-col', 'champ-des-vents', 'haute-bergerie', 'table-aux-etoiles']);
     expect(cap.blockers.find((b) => b.stops.includes('champ-des-vents'))).toMatchObject({ need: 'range', tank: { plane: 'pic' } });
+  });
+});
+
+describe("le cap tient jusqu'à la dernière escale", () => {
+  const POSTES = ['les-cheminees', 'la-glaciere', 'veille-au-loin', 'la-poste-restante', 'la-veilleuse'];
+  const sauf = (...ids: string[]) => monde.stamps.filter((s) => !ids.includes(s.id));
+  /**
+   * La fin d'une partie jouée en entier le 27 décembre : les sept régions ouvertes, les six
+   * places du hangar prises, 102 043 F en caisse, et cinq postes du Grand Blanc hors de
+   * portée. Le cap n'en disait rien : « Reste l'album : 8 pages à coller. » Six parties sur
+   * douze s'arrêtaient là, faute de savoir qu'il fallait une Bernache.
+   */
+  const bloquee: CapCompany = {
+    stamps: 46,
+    regions: monde.regions.map((r) => r.id),
+    album: sauf(...POSTES.map((d) => `s-${d}`), 's-nuit', 's-tempete', 's-blanc'),
+    planes: ['grive', 'grive', 'heron', 'martinet', 'milan', 'pic', 'sterne', 'goeland'].map((model) => ({ model })),
+    pilots: monde.pilots.map((p) => ({ pilot: p.id })),
+    zones: { atelier: 3, cafe: 3, hangar: 4, ponton: 3, runway: 3, tour: 3 },
+  };
+  const bernache = { need: 'range', plane: 'bernache', price: 8300, tank: null, total: 8300, stops: POSTES };
+
+  it("toutes les routes ouvertes, il nomme encore les escales qui restent, l'avion, et la place à faire", () => {
+    const cap = nextCap(monde, bloquee);
+    expect(cap).toEqual({ kind: 'album', missing: 8, regions: [{ page: 's-blanc', toDeliver: POSTES }], blockers: [{ ...bernache, works: [{ work: 'cede', cost: 0 }] }] });
+    // Le hangar est plein : la carte de la Bernache ne viendra qu'une fois un avion cédé.
+    expect(cap.kind === 'album' && roomFirst(cap.blockers)).toBe(true);
+  });
+
+  it("un avion cédé, il ne manque plus que la Bernache ; achetée, il ne reste qu'à livrer", () => {
+    const cede = { ...bloquee, planes: bloquee.planes.slice(1) };
+    expect(nextCap(monde, cede)).toMatchObject({ blockers: [{ ...bernache, works: [] }] });
+    expect(nextCap(monde, { ...cede, planes: [...cede.planes, { model: 'bernache' }] })).toEqual({ kind: 'album', missing: 8, regions: [{ page: 's-blanc', toDeliver: POSTES }], blockers: [] });
+  });
+
+  it("le Désert et le Grand Blanc, qui n'ouvrent aucune route, y sont tous les deux", () => {
+    const cap = nextCap(monde, { ...bloquee, album: sauf('s-phare-des-sables', 's-verre', 's-la-veilleuse', 's-blanc') });
+    expect(cap).toMatchObject({ kind: 'album', missing: 4, regions: [{ page: 's-verre', toDeliver: ['phare-des-sables'] }, { page: 's-blanc', toDeliver: ['la-veilleuse'] }] });
+  });
+
+  it("toutes les escales livrées, il ne reste que les pages à compter", () => {
+    expect(nextCap(monde, { ...bloquee, album: sauf('s-nuit', 's-tempete') })).toEqual({ kind: 'album', missing: 2, regions: [], blockers: [] });
   });
 });

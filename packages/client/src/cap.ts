@@ -27,6 +27,12 @@
  * venir celui qu'il veut). Le cap trie maintenant sur ce qu'il faut vraiment réunir —
  * la carte d'occasion, et les niveaux à bâtir — et dit chaque prix, et le total.
  *
+ * Un dernier, relevé le 27 décembre en jouant des parties entières : une fois la dernière
+ * route ouverte, le cap ne disait plus que « Reste l'album : N pages ». Or le Désert et le
+ * Grand Blanc n'ouvrent aucune route : leurs escales n'étaient donc jamais listées, ni
+ * l'avion qu'il y faut. Six parties sur douze s'arrêtaient là, le hangar plein, sans la
+ * Bernache. Le cap liste maintenant les escales qui restent, avec ce qu'elles demandent.
+ *
  * Fonction pure : ni réseau, ni page. Elle rend des identifiants et des francs ;
  * l'affichage met les mots.
  */
@@ -116,7 +122,16 @@ export interface RouteCap {
   readonly blockers: readonly Blocker[];
 }
 
-export type Cap = RouteCap | { readonly kind: 'album'; readonly missing: number } | { readonly kind: 'done' };
+/** Toutes les routes sont ouvertes : les pages qui restent, et d'abord les escales jamais livrées. */
+export interface AlbumCap {
+  readonly kind: 'album';
+  readonly missing: number;
+  /** Chaque région dont la page manque encore, et les escales à livrer pour la coller. */
+  readonly regions: readonly { readonly page: string; readonly toDeliver: readonly string[] }[];
+  readonly blockers: readonly Blocker[];
+}
+
+export type Cap = RouteCap | AlbumCap | { readonly kind: 'done' };
 
 type Plane = CapWorld['planes'][number] & { readonly tanked?: boolean };
 type Stop = CapWorld['destinations'][number];
@@ -280,25 +295,32 @@ function blockerFor(world: CapWorld, c: CapCompany, fleet: Fleet, stop: Stop): O
   return { need, ...(best ?? { plane: null, price: 0, works: [], tank: null, total: 0 }) };
 }
 
+/** Les escales d'une région qui n'ont encore rien reçu. */
+function undelivered(world: CapWorld, c: CapCompany, region: string): Stop[] {
+  return world.destinations.filter((d) => d.region === region && !c.album.some((a) => a.id === `s-${d.id}`));
+}
+
+/** Parmi ces escales, celles où la flotte ne va pas, réunies par remède. */
+function blockersOf(world: CapWorld, c: CapCompany, fleet: Fleet, stops: readonly Stop[]): Blocker[] {
+  const blockers: Blocker[] = [];
+  const key = (x: Omit<Blocker, 'stops'>) => JSON.stringify([x.need, x.plane, x.works, x.tank]);
+  for (const stop of stops) {
+    if (fleet.models.some((m) => reaches(m, stop, fleet.reach))) continue;
+    const b = blockerFor(world, c, fleet, stop);
+    const same = blockers.find((x) => key(x) === key(b));
+    if (same) (same.stops as string[]).push(stop.id);
+    else blockers.push({ ...b, stops: [stop.id] });
+  }
+  return blockers;
+}
+
 function routeCap(world: CapWorld, c: CapCompany, fleet: Fleet, region: CapWorld['regions'][number]): RouteCap & { sourceOpen: boolean } {
   const route = region.route!;
   const hasPage = c.album.some((a) => a.id === route.requires);
   const from = world.regions.find((x) => x.page === route.requires);
   const sourceOpen = from ? c.regions.includes(from.id) : true;
-  const toDeliver = from && !hasPage
-    ? world.destinations.filter((d) => d.region === from.id && !c.album.some((a) => a.id === `s-${d.id}`))
-    : [];
-  const blockers: Blocker[] = [];
-  if (sourceOpen) {
-    for (const stop of toDeliver) {
-      if (fleet.models.some((m) => reaches(m, stop, fleet.reach))) continue;
-      const b = blockerFor(world, c, fleet, stop);
-      const key = (x: Omit<Blocker, 'stops'>) => JSON.stringify([x.need, x.plane, x.works, x.tank]);
-      const same = blockers.find((x) => key(x) === key(b));
-      if (same) (same.stops as string[]).push(stop.id);
-      else blockers.push({ ...b, stops: [stop.id] });
-    }
-  }
+  const toDeliver = from && !hasPage ? undelivered(world, c, from.id) : [];
+  const blockers = sourceOpen ? blockersOf(world, c, fleet, toDeliver) : [];
   return {
     kind: 'route', region: region.id, requires: route.requires, cost: route.cost,
     hasPage, enough: c.stamps >= route.cost, toDeliver: toDeliver.map((d) => d.id), blockers, sourceOpen,
@@ -311,17 +333,22 @@ function routeCap(world: CapWorld, c: CapCompany, fleet: Fleet, region: CapWorld
  * dit de bâtir d'abord, sans quoi on attendrait une carte qui ne peut pas venir.
  */
 export function roomFirst(blockers: readonly Blocker[]): boolean {
-  return blockers.some((b) => b.plane !== null && b.works.some((w) => w.work === 'hangar' || w.work === 'pontoon'));
+  return blockers.some((b) => b.plane !== null && b.works.some((w) => w.work === 'hangar' || w.work === 'pontoon' || w.work === 'cede'));
 }
 
-/** La prochaine route, la plus proche ; ou l'album quand toutes sont ouvertes. */
+/** La prochaine route, la plus proche ; ou l'album quand toutes sont ouvertes, et les escales qu'il y manque. */
 export function nextCap(world: CapWorld, c: CapCompany): Cap {
   const closed = world.regions.filter((r) => r.route && !c.regions.includes(r.id));
+  const fleet = fleetOf(world, c);
   if (closed.length === 0) {
     const missing = world.stamps.length - c.album.length;
-    return missing > 0 ? { kind: 'album', missing } : { kind: 'done' };
+    if (missing <= 0) return { kind: 'done' };
+    const left = world.regions.map((r) => ({ page: r.page, stops: undelivered(world, c, r.id) })).filter((r) => r.stops.length > 0);
+    return {
+      kind: 'album', missing, regions: left.map((r) => ({ page: r.page, toDeliver: r.stops.map((d) => d.id) })),
+      blockers: blockersOf(world, c, fleet, left.flatMap((r) => r.stops)),
+    };
   }
-  const fleet = fleetOf(world, c);
   const ranked = closed.map((r, order) => {
     const cap = routeCap(world, c, fleet, r);
     const stuck = cap.blockers.reduce((n, b) => n + b.stops.length, 0);
