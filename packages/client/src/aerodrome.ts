@@ -12,7 +12,8 @@ import { ablePlanes, bagsTo, bestFreeReach, carriesAlone, carriesCan, crewEstima
 import { foundingRefusal } from './fondation.ts';
 import { awaitedPilot, canAfford, planeOffer, secondPlaneHint, type AwaitedPilot } from './offre.ts';
 import { formatRemaining, waitsOf } from './time.ts';
-import { musicIsOn, resumeMusicOnGesture, setMusicSeason, toggleMusic } from './music.ts';
+import { playSound } from './music.ts';
+import { renderSound, soundDone, soundNews } from './son.ts';
 import { setupInstall, setupNotifications } from './notifications.ts';
 import { setupPasskeyInvitation } from './passkeys.ts';
 
@@ -308,9 +309,8 @@ function render(api: Api, setMessage: SetMessage, world: WorldView, c: CompanyVi
   const cachets = $('cachets'); if (cachets) cachets.textContent = formatNumber(c.stamps);
   renderScene(c);
   animateScene(c);
-  // La musique du jour est celle de la saison : on le dit avant de proposer le bouton.
-  setMusicSeason(c.season.id);
-  musicButton();
+  // La musique suit la saison, les vols et l'heure.
+  renderSound(world, c, () => momentOfDay(new Date().getHours()) === 'nuit');
   setupInstall();
   // Le premier vol : trois gestes, tant qu'aucun sac n'est revenu.
   $('fiche-premier-vol')?.classList.toggle('cache', c.logbook.some((l) => l.kind === 'flight.arrived'));
@@ -382,6 +382,7 @@ function render(api: Api, setMessage: SetMessage, world: WorldView, c: CompanyVi
   waits = waitsOf(c);
 
   shownNews = [...shownNews, ...c.news];
+  soundNews(c.news);
   renderNews(world, shownNews);
   renderFlights(api, setMessage, world, c);
   renderHand(api, setMessage, world, c);
@@ -617,7 +618,7 @@ function refused(api: Api, setMessage: SetMessage, world: WorldView, r: { status
   // refus, et le GET suivant n'en aurait plus.
   const news = Array.isArray(r?.body['news']) ? (r.body['news'] as News[]) : [];
   if (!CREW_ERRORS.has(error)) void refresh(api, setMessage, world, news);
-  else if (news.length) { shownNews = [...shownNews, ...news]; renderNews(world, shownNews); }
+  else if (news.length) { shownNews = [...shownNews, ...news]; soundNews(news); renderNews(world, shownNews); }
 }
 
 function destName(world: WorldView, id: string): string { return world.destinations.find((d) => d.id === id)?.name ?? id; }
@@ -881,6 +882,7 @@ function renderHand(api: Api, setMessage: SetMessage, world: WorldView, c: Compa
           const r = await api('POST', `/v1/company/cards/${card.id}/play`, { choice: choice.id }).catch(() => null);
           if (r && r.status === 200) {
             const msg = $('jeu-message'); if (msg) { delete msg.dataset['i18nKeys']; msg.textContent = choice.outcome; msg.classList.add('ok'); }
+            playSound('papier');
             render(api, setMessage, world, r.body as unknown as CompanyView);
           } else { refused(api, setMessage, world, r); actions.querySelectorAll('button').forEach((x) => { x.disabled = x.title === t('error.not_enough_francs'); }); }
         });
@@ -933,6 +935,7 @@ function renderHand(api: Api, setMessage: SetMessage, world: WorldView, c: Compa
           const who = world.pilots.find((p) => p.id === ref)?.name ?? world.planes.find((p) => p.id === ref)?.name ?? '';
           const msg = $('jeu-message');
           if (msg) { delete msg.dataset['i18nKeys']; msg.textContent = fill(t(`offer.${kind}.taken`)).replace('{who}', who); msg.classList.add('ok'); }
+          playSound(offer.type === 'plane' || offer.type === 'fete' ? 'pieces' : 'papier');
           render(api, setMessage, world, r.body as unknown as CompanyView);
         } else { refused(api, setMessage, world, r); button.disabled = button.title === t('error.not_enough_francs'); }
       };
@@ -951,7 +954,7 @@ function renderHand(api: Api, setMessage: SetMessage, world: WorldView, c: Compa
         discard.disabled = true;
         const r = await api('DELETE', `/v1/company/cards/${card.id}`, {}).catch(() => null);
         // Un refus se dit, et l'écran se remet d'aplomb : la carte a pu être jouée ailleurs.
-        if (r && r.status === 204) void refresh(api, setMessage, world);
+        if (r && r.status === 204) { playSound('papier'); void refresh(api, setMessage, world); }
         else { refused(api, setMessage, world, r); discard.disabled = false; }
       });
       actions.append(discard);
@@ -1106,8 +1109,12 @@ function dispatchForm(api: Api, setMessage: SetMessage, world: WorldView, c: Com
     const r = await api('POST', '/v1/company/flights', body).catch(() => null);
     if (r && r.status === 201) {
       const state = r.body as unknown as CompanyView & { flight: string };
-      const held = state.flights.find((f) => f.id === state.flight)?.status === 'waiting';
+      const sent = state.flights.find((f) => f.id === state.flight);
+      const held = sent?.status === 'waiting';
       setMessage('jeu-message', held ? 'card.sentLater' : 'card.sent', 'ok');
+      // Un planeur part au treuil ; un vol qui attend la piste n'a pas encore démarré.
+      const model = state.planes.find((p) => p.id === sent?.plane)?.model;
+      if (!held) playSound(world.planes.find((p) => p.id === model)?.engineless ? 'treuil' : 'moteur');
       render(api, setMessage, world, state);
     } else { refused(api, setMessage, world, r); go.disabled = false; }
   });
@@ -1168,7 +1175,7 @@ function cedeActions(api: Api, setMessage: SetMessage, world: WorldView, planeId
 async function build(api: Api, setMessage: SetMessage, world: WorldView, path: string, button: HTMLButtonElement, doneKey: string, body: Record<string, unknown> = {}): Promise<void> {
   button.disabled = true;
   const r = await api('POST', path, body).catch(() => null);
-  if (r && r.status === 200) { setMessage('jeu-message', doneKey, 'ok'); render(api, setMessage, world, r.body as unknown as CompanyView); }
+  if (r && r.status === 200) { setMessage('jeu-message', doneKey, 'ok'); soundDone(doneKey); render(api, setMessage, world, r.body as unknown as CompanyView); }
   else { refused(api, setMessage, world, r); button.disabled = false; }
 }
 
@@ -1249,21 +1256,6 @@ function animateScene(c: CompanyView): void {
     if (!reduced && p < 1) animation = requestAnimationFrame(place);
   };
   place();
-}
-
-function musicButton(): void {
-  const b = document.querySelector<HTMLButtonElement>('[data-action=toggle-music]');
-  if (!b || b.dataset['ready']) return;
-  b.dataset['ready'] = '1';
-  const paint = () => {
-    const on = musicIsOn();
-    b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    b.dataset['i18n'] = on ? 'music.off' : 'music.on';
-    b.textContent = t(on ? 'music.off' : 'music.on');
-  };
-  b.addEventListener('click', async () => { b.disabled = true; await toggleMusic(); paint(); b.disabled = false; });
-  resumeMusicOnGesture(paint);
-  paint();
 }
 
 async function openScene(api: Api, setMessage: SetMessage, pilot: string, index: number, pilotName: string): Promise<void> {

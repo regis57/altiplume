@@ -288,9 +288,12 @@ Le joueur fonde une compagnie ; trois noms lui sont proposés, il peut en tirer 
 ## 8. Musique et son
 
 - Synthèse façon puce 2A03 (deux carrés, un triangle), **jouée dans le navigateur par Web Audio** (`packages/client/src/music.ts`) : aucun fichier audio à charger, une boucle de seize mesures sans couture, et une musique qui est du code — entièrement à nous, modifiable note par note. **Quatre thèmes, un par saison** (14 octobre 2026) : la valse de printemps (le thème d'origine, aussi composé en Python dans `tools/music/`), la ritournelle d'été, la berceuse d'automne, le chant d'hiver ; c'est la saison du calendrier qui choisit.
-- **Thème principal** : valse lumineuse en ré majeur, 96 BPM (v2 du 10 octobre). Un thème par région, une variante nuit, un thème de saison.
-- Sons courts pour les actions (tampon de cachet, moteur qui démarre, cloche d'arrivée). Jamais d'information portée **uniquement** par le son.
-- Volume musique et effets séparés, mémorisés, coupés par défaut sur mobile au premier lancement (respect de l'autoplay et du contexte).
+- **Sept thèmes, un par région** (27 décembre 2026), le caractère du lieu dans la partition : voir [Le Monde](MONDE.md), « La musique ». Le jeu a donc onze thèmes, dans `packages/client/src/partitions.ts`.
+- **Thème principal** : valse lumineuse en ré majeur, 96 BPM (v2 du 10 octobre).
+- **« Au fil du courrier »**, le choix de départ : le thème de la saison, puis celui des régions où un avion est en vol, deux boucles chacun ; un avion qui part vers une région pas encore entendue fait passer son thème à la boucle suivante. Sinon, on choisit son disque : la saison, ou une région ouverte.
+- **La nuit** (de 21 h à 6 h, à la montre du joueur), chaque thème a sa variante : un cinquième plus lente, plus basse, sans arpège ni pas, chantée par le triangle.
+- Six sons courts (27 décembre 2026) : le moteur qui démarre (ou le treuil, pour le planeur), la cloche d'un retour de sac, le tampon d'un cachet, le papier d'une carte jouée, les pièces d'un achat, le marteau d'un chantier. Jamais d'information portée **uniquement** par le son.
+- Volume musique et effets séparés, mémorisés dans le navigateur. Tout est coupé au premier lancement, sur téléphone comme sur PC, et rien ne sonne avant un geste (respect de l'autoplay et du contexte).
 
 ---
 
@@ -427,7 +430,7 @@ Ce qu'on livre d'abord, pour jouer vite et apprendre vite :
 - Compte sans mot de passe (lien magique + passkey + QR), CGU, confidentialité, export, suppression.
 - FR et EN.
 - Compteur mondial anonyme.
-- Thème musical principal + 6 sons.
+- Thème musical principal + 6 sons (les six sons sont arrivés le 27 décembre 2026, avec la bande-son complète).
 - Pipeline complet, hébergement NAS.
 
 Hors v0.1 : classement, saisons, autres régions. (La publicité, prévue ici à l'origine, est abandonnée : § 14.)
@@ -443,7 +446,8 @@ Hors v0.1 : classement, saisons, autres régions. (La publicité, prévue ici à
 
 **Où en est la v1.0** (compté le 27 décembre) : **7 régions** sur 7 ; **8 avions** sur les
 cinq demandés, l'objectif est donc dépassé ; **20 pilotes** sur 20, dix femmes et dix hommes ;
-4 musiques de saison — il manque la bande-son complète.
+**11 thèmes** (quatre saisons, sept régions), leur variante de nuit et six bruitages : la
+bande-son est complète. Tout ce que la v1.0 demande est dans le jeu ; sa sortie reste à décider.
 Ces nombres ne changent pas : la v1.0 reste définie par eux.
 
 **Le 26 décembre 2026, l'auteur y ajoute deux zones** : le café (recrutement, moral,

@@ -313,6 +313,23 @@ année de jeu*. Et chaque saison a sa musique (14/10) : la valse de printemps, l
 ritournelle d'été, la berceuse d'automne, le chant d'hiver — même puce 8 bits, même
 bouton, seule la saison du jour choisit le thème.
 
+## La musique — 27 décembre 2026
+
+Chaque région a son disque, qu'on gagne en ouvrant sa route. Le jeu passe de l'un à l'autre
+en suivant les avions (« Au fil du courrier »), ou joue celui qu'on choisit.
+
+| Région | Thème | Anglais | Ce qu'on entend |
+|---|---|---|---|
+| Vallées de Brume | Le chemin de la Croisette | Crosslet Lane | fa majeur, 92 à la noire : le pas de quelqu'un qui revient |
+| Côte de Saline | Sel et vent | Salt and Wind | une gigue ; des bottes sur le quai, la houle dessous |
+| Archipel des Lanternes | Une lanterne sur six | One Lantern in Six | un nocturne ; l'arpège s'allume une croche sur six |
+| Forêt de Cuivre | Sous les hêtres | Under the Beeches | une ronde en ré mineur ; un marteau au deuxième temps |
+| Hauts-Plateaux d'Ocre | Le onzième moulin | The Eleventh Mill | l'arpège tourne en onze croches, la onzième muette |
+| Désert de Verre | Deux fois le ciel | Twice the Sky | la seconde moitié est le reflet de la première, note pour note |
+| Grand Blanc | Au coin du poêle | By the Stove | huit mesures dehors, dans le vent ; huit dedans, sans lui |
+
+La nuit, à la montre du joueur, tout joue un cinquième plus lentement et plus bas.
+
 ## Les avions
 
 | Modèle | Anglais | Type | Portée | Sacs | Vitesse | Fiabilité | Piste | Prix |

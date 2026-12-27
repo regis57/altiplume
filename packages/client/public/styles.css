@@ -1003,6 +1003,10 @@ input[aria-invalid='true'] { border-color: var(--erreur); }
 .boutons-ambiance { gap: 0.4rem; }
 #push-aide { margin: 0.4rem 0 0; }
 .musique { width: auto; min-height: 40px; padding: 0.4rem 0.8rem; font-size: 0.95rem; }
+.reglages-son { flex-basis: 100%; }
+.reglages-son summary { cursor: pointer; padding: 0.4rem 0; font-weight: 700; }
+.reglages-son-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: 0 1.2rem; align-items: start; }
+.reglages-son input[type='range'] { display: block; width: 100%; min-height: 44px; margin: 0; accent-color: var(--avion-bleu); }
 .musique[aria-pressed='true'] { border-color: var(--laiton); color: var(--laiton); }
 .scene .avion-vol { fill: #2a2f33; }
 [data-moment='nuit'] .scene .avion-vol { fill: #9fb6c4; }
