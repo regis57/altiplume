@@ -168,6 +168,11 @@ export interface ContractCard {
   readonly requires?: string;
   /** Ne se tire qu'en cette saison. */
   readonly season?: Season;
+  /**
+   * Elle raconte un jour qui n'arrive qu'une fois (la première cloche d'une chapelle, un piano,
+   * une lettre qui attendait depuis trois ans) : livrée, elle ne revient plus.
+   */
+  readonly once?: true;
 }
 
 export interface EventChoice {

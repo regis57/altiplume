@@ -97,15 +97,15 @@ page (« Le cap », l'offre d'avion, le formulaire d'envoi), et chaque geste est
 le serveur peut refuser.
 
 ```
-npm run partie -- --profil un-passage
+npm run partie -- --profil un-passage --joueurs 48
 npm run partie -- --profil soir --joueurs 1 --album
 ```
 
-La première commande rejoue le tableau du § 4.4 de la Conception (douze joueurs, jusqu'à la
-dernière escale : 50 secondes, mesuré le 27 décembre 2026 sur quatre cœurs, deux mesures à la
-fois) ; la seconde va jusqu'à l'album complet. Ses durées sont **un plancher** : le robot ne se
-trompe pas. `controle.ecarts` compte les endroits où le serveur n'a pas fait ce que l'écran
-annonçait ; il doit rester à zéro, et l'outil sort en erreur sinon.
+La première commande rejoue le dernier tableau du § 4.4 de la Conception (48 joueurs, jusqu'à la
+dernière escale : deux minutes et demie, mesuré le 27 décembre 2026 sur quatre cœurs, trois
+mesures à la fois) ; la seconde va jusqu'à l'album complet. Ses durées sont **un plancher** : le
+robot ne se trompe pas. `controle.ecarts` compte les endroits où le serveur n'a pas fait ce que
+l'écran annonçait ; il doit rester à zéro, et l'outil sort en erreur sinon.
 
 `scripts/partie.test.mjs` joue une partie entière avec les autres tests. S'il échoue sur un
 écart, l'écran et le serveur ne disent plus la même chose : corrigez celui des deux qui a tort.
