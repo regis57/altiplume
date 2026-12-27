@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { nextCap, roomFirst, type CapCompany, type CapWorld, type RouteCap } from '../src/cap.ts';
+import { cedeFrees, nextCap, worksFirst, type CapCompany, type CapWorld, type RouteCap } from '../src/cap.ts';
 
 /**
  * Le monde tel que le cap le voit, copié du vrai : `packages/server/test/world.test.ts`
@@ -167,7 +167,7 @@ describe('le cap dit ce qui manque à la flotte', () => {
     const cap = route({ ...apresForet, planes: grives(6), zones: { hangar: 4 } });
     expect(cap.blockers[0]).toEqual({ need: 'range', plane: 'pic', price: 3150, works: [{ work: 'cede', cost: 0 }], tank: null, total: 3150, stops: ['marais-blanc'] });
     // La carte de l'avion ne vient qu'une fois sa place libre : le cap le rappelle aussi dans ce cas.
-    expect(roomFirst(cap.blockers)).toBe(true);
+    expect(worksFirst(cap.blockers)).toBe('room');
   });
 });
 
@@ -207,17 +207,35 @@ describe('le cap montre le chemin le moins cher, avec ses prix', () => {
     expect(cap.blockers[0]).toEqual({
       need: 'range', plane: 'martinet', price: 2600, works: [{ work: 'hangar', cost: 1400 }, { work: 'runway', cost: 900 }], tank: null, total: 4900, stops: ['marais-blanc'],
     });
+    // La place et la piste : la carte ne vient d'elle-même qu'une fois les deux prêtes.
+    expect(worksFirst(cap.blockers)).toBe('both');
+    expect(worksFirst(cap.blockers.map((b) => ({ ...b, works: b.works.filter((x) => x.work === 'runway') })))).toBe('runway');
   });
 
   it("dit de bâtir la place d'abord : la carte d'un avion ne vient qu'une fois sa place libre", () => {
     // Depuis le 26 décembre, le serveur ne tire plus d'avion à vendre pour un hangar plein.
-    expect(roomFirst(route(croisette).blockers)).toBe(true);
-    // Le hangar et le ponton prêts : la carte peut venir, rien à bâtir avant elle.
-    expect(roomFirst(route({ ...croisette, planes: [{ model: 'grive' }], zones: { hangar: 2, ponton: 2 } }).blockers)).toBe(false);
+    expect(worksFirst(route(croisette).blockers)).toBe('room');
+    // Le hangar et le ponton prêts : la carte vient d'elle-même, rien à bâtir avant elle.
+    expect(worksFirst(route({ ...croisette, planes: [{ model: 'grive' }], zones: { hangar: 2, ponton: 2 } }).blockers)).toBeNull();
     // Un Martinet déjà là, sans sa piste : aucun avion à acheter, donc aucune place à faire.
     const cloue = route({ ...croisette, planes: [{ model: 'grive' }, { model: 'martinet' }], zones: { hangar: 2, ponton: 2 } }).blockers.filter((b) => b.need === 'range');
     expect(cloue).toMatchObject([{ plane: null, works: [{ work: 'runway' }] }]);
-    expect(roomFirst(cloue)).toBe(false);
+    expect(worksFirst(cloue)).toBeNull();
+  });
+
+  it("ne propose de céder un avion que si cela fait la place qui manque", () => {
+    const [marais, eau] = route(croisette).blockers;
+    const grive = { model: 'grive', resale: 900 }, derniere = { model: 'grive', resale: null }, sterne = { model: 'sterne', resale: 2360 };
+    // Une place au hangar : une Grive de trop la libère. La dernière, le serveur la garde.
+    expect(cedeFrees(world, [grive, derniere], [marais!])).toBe(true);
+    expect(cedeFrees(world, [derniere], [marais!])).toBe(false);
+    // Une place au ponton : aucun avion du hangar ne la libère, et l'inverse non plus.
+    expect(cedeFrees(world, [grive, derniere], [eau!])).toBe(false);
+    expect(cedeFrees(world, [sterne, derniere], [eau!])).toBe(true);
+    expect(cedeFrees(world, [sterne, derniere], [marais!])).toBe(false);
+    // La place est déjà là : il n'y a rien à céder.
+    const prete = route({ ...croisette, planes: [{ model: 'grive' }], zones: { hangar: 2, ponton: 2 } }).blockers;
+    expect(cedeFrees(world, [grive, derniere], prete)).toBe(false);
   });
 });
 
@@ -231,7 +249,7 @@ describe("le cap compte le réservoir d'aile de l'atelier", () => {
     // Sur l'eau, un réservoir ne suffit pas : il faut un hydravion.
     expect(eau).toMatchObject({ need: 'water', plane: 'sterne', tank: null });
     // Rien à acheter dans les cartes pour Marais-Blanc : la place au ponton reste la seule à faire d'abord.
-    expect(roomFirst([loin!])).toBe(false);
+    expect(worksFirst([loin!])).toBeNull();
   });
 
   it("l'atelier bâti, il ne reste que la pièce ; montée, l'escale n'est plus un obstacle", () => {
@@ -270,17 +288,20 @@ describe("le cap et les Hauts-Plateaux d'Ocre", () => {
     expect(cap).toMatchObject({ region: 'ocre', requires: 's-foret', cost: 18, hasPage: true, enough: false, blockers: [] });
   });
 
-  it("les corniches demandent le planeur ; Roussière et le Champ-des-Vents, le Pic ou le planeur", () => {
-    // Une route d'essai au bout des plateaux : rien n'y mène encore dans le jeu.
-    const w: CapWorld = { ...monde, regions: [...monde.regions, { id: 'essai', page: 's-essai', route: { requires: 's-ocre', cost: 1 } }] };
-    const c: CapCompany = { ...quinzeOctobre, regions: monde.regions.map((r) => r.id), planes: [{ model: 'grive' }, { model: 'pic' }], zones: { hangar: 3 } };
+  it("les corniches demandent le planeur, et le planeur va aussi aux moulins", () => {
+    const CORNICHES = ['auberge-du-col', 'haute-bergerie', 'table-aux-etoiles'];
+    const c: CapCompany = { ...quinzeOctobre, stamps: 0, regions: ['brume', 'saline', 'cuivre', 'ocre'], album: pages(...VALLEE, 's-vallee', ...FORET, 's-foret'), planes: [{ model: 'grive' }, { model: 'pic' }], zones: { hangar: 3 } };
+    // La route du Désert, la seule qui parte des plateaux.
+    const w: CapWorld = { ...monde, regions: monde.regions.filter((r) => !['archipel', 'blanc'].includes(r.id)) };
     const cap = route(c, w);
-    expect(cap.region).toBe('essai');
-    const corniche = cap.blockers.find((b) => b.need === 'ledge')!;
-    expect(corniche).toEqual({ need: 'ledge', plane: 'milan', price: 2450, works: [], tank: null, total: 2450, stops: ['auberge-du-col', 'haute-bergerie', 'table-aux-etoiles'] });
-    // Le Pic porte à 12 lieues : il fait le Pied-du-Col et Roussière ; il lui faut un réservoir pour les moulins.
-    expect(cap.blockers.flatMap((b) => b.stops).sort()).toEqual(['auberge-du-col', 'champ-des-vents', 'haute-bergerie', 'table-aux-etoiles']);
-    expect(cap.blockers.find((b) => b.stops.includes('champ-des-vents'))).toMatchObject({ need: 'range', tank: { plane: 'pic' } });
+    expect(cap).toMatchObject({ region: 'verre', requires: 's-ocre' });
+    const milan = { plane: 'milan', price: 2450, works: [], tank: null, total: 2450 };
+    // Le Pic porte à 12 lieues : il fait le Pied-du-Col et Roussière. Pour le Champ-des-Vents, un
+    // réservoir (1 450 F, atelier compris) coûte moins que le Milan ; mais il faut le Milan de toute façon.
+    expect(cap.blockers).toEqual([{ need: 'ledge', ...milan, stops: CORNICHES }, { need: 'range', ...milan, stops: ['champ-des-vents'] }]);
+    // Les corniches livrées, il ne manque plus que les moulins : le réservoir du Pic suffit.
+    const moulins = route({ ...c, album: [...c.album, ...pages(...CORNICHES.map((d) => `s-${d}`))] }, w);
+    expect(moulins.blockers).toMatchObject([{ need: 'range', plane: null, tank: { plane: 'pic' }, stops: ['champ-des-vents'] }]);
   });
 });
 
@@ -307,7 +328,7 @@ describe("le cap tient jusqu'à la dernière escale", () => {
     const cap = nextCap(monde, bloquee);
     expect(cap).toEqual({ kind: 'album', missing: 8, regions: [{ page: 's-blanc', toDeliver: POSTES }], blockers: [{ ...bernache, works: [{ work: 'cede', cost: 0 }] }] });
     // Le hangar est plein : la carte de la Bernache ne viendra qu'une fois un avion cédé.
-    expect(cap.kind === 'album' && roomFirst(cap.blockers)).toBe(true);
+    expect(cap.kind === 'album' && worksFirst(cap.blockers)).toBe('room');
   });
 
   it("un avion cédé, il ne manque plus que la Bernache ; achetée, il ne reste qu'à livrer", () => {
@@ -319,6 +340,19 @@ describe("le cap tient jusqu'à la dernière escale", () => {
   it("le Désert et le Grand Blanc, qui n'ouvrent aucune route, y sont tous les deux", () => {
     const cap = nextCap(monde, { ...bloquee, album: sauf('s-phare-des-sables', 's-verre', 's-la-veilleuse', 's-blanc') });
     expect(cap).toMatchObject({ kind: 'album', missing: 4, regions: [{ page: 's-verre', toDeliver: ['phare-des-sables'] }, { page: 's-blanc', toDeliver: ['la-veilleuse'] }] });
+  });
+
+  it("un avion qu'il faut de toute façon sert partout où il va : la Bernache, pas trois avions de plus", () => {
+    // Deux Grives et une Sterne, tout bâti ; le Désert et le Grand Blanc à livrer. Escale par
+    // escale, le moins cher était le Milan (2 450 F), le Héron (5 600 F), puis le Héron et son
+    // réservoir (7 230 F) — et la Bernache (8 300 F) pour le Grand Blanc, qui va aussi partout.
+    const DESERT = ['derniere-fontaine', 'la-soufflerie', 'grand-miroir', 'les-ecritoires', 'puits-qui-chante', 'phare-des-sables'];
+    const c = { ...bloquee, planes: ['grive', 'grive', 'sterne'].map((model) => ({ model })), album: sauf(...[...DESERT, 'l-eau-libre', ...POSTES].map((d) => `s-${d}`), 's-verre', 's-blanc') };
+    const cap = nextCap(monde, c);
+    expect(cap.kind === 'album' && cap.blockers.map((b) => [b.plane, b.total, b.stops])).toEqual([['bernache', 8300, [...DESERT, ...POSTES]], ['goeland', 6600, ['l-eau-libre']]]);
+    // Le Grand Blanc livré, la Bernache n'est plus nécessaire : le Héron et son réservoir font tout le Désert.
+    const desert = nextCap(monde, { ...c, album: sauf(...DESERT.map((d) => `s-${d}`), 's-verre') });
+    expect(desert.kind === 'album' && desert.blockers.map((b) => [b.plane, b.tank?.plane, b.total, b.stops])).toEqual([['heron', 'heron', 7230, DESERT]]);
   });
 
   it("toutes les escales livrées, il ne reste que les pages à compter", () => {

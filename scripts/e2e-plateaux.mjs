@@ -87,6 +87,19 @@ try {
   assert((await texte('#album')).includes('La route du col'), "la page de la route est dans l'album");
   await photo('#routes', 'plateaux-1-routes');
 
+  // Le cap, avec une Grive seule : les corniches demandent un planeur, les autres un avion qui porte
+  // plus loin — et c'est le même, le Milan : il ne s'achète qu'une fois, son prix ne se dit qu'une
+  // fois. (La Côte livrée et l'Archipel ouvert le temps de la question : le cap vise alors le Désert.)
+  const cote = ['s-port-sel', 's-les-oeillets', 's-marais-blanc', 's-anse-aux-goemons', 's-phare-de-brisant', 's-ile-sainte-ambre', 's-saline'];
+  pages(...cote);
+  db.exec("INSERT INTO company_regions (company_id, region, opened_at) SELECT id, 'saline', founded_at FROM companies UNION ALL SELECT id, 'archipel', founded_at FROM companies");
+  await recharger();
+  const cap = await texte('#cap');
+  assert(cap.includes('Prochaine route : Désert de Verre.') && cap.includes("Pied-du-Col, Roussière et Le Champ-des-Vents : hors de portée de la flotte. Il y faut un avion qui porte plus loin (Milan V-0, 2 450 F d'occasion)."), `le cap dit l'avion et son prix (${cap})`);
+  assert(cap.includes("L'Auberge du Col, La Haute-Bergerie et La Table-aux-Étoiles : sur une corniche. Le même avion y va aussi (Milan V-0).") && cap.split('2 450 F').length === 2, `et une seule fois (${cap})`);
+  await photo('#cap', 'plateaux-2-cap');
+  db.exec(`DELETE FROM company_regions WHERE region IN ('saline', 'archipel'); DELETE FROM company_stamps WHERE stamp IN (${cote.map((x) => `'${x}'`).join(', ')})`);
+
   // La carte du Milan : le prix d'occasion, et sa place au hangar.
   main('o-milan'); main('c-lampe-auberge');
   await recharger();

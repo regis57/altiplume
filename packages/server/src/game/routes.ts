@@ -16,7 +16,7 @@ import { deriveSeed } from '../sim/rng.ts';
 import { findCard, findEvening, findPilot, findPlane, localizeEvening, localizeScene } from '../world/index.ts';
 import { cleanCompanyName, suggestNames } from '../world/names.ts';
 import {
-  cedable, cedePlane, resaleValue, busyUntil, candidates, currentFatigue, discardCard, dispatch, eveningOpen, fatiguePoints, fitPart, fittedParts, hearEvening, heardEvenings, listFlights, listHand, listLedger, openRegion, pendingEvent, placeDecoration, planDispatch, playCard, repairPlane, restedAt, runwayClosedUntil, settle, unlockedRegions, upgradeZone, type News,
+  cedable, cedePlane, resaleValue, busyUntil, candidates, companyFleet, currentFatigue, discardCard, dispatch, eveningOpen, fatiguePoints, fitPart, fittedParts, hearEvening, heardEvenings, listFlights, listHand, listLedger, openRegion, pendingEvent, placeDecoration, planDispatch, planesAwaited, playCard, repairPlane, restedAt, runwayClosedUntil, settle, unlockedRegions, upgradeZone, type News,
 } from './sim.ts';
 import { equip } from '../world/pieces.ts';
 import type { Database } from '../db/database.ts';
@@ -89,6 +89,8 @@ function view(db: Database, state: CompanyState, now: number, news: News[] = [])
   const busyPlanes = new Map(all.filter((f) => f.status !== 'done').map((f) => [f.plane, f.busyUntil]));
   const letGo = cedable(db, state.company.id);
   const busyPilots = new Map(all.filter((f) => f.status !== 'done').map((f) => [f.pilot, f.busyUntil]));
+  const regions = unlockedRegions(db, state.company.id);
+  const hand = listHand(db, state.company.id);
   return {
     name: state.company.name,
     francs: state.company.francs,
@@ -110,12 +112,14 @@ function view(db: Database, state: CompanyState, now: number, news: News[] = [])
       };
     }),
     zones: state.zones,
-    regions: unlockedRegions(db, state.company.id),
+    regions,
     // La saison du calendrier, et quand elle finit : la scène et les estimations en dépendent.
     season: (() => { const x = seasonOf(now); return { id: x.season, endsAt: x.endsAt }; })(),
     decorations: state.decorations.map((d) => d.decoration),
     album: state.stamps.map((s) => ({ id: s.stamp, earnedAt: s.earnedAt })),
-    hand: listHand(db, state.company.id),
+    hand,
+    // Les avions dont la place est prête et dont la carte n'est pas encore en main : il en vient un par tirage.
+    awaitedPlanes: planesAwaited(companyFleet(db, state.company.id), regions, state.stamps.map((s) => s.stamp), hand.map((h) => h.card)),
     pendingEvent: pendingEvent(db, state.company),
     // Le café : qui passe en ce moment, et les soirées déjà passées.
     candidates: candidates(db, state.company.id).map((p) => p.id),

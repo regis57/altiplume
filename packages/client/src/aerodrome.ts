@@ -7,10 +7,10 @@
  */
 import { formatDate, formatNumber, getLocale, placeAfter, plural, t, translatePage } from './i18n.ts';
 import { convoyState } from './convoi.ts';
-import { nextCap, roomFirst, type Blocker } from './cap.ts';
+import { cedeFrees, nextCap, worksFirst, type Blocker } from './cap.ts';
 import { ablePlanes, bagsTo, bestFreeReach, carriesAlone, carriesCan, crewEstimate, crewProblem, isResting, pickPlane, pilotFree, pilotReach, planeOf } from './envoi.ts';
 import { foundingRefusal } from './fondation.ts';
-import { awaitedPilot, canAfford, planeOffer, secondPlaneHint, type AwaitedPilot } from './offre.ts';
+import { awaitedPilot, awaitedPlane, canAfford, planeOffer, secondPlaneHint, type AwaitedPilot } from './offre.ts';
 import { formatRemaining, waitsOf } from './time.ts';
 import { playSound } from './music.ts';
 import { renderSound, soundDone, soundNews } from './son.ts';
@@ -66,6 +66,8 @@ interface CompanyView {
   decorations: string[];
   album: { id: string; earnedAt: number }[];
   hand: { card: string; drawnAt: number }[];
+  /** Les avions que le cap demande, place et piste prêtes, et dont la carte n'est pas encore en main : il en vient un par tirage. */
+  awaitedPlanes: string[];
   pendingEvent: string | null;
   /** Les pilotes qui passent au café : ceux entre qui la carte d'embauche fait choisir. */
   candidates: string[];
@@ -326,11 +328,25 @@ function render(api: Api, setMessage: SetMessage, world: WorldView, c: CompanyVi
     const stopName = (id: string) => world.destinations.find((d) => d.id === id)?.name ?? id;
     const planeName = (id: string) => world.planes.find((p) => p.id === id)?.name ?? id;
     const toDeliver = (stops: readonly string[], page: string) => t('goal.deliver').replace('{list}', stops.map(stopName).join(', ')).replace('{page}', page);
+    // La carte d'un avion : quand elle vient, une fois sa place et sa piste prêtes.
+    const planeComing = (model: string): string[] => {
+      const awaited = awaitedPlane(world, c, model);
+      return awaited ? [t({ nextDraw: 'goal.planeNextDraw', soon: 'goal.planeSoon', handFull: 'goal.planeHandFull', inHand: 'goal.planeInHand' }[awaited])] : [];
+    };
     // Les escales que la flotte ne peut pas livrer : pourquoi, ce qu'il y faut au moins
     // cher, chaque prix (la carte d'occasion, chaque chantier) et le total à réunir.
     const sayBlockers = (blockers: readonly Blocker[]) => {
+      const said = new Set<string>();
       for (const b of blockers) {
         const why = { range: 'goal.tooFar', water: 'goal.onWater', clearing: 'goal.inClearing', ledge: 'goal.onLedge', strip: 'goal.shortStrip' }[b.need];
+        let text = t(why).replace('{list}', joinList(b.stops.map(stopName)));
+        // Le même avion pour une autre raison (le Milan, pour les corniches et pour la portée) :
+        // il ne s'achète qu'une fois, son prix et sa carte ne se disent donc qu'une fois.
+        if (b.plane && said.has(b.plane)) {
+          cap.append(el('p', 'aide', `${text} ${t('goal.samePlane').replace('{plane}', planeName(b.plane))}`));
+          continue;
+        }
+        if (b.plane) said.add(b.plane);
         const plane = { range: 'goal.planeRange', water: 'goal.planeWater', clearing: 'goal.planeClearing', ledge: 'goal.planeLedge', strip: 'goal.planeStrip' }[b.need];
         const cede = world.planes.find((p) => p.id === b.plane)?.runway === 'water' ? 'goal.workCedePontoon' : 'goal.workCede';
         // Les chantiers d'abord : la carte d'un avion ne vient qu'une fois sa place libre.
@@ -339,13 +355,16 @@ function render(api: Api, setMessage: SetMessage, world: WorldView, c: CompanyVi
           ...(b.plane ? [t(plane).replace('{plane}', planeName(b.plane)).replace('{price}', formatNumber(b.price))] : []),
           ...(b.tank ? [t('goal.tank').replace('{plane}', planeName(b.tank.plane)).replace('{price}', formatNumber(b.tank.price))] : []),
         ];
-        let text = t(why).replace('{list}', joinList(b.stops.map(stopName)));
         // Un seul prix se suffit ; deux ou plus, le total les additionne. Céder un avion n'en a pas.
         const prices = needs.length - b.works.filter((w) => w.work === 'cede').length;
         if (needs.length > 0) text += ' ' + t(prices > 1 ? 'goal.takesTotal' : 'goal.takes').replace('{needs}', joinList(needs)).replace('{total}', formatNumber(b.total));
-        cap.append(el('p', 'aide', text));
+        cap.append(el('p', 'aide', [text, ...(b.plane ? planeComing(b.plane) : [])].join(' ')));
       }
-      if (roomFirst(blockers)) cap.append(el('p', 'aide', t('goal.roomFirst')));
+      const first = worksFirst(blockers);
+      if (first) cap.append(el('p', 'aide', [
+        t({ room: 'goal.roomFirst', runway: 'goal.runwayFirst', both: 'goal.roomAndRunwayFirst' }[first]),
+        ...(cedeFrees(world, c.planes, blockers) ? [t('goal.cedeFrees')] : []),
+      ].join(' ')));
     };
     if (next.kind === 'route') {
       const region = world.regions.find((r) => r.id === next.region)!;
@@ -368,8 +387,8 @@ function render(api: Api, setMessage: SetMessage, world: WorldView, c: CompanyVi
         const { room, price } = hint;
         cap.append(el('p', 'aide', [
           t(hint.pilot === 'crew' ? 'goal.secondPlaneCrew' : 'goal.secondPlane'),
-          room > 0 ? t('goal.secondPlaneRoom').replace('{cost}', formatNumber(room)).replace('{price}', formatNumber(price))
-            : t('goal.secondPlaneReady').replace('{price}', formatNumber(price)),
+          ...(room > 0 ? [t('goal.secondPlaneRoom').replace('{cost}', formatNumber(room)).replace('{price}', formatNumber(price))]
+            : [t('goal.secondPlaneReady').replace('{price}', formatNumber(price)), ...planeComing('grive')]),
           ...(hint.pilot === 'crew' ? [] : [t(hint.pilot === 'inHand' ? 'pilot.inHand' : 'goal.pilotAfterPurchase')]),
         ].join(' ')));
       }

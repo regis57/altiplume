@@ -588,6 +588,17 @@ attendre un niveau de plus. Le cap dit donc le chantier d'abord, l'avion ensuite
 autres conditions n'ont pas changé : la région de la carte est ouverte, et la piste n'est
 pas plus courte que d'un cran que celle qu'il demande.
 
+**La place attend son avion** (règle du 27/12). L'avion que demande « Le cap » se présente
+au tirage qui suit, dès que sa place est libre et la piste assez longue pour lui : celui
+qui livrerait, au moins cher, une escale ouverte où la flotte ne va pas, et la Grive
+d'occasion tant que la compagnie n'a qu'un avion. Un avion qu'il faut de toute façon sert
+à toutes les escales où il va : la Bernache, qu'il faut pour le Grand Blanc, fait aussi
+tout le Désert, et le cap ne demande qu'elle. Il vient un avion par tirage, juste après
+la carte d'embauche si un pilote manque ; s'ils sont plusieurs à attendre, chacun a la même
+chance. Une main pleine ne reçoit toujours rien. Les autres avions, ceux que le cap ne
+demande pas, passent au hasard comme avant. La fiche « Le cap » dit quand vient la carte.
+Les effets mesurés sont dans la [Conception](Conception), au §4.4.
+
 ## L'aérodrome
 
 Six zones à restaurer :
@@ -726,7 +737,9 @@ au pied du pommier.
 - **L'escale attend sa lettre** (14 octobre 2026) : parmi les contrats du tirage, ceux
   d'une escale qui n'a encore jamais reçu de courrier pèsent **trois fois plus**. Les
   contrats gardent ensemble le même poids, donc ni plus ni moins d'imprévus. Sans
-  cette règle, la dernière escale d'une région ne dépendait que de la chance.
+  cette règle, la dernière escale d'une région ne dépendait que de la chance. Depuis le
+  27 décembre 2026, elle vaut aussi pour les deux cargaisons qui ont leur propre page, le
+  bronze et la cloche, tant que cette page n'est pas collée.
 
 ## L'album de cachets
 
