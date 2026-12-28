@@ -1,3 +1,4 @@
+import { setTimeout } from 'node:timers/promises';
 import type { FastifyInstance } from 'fastify';
 import type { AppContext } from '../context.ts';
 import { transaction } from '../db/database.ts';
@@ -15,6 +16,11 @@ import {
 /** Au plus trois liens par adresse par quart d'heure, quel que soit l'expéditeur. */
 const LINKS_PER_WINDOW = 3;
 const LINK_WINDOW_MS = 15 * 60_000;
+/**
+ * La réponse à une demande de connexion part toujours après ce délai, en millisecondes :
+ * préparer un lien prend un peu de temps, et ce temps dirait qui est inscrit.
+ */
+export const LOGIN_REPLY_MS = 25;
 
 const registerSchema = {
   body: {
@@ -124,6 +130,7 @@ export function registerAuthRoutes(app: FastifyInstance, ctx: AppContext): void 
     schema: loginSchema,
     config: { rateLimit: { max: 10, timeWindow: '15 minutes' } },
   }, async (request, reply) => {
+    const started = performance.now();
     const body = request.body as { email: string; locale?: string };
     const email = normalizeEmail(body.email);
     const locale: Locale = isLocale(body.locale) ? body.locale : 'fr';
@@ -137,6 +144,7 @@ export function registerAuthRoutes(app: FastifyInstance, ctx: AppContext): void 
       const player = findPlayerByEmail(ctx.db, email);
       if (player) sendLink(email, 'login', (isLocale(player.locale) ? player.locale : locale), null);
     }
+    await setTimeout(Math.max(1, LOGIN_REPLY_MS - (performance.now() - started)));
     return reply.code(202).send({ status: 'link_sent' });
   });
 

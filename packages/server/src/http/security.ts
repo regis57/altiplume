@@ -1,4 +1,12 @@
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyRequest } from 'fastify';
+
+/**
+ * L'API, ou une page ? On regarde la route trouvée, pas l'adresse écrite : la même route
+ * s'écrit de plusieurs façons dans une adresse.
+ */
+export function isApiRequest(request: FastifyRequest): boolean {
+  return (request.routeOptions.url ?? request.url).startsWith('/v1/');
+}
 
 /**
  * En-têtes de sécurité, sur chaque réponse.
@@ -42,7 +50,7 @@ export const CONTENT_SECURITY_POLICY = [
   'upgrade-insecure-requests',
 ].join('; ');
 
-export function registerSecurityHeaders(app: FastifyInstance, production: boolean): void {
+export function registerSecurityHeaders(app: FastifyInstance, production: boolean, publicOrigin: string): void {
   /**
    * HTTP → HTTPS. Derrière le tunnel, Cloudflare dit sur quel protocole la
    * personne est arrivée. On ne redirige que si c'est explicitement « http » :
@@ -52,8 +60,10 @@ export function registerSecurityHeaders(app: FastifyInstance, production: boolea
   app.addHook('onRequest', async (request, reply) => {
     if (!production || request.url === '/healthz') return;
     if (request.headers['x-forwarded-proto'] === 'http') {
-      // L'adresse demandée, pas celle qu'une réécriture interne aurait produite.
-      return reply.code(301).redirect(`https://${request.hostname}${request.originalUrl}`);
+      // L'adresse demandée, pas celle qu'une réécriture interne aurait produite. Le nom du
+      // site vient de la configuration, jamais de la requête : un visiteur peut l'y écrire.
+      const path = request.originalUrl.startsWith('/') ? request.originalUrl : '/';
+      return reply.redirect(`${publicOrigin}${path}`, 301);
     }
   });
 
@@ -69,6 +79,9 @@ export function registerSecurityHeaders(app: FastifyInstance, production: boolea
     // ne sort de chez nous — ni page, ni script, ni donnée.
     reply.header('Cross-Origin-Resource-Policy', /^\/partage\/altiplume-(fr|en)\.png$/.test(request.url) ? 'cross-origin' : 'same-origin');
     reply.header('Cross-Origin-Embedder-Policy', 'require-corp');
+    // Une réponse de l'API ne se garde nulle part, sauf si sa route dit le contraire : elle
+    // peut porter les données d'un joueur.
+    if (isApiRequest(request) && !reply.hasHeader('cache-control')) reply.header('Cache-Control', 'no-store');
     // HSTS ne vaut qu'en HTTPS ; une réponse en clair ne doit pas le porter.
     if (production && request.headers['x-forwarded-proto'] !== 'http') {
       reply.header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
