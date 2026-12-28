@@ -52,6 +52,33 @@ export function isValidEmail(email: string): boolean {
 /** Lettres (toutes écritures), chiffres, espace simple, tiret, apostrophe. */
 const NICKNAME_RE = /^[\p{L}\p{N}][\p{L}\p{N} '-]*[\p{L}\p{N}]$/u;
 
+/** Des « lettres » qui ne se voient pas : un pseudonyme ne se fait pas de vide. */
+const INVISIBLE_RE = /\p{Default_Ignorable_Code_Point}/u;
+
+/** Les écritures dont des lettres se ressemblent trait pour trait : jamais deux dans un même mot. */
+const LOOKALIKE_SCRIPTS = [
+  /\p{Script=Latin}/u, /\p{Script=Cyrillic}/u, /\p{Script=Greek}/u, /\p{Script=Armenian}/u,
+  /\p{Script=Cherokee}/u, /\p{Script=Coptic}/u, /\p{Script=Lisu}/u,
+];
+
+function mixesScripts(word: string): boolean {
+  return LOOKALIKE_SCRIPTS.filter((re) => re.test(word)).length > 1;
+}
+
+/** Des lettres d'ailleurs, ou d'une autre forme, qui se lisent comme une lettre latine. */
+const LOOKALIKES: Readonly<Record<string, string>> = {
+  а: 'a', в: 'b', е: 'e', к: 'k', м: 'm', н: 'h', о: 'o', р: 'p', с: 'c', т: 't', у: 'y', х: 'x', ѕ: 's', і: 'l', ј: 'j', ԁ: 'd',
+  α: 'a', β: 'b', ε: 'e', η: 'h', ι: 'l', κ: 'k', μ: 'm', ν: 'v', ο: 'o', ρ: 'p', τ: 't', υ: 'u', χ: 'x',
+  ɑ: 'a', ı: 'l', ɩ: 'l', ɡ: 'g', ᴀ: 'a', ᴄ: 'c', ᴅ: 'd', ᴇ: 'e', ꜰ: 'f', ɪ: 'l', ʟ: 'l', ᴍ: 'm', ɴ: 'n', ᴏ: 'o', ᴘ: 'p', ʀ: 'r', ꜱ: 's', ᴛ: 't', ᴜ: 'u', ʏ: 'y',
+  // Le « I » majuscule et le « l » minuscule sont un même trait.
+  i: 'l',
+};
+
+/** Ce qu'un pseudonyme a l'air de dire, pour les noms réservés seulement. */
+function looksLike(folded: string): string {
+  return [...folded].map((c) => LOOKALIKES[c] ?? c).join('');
+}
+
 /** Noms qui prêteraient à confusion avec le jeu ou son équipe. */
 const RESERVED = new Set([
   'altiplume', 'admin', 'administrateur', 'administrator', 'moderateur', 'moderator',
@@ -87,15 +114,18 @@ function plainFold(text: string): string {
   return text.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 }
 
+/** Les noms réservés, tels qu'ils se lisent. */
+const RESERVED_LOOKS = new Set([...RESERVED].map((name) => looksLike(foldNickname(name))));
+
 export function validateNickname(raw: string): ValidationError | null {
   const nickname = raw.trim().replace(/\s+/g, ' ');
   if (nickname.length < NICKNAME_MIN) return 'nickname_too_short';
   if (nickname.length > NICKNAME_MAX) return 'nickname_too_long';
-  if (!NICKNAME_RE.test(nickname)) return 'nickname_invalid_chars';
-  const folded = foldNickname(nickname);
-  if (RESERVED.has(nickname.toLowerCase()) || RESERVED.has(folded)) return 'nickname_reserved';
+  if (!NICKNAME_RE.test(nickname) || INVISIBLE_RE.test(nickname)) return 'nickname_invalid_chars';
   // Les mots du pseudonyme, séparés par espace, tiret, apostrophe.
   const pieces = nickname.split(/[ '-]+/).filter(Boolean);
+  if (pieces.some(mixesScripts)) return 'nickname_invalid_chars';
+  if (RESERVED_LOOKS.has(looksLike(foldNickname(nickname)))) return 'nickname_reserved';
   const parts = pieces.map(foldNickname);
   // Les racines, partout dans chaque mot — même collées (« xXnaziXx ») —, une fois
   // retirés les mots entiers qui sont des exceptions : « Nazir » passe, « Nazir Nazi »

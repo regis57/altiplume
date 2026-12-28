@@ -5,7 +5,7 @@ import { CONTENT_SECURITY_POLICY, registerSecurityHeaders } from '../src/http/se
 /** Un serveur nu, juste les en-têtes, en mode production ou non. */
 async function bare(production: boolean) {
   const app = Fastify({ trustProxy: true });
-  registerSecurityHeaders(app, production);
+  registerSecurityHeaders(app, production, 'https://altiplume.com');
   app.get('/healthz', async () => ({ ok: true }));
   app.get('/aerodrome', async () => 'page');
   await app.ready();

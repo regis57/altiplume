@@ -7,7 +7,7 @@ import fastifyRateLimit from '@fastify/rate-limit';
 import fastifyStatic from '@fastify/static';
 import { createHash, randomBytes } from 'node:crypto';
 import type { AppContext } from './context.ts';
-import { registerSecurityHeaders } from './http/security.ts';
+import { isApiRequest, registerSecurityHeaders } from './http/security.ts';
 import { englishPages, rewriteLanguage } from './http/langue.ts';
 import { registerSessionHook } from './auth/session.ts';
 import { registerAuthRoutes } from './auth/routes.ts';
@@ -72,7 +72,7 @@ export async function buildApp(ctx: AppContext, options: BuildOptions = {}): Pro
     ajv: { customOptions: { removeAdditional: false, coerceTypes: false, useDefaults: false, allErrors: false } },
   });
 
-  registerSecurityHeaders(app, production);
+  registerSecurityHeaders(app, production, ctx.config.publicOrigin);
 
   await app.register(fastifyCookie);
   // Deux compteurs par personne, pas un : l'API reste stricte (120 par minute) ; les
@@ -86,13 +86,12 @@ export async function buildApp(ctx: AppContext, options: BuildOptions = {}): Pro
   // remonte pas jusqu'à l'adresse. En IPv6, la clé est le bloc /64 de l'abonné, pas
   // l'adresse : il en a des milliards à sa disposition.
   const salt = randomBytes(16);
-  const isApi = (url: string) => url.startsWith('/v1/');
   const who = (ip: string) => createHash('sha256').update(salt).update(addressBlock(ip)).digest('base64url').slice(0, 16);
   await app.register(fastifyRateLimit, {
     global: true,
-    max: (request) => (isApi(request.url) ? 120 : 600),
+    max: (request) => (isApiRequest(request) ? 120 : 600),
     timeWindow: '1 minute',
-    keyGenerator: (request) => `${isApi(request.url) ? 'api' : 'page'}:${who(clientAddress(request, production))}`,
+    keyGenerator: (request) => `${isApiRequest(request) ? 'api' : 'page'}:${who(clientAddress(request, production))}`,
     addHeadersOnExceeding: { 'x-ratelimit-limit': false, 'x-ratelimit-remaining': false, 'x-ratelimit-reset': false },
     addHeaders: { 'x-ratelimit-limit': false, 'x-ratelimit-remaining': false, 'x-ratelimit-reset': true, 'retry-after': true },
   });
@@ -130,7 +129,8 @@ export async function buildApp(ctx: AppContext, options: BuildOptions = {}): Pro
     const code = status === 400 ? 'invalid' : status === 429 ? 'too_many_requests' : status >= 500 ? 'server_error' : 'error';
     return reply.code(status).send({ error: code, ...(status === 400 && e.validation ? { fields: ['schema'] } : {}) });
   });
-  app.setNotFoundHandler((_request, reply) => reply.code(404).send({ error: 'not_found' }));
+  // Une adresse inconnue compte aussi dans la limite de débit.
+  app.setNotFoundHandler({ preHandler: app.rateLimit() }, (_request, reply) => reply.code(404).send({ error: 'not_found' }));
 
   if (existsSync(clientDir)) {
     await app.register(fastifyStatic, {
