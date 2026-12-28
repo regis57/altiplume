@@ -324,6 +324,18 @@ aucun cookie à l'accueil, redirection vers HTTPS (les quatre points qui passent
 service tiers n'ont pas pu être mesurés de là). **Reste à constater** : pourquoi le défi
 n'est pas présenté à tous les passages (Cloudflare, Sécurité → Bots et Événements).
 
+**Constaté le 28 décembre 2026 : le défi encore, le lundi 28.** Le passage du 28
+décembre, parti à 15 h 24 (heure de Paris — GitHub l'a lancé en retard) sur le commit
+`fc6c027`, est rouge sur les deux mêmes jobs, et correspond encore aux deux premières
+lignes du tableau ci-dessus : au contrôle externe, une seule ligne ✗, « En-têtes servis —
+non vérifiés : défi de Cloudflare », dix points ✓, et la note de SSL Labs pas encore
+rendue à cette heure-là ; ZAP contre le site public a reçu des 403. Trivy est vert. C'est
+le deuxième lundi rouge de suite. Relu le même jour à 14 h 33 UTC depuis un autre réseau
+que celui de GitHub : en-têtes servis tous présents, aucun cookie à l'accueil, redirection
+vers HTTPS (les quatre points qui passent par un service tiers n'ont pas pu être mesurés
+de là). **Reste à constater**, inchangé : pourquoi le défi n'est pas présenté à tous les
+passages.
+
 securityheaders.com et l'évaluateur CSP n'ont pas d'API : ils se relancent à la
 main.
 
