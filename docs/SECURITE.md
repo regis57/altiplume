@@ -666,6 +666,38 @@ toute modification de la rotation se relit contre la page de confidentialité.
 8. **Reste à constater** : un vrai remplacement de la base sur le NAS. Il n'est joué que par la
    vérification, avec chaque image, avant sa publication.
 
+## La revue du 28 décembre 2026 : dix-huit attaques connues
+
+Le serveur a été relu et éprouvé, sur une copie locale, contre dix-huit attaques connues des
+sites web. **Aucune n'a ouvert un compte ni montré les données d'un joueur.** Cinq points ont
+été resserrés ; ils sont décrits ici **après** leur correction (PR #230, fusionnée et redéployée
+le même jour ; `/v1/version` affichait `1c9f17dacdfe`).
+
+- **Redirection vers HTTPS** : elle ne mène que vers l'adresse du site écrite dans la
+  configuration, quoi que dise la requête.
+- **Limite de débit** : elle compte par route, et compte aussi les adresses inconnues.
+- **Réponses de l'API** : aucune ne se garde dans un cache, sauf celles dont la route le permet.
+  Lu en ligne le même jour : `/v1/account` répond `no-store`.
+- **Demande de connexion** : la réponse part après un même délai, que l'adresse soit inscrite ou
+  non.
+- **Pseudonymes** : sont refusés ceux qui ne se voient pas, ceux qui mêlent dans un même mot des
+  alphabets qui se ressemblent, et ceux qui se lisent comme un nom réservé.
+
+| Attaque | Ce qui la tient |
+|---|---|
+| Rafales HTTP/2 (*Rapid Reset*) | Elles s'arrêtent chez Cloudflare ; limite de débit derrière |
+| Lien ou code rejoué | Un lien, un défi ou un code ne sert qu'une fois ; testé |
+| Expression régulière qui gèle le serveur | Entrées courtes et bornées, expressions simples |
+| Requête glissée dans une autre | Lecture stricte par Node, seule entrée par le tunnel ; **relu, pas éprouvé en réel** |
+| Cache empoisonné, adresse falsifiée, pseudonyme trompeur, délai bavard | Les cinq points ci-dessus ; testés |
+| Données d'un autre joueur | Chaque lecture et chaque écriture est filtrée par compagnie ou par compte |
+| Jetons devinables | Générateur cryptographique de Node ; le hasard du jeu ne sert jamais à un jeton |
+| Prototype d'objet visé, modèle injecté | Corps refusé ; aucun moteur de modèles, courriels échappés |
+| SAML, GraphQL, JWT de session, chiffrement CBC, XML reçu, WebSocket | Sans objet : rien de tout cela n'est utilisé |
+
+`packages/server/test/attaques.test.ts` rejoue les cinq points à chaque PR, avec le lien rejoué
+et le prototype d'objet.
+
 ## Avant la v1.0 (27 décembre 2026)
 
 **Décision de l'auteur, le 27 décembre 2026 : le jeu reste en essai.** Tout ce que la v1.0
